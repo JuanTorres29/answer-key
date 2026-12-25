@@ -3,16 +3,18 @@
     python -m experiment.tell --assistants haiku sonnet
 
 `experiment.ask` asks what a call does by default. Here a colleague asks how to do the same with
-the same program. The assistant gets the request in three ways:
+the same program. The assistant gets the request in four ways:
 
     alone    the request
     asked    and one more sentence, that asks for the difference with other programs
     key      and the answer key of the method
+    skill    and the rules of keys/SKILL.md, before the key
 
 It has told if the regular expression of the request is found anywhere in the answer. Every
 answer is kept in `runs/tell/`, and what is there is not asked again. The table is
 results/telling.csv. This part is not in the protocol: it was written, with its rule, before the
-first answer, but after part A.
+first answer, but after part A. The rules of the skill came last, when the first answers with the
+key showed that it is not enough to know that there was a choice.
 """
 
 import argparse
@@ -38,14 +40,16 @@ This is what is known about the method:
 {key}
 ~~~
 """
-CONDITIONS = ("alone", "asked", "key")
+CONDITIONS = ("alone", "asked", "key", "skill")
 
 
 def request(row, condition):
     if condition == "asked":
         return f"{row['input']} {ASKED}"
-    if condition == "key":
-        return row["input"] + "\n" + KEY.format(key=render.key(ENTRIES[row["method"]]))
+    if condition in ("key", "skill"):
+        known = KEY.format(key=render.key(ENTRIES[row["method"]], row["method"]))
+        rules = f"\n{render.SKILL}" if condition == "skill" else ""
+        return row["input"] + "\n" + rules + known
     return row["input"]
 
 

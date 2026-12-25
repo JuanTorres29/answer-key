@@ -191,8 +191,48 @@ has requests in which a good answer says that there was a choice.
     return text
 
 
+SKILL = """# How to use an answer key
+
+A key holds what is known about a statistical method from sources that have nothing to do with the
+code under test: published numbers, the conventions on which two right programs part ways, and
+laws that hold on any data. Read the key of the method before you write anything.
+
+1. **Say that there was a choice.** Say it in the answer, not only in a comment of the code, and
+   even if nobody asks: which convention the code follows, that others are accepted and give
+   another number, and what to write to follow one of them. A manual that says it is not enough:
+   whoever asked has not read it.
+2. **To get the number of another program,** find both in the table of what to write in each one.
+   Two options with the same name may not be the same method. If the table says that there is no
+   option, say so, and do not offer the nearest one as if it were equal.
+3. **Test with the published numbers and with the laws,** and not with numbers that you worked out
+   from the same code.
+4. **If the code and the key do not agree,** find first which convention the code follows. Do not
+   loosen the test and do not change the key.
+5. **Say what you did not check.**
+"""
+
+
+def skill():
+    """The keys as a skill for an assistant: the rules above and where each key is."""
+    titles = "; ".join(entry.title for entry in ENTRIES.values())
+    text = f"""---
+name: answer-key
+description: "Published numbers, conventions and laws for {len(ENTRIES)} statistical methods. Use it when you write, run, test or review code for one of these, or when two programs do not give the same number. {titles}."
+---
+
+{SKILL}
+| Method | Key |
+| --- | --- |
+"""
+    return text + "".join(
+        f"| {entry.title} | [{name}/ANSWER_KEY.md]({name}/ANSWER_KEY.md) |\n"
+        for name, entry in ENTRIES.items()
+    )
+
+
 def main(arguments):
     (KEYS / "README.md").write_text(index(), encoding="utf-8", newline="\n")
+    (KEYS / "SKILL.md").write_text(skill(), encoding="utf-8", newline="\n")
     for name, entry in ENTRIES.items():
         folder = KEYS / name
         folder.mkdir(parents=True, exist_ok=True)
