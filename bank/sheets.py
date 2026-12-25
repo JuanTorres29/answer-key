@@ -23,6 +23,9 @@ DOCS = ROOT / "docs"
 SITE = "https://juantorres29.github.io/answer-key/"
 CODE = "https://github.com/JuanTorres29/answer-key"
 WHY = "https://contra.com/s/Eer3XBNF-r-sas-or-stata-give-different-results-i-find-out-why"
+WORKBOOK = ("https://contra.com/products/"
+            "E5Tn0X9M-claims-reserve-workbook-ibnr-range-and-cash-flow-in-excel")
+INDEXNOW = "6f0d2b7c4e9148a3b5d17c60e2f39a84"    # with it, Bing and others hear of a new page
 LETTERS = "ABCD"
 
 # ----- three questions that are not in the exam, because their data do not fit in it
@@ -418,6 +421,11 @@ SHEETS = {
             "Standard errors are those of Mack’s method, with the last variance parameter from a "
             "log-linear regression.",
         ],
+        also=("In Excel", [
+            f"<a href=\"{WORKBOOK}\">This workbook</a> does the same calculation, with Mack’s rule "
+            "and every formula in view: you type the triangle, and out come the reserve, its range "
+            "and when it will be paid. $79.",
+        ]),
     ),
     "one_year_reserve_risk": Sheet(
         name="merz-wuthrich-one-year-reserve-risk", short="One-year reserve risk",
@@ -714,6 +722,7 @@ def files():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{url}</loc></url>\n" for url in urls) + "</urlset>\n"
     )
+    out[f"{INDEXNOW}.txt"] = INDEXNOW
     return out
 
 
