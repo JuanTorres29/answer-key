@@ -131,17 +131,23 @@ def square(rows):
     return out
 
 
+def _open(url):
+    # Stata's site turns away the name that urllib gives by default
+    request = urllib.request.Request(url, headers={"User-Agent": "dataset-download"})
+    return urllib.request.urlopen(request, timeout=60)
+
+
 def _download(name):
     url, fingerprint = DOWNLOADS[name]
     CACHE.mkdir(exist_ok=True)
     path = CACHE / url.rsplit("/", 1)[1]
     if not path.exists():
         try:
-            answer = urllib.request.urlopen(url, timeout=60)
+            answer = _open(url)
         except urllib.error.HTTPError:  # CRAN moves old versions to its archive
             folder, file = url.rsplit("/", 1)
             package = file.split("_")[0]
-            answer = urllib.request.urlopen(f"{folder}/Archive/{package}/{file}", timeout=60)
+            answer = _open(f"{folder}/Archive/{package}/{file}")
         with answer:
             path.write_bytes(answer.read())
     raw = path.read_bytes()
