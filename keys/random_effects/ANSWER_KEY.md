@@ -1,0 +1,24 @@
+# Answer key: Random-effects meta-analysis, DerSimonian and Laird
+
+What is known about this method from sources that have nothing to do with the code under
+test. If the code and this key disagree, the code is wrong until someone shows otherwise.
+
+## Published example 1: Six studies of Borenstein et al. (2009), chapter 14
+
+Effects 0.09452437, 0.27735640, 0.36654635, 0.66438510, 0.46180798, 0.18516464. Variances 0.03294729, 0.03070488, 0.04987975, 0.01051408, 0.04266460, 0.02342033.
+
+| Output | Published value |
+| --- | --- |
+| `mean` | 0.3582 |
+| `std_err` | 0.1052 |
+| `tau2` | 0.0373 |
+| `q` | 12.0033 |
+| `i2` | 58.34 |
+
+Source: W. Viechtbauer, Introduction to Meta-Analysis with metafor (output of R), https://wviechtb.github.io/meta_analysis_books/borenstein2009.html
+
+## Laws: true for any data
+
+1. If every study reports the same effect, `mean` is that effect, `tau2` and `q` are 0 and `std_err` is 1 / sqrt(sum(1 / v)).
+2. If every variance equals v and the k effects have a larger variance s2 (k - 1), `mean` is the plain average, `tau2` is s2 - v, `std_err` is sqrt(s2 / k) and `i2` is 100 (1 - v / s2).
+3. Multiplying the effects by c and the variances by c**2 multiplies `mean` and `std_err` by c and `tau2` by c**2, and leaves `q` and `i2` unchanged.

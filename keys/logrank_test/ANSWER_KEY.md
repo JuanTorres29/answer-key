@@ -1,0 +1,24 @@
+# Answer key: Log-rank test of two groups
+
+What is known about this method from sources that have nothing to do with the code under
+test. If the code and this key disagree, the code is wrong until someone shows otherwise.
+
+## Published example 1: 6-MP against placebo (Freireich et al., 1963)
+
+Weeks in remission; `+` marks those still in remission. 6-MP: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+. Placebo, all relapsed: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23. The label `6-MP` sorts first.
+
+| Output | Published value |
+| --- | --- |
+| `observed` | 9 |
+| `expected` | 19.3 |
+| `statistic` | 16.7929 |
+| `p_value` | 0.0000417 |
+
+Source: Statistic: T. O'Brien, First survival analysis handout (output of SAS), https://webpages.math.luc.edu/~tobrien/courses/newab/SurviveHO1.pdf. The rest: N. Reid, STA 410 (output of R), https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf
+
+## Laws: true for any data
+
+1. Swapping the two labels leaves `statistic` and `p_value` unchanged. The `observed` of both groups add up to all the events, and so do the `expected`.
+2. If all events happen at one same time and nobody has left before, `statistic` is (n - 1) / n times Pearson's chi-square, without continuity correction, of the 2 x 2 table of group by event.
+3. Only the order of the times matters: an increasing transformation of time leaves every output unchanged.
+4. Two identical groups give `statistic` 0 and `p_value` 1.

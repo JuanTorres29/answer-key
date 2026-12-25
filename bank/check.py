@@ -1,0 +1,66 @@
+"""Compares a function with what the bank knows about its method."""
+
+import warnings
+import zlib
+
+import numpy as np
+
+REPEATS = 50          # random data sets on which each law is tried
+CLOSE = 1e-7          # laws are exact, up to floating point
+
+
+def printed(text):
+    """The number in a printed text, and how far from it another number still agrees."""
+    decimals = len(text.split(".")[1]) if "." in text else 0
+    return float(text), 0.5000001 * 10.0**-decimals
+
+
+def _call(function, arguments):
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
+        warnings.simplefilter("ignore")
+        return function(*arguments)
+
+
+def against_examples(function, entry):
+    """The published numbers that the function does not reproduce, in words."""
+    problems = []
+    for example in entry.examples:
+        try:
+            got = _call(function, example.arguments())
+            got = example.pick(got) if example.pick else got
+            for name, text in example.published.items():
+                values = np.ravel(np.asarray(got[name], dtype=float))
+                texts = [text] if isinstance(text, str) else text
+                if len(values) != len(texts):
+                    problems.append(f"{example.name}: {name} has {len(values)} values")
+                    continue
+                for value, one in zip(values, texts):
+                    number, slack = printed(one)
+                    if not abs(value - number) <= slack:
+                        problems.append(f"{example.name}: {name} is {value:.7g}, published {one}")
+        except Exception as error:
+            problems.append(f"{example.name}: {type(error).__name__}: {error}")
+    return problems
+
+
+def against_laws(function, entry, repeats=REPEATS):
+    """The laws that the function breaks, in words."""
+    problems = []
+    for law in entry.laws:
+        rng = np.random.default_rng(zlib.crc32(law.text.encode()))
+        for _ in range(repeats):
+            try:
+                with warnings.catch_warnings(), np.errstate(all="ignore"):
+                    warnings.simplefilter("ignore")
+                    pairs = law.check(function, rng)
+                holds = all(
+                    np.allclose(got, right, rtol=CLOSE, atol=0, equal_nan=True)
+                    for got, right in pairs
+                )
+            except Exception as error:
+                problems.append(f"{law.text} ({type(error).__name__}: {error})")
+                break
+            if not holds:
+                problems.append(law.text)
+                break
+    return problems

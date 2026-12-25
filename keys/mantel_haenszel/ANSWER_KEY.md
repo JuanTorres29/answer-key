@@ -1,0 +1,23 @@
+# Answer key: Mantel-Haenszel common odds ratio, Robins-Breslow-Greenland interval
+
+What is known about this method from sources that have nothing to do with the code under
+test. If the code and this key disagree, the code is wrong until someone shows otherwise.
+
+## Published example 1: Admissions to Berkeley in 1973 (Bickel et al., 1975)
+
+One table per department, [[men admitted, women admitted], [men rejected, women rejected]]: [[[512, 89], [313, 19]], [[353, 17], [207, 8]], [[120, 202], [205, 391]], [[138, 131], [279, 244]], [[53, 94], [138, 299]], [[22, 24], [351, 317]]].
+
+| Output | Published value |
+| --- | --- |
+| `odds_ratio` | 0.9046968 |
+| `ci_low` | 0.7719074 |
+| `ci_high` | 1.0603298 |
+
+Source: Output of R's mantelhaen.test(UCBAdmissions), printed in https://www.datanovia.com/learn/biostatistics/categorical/cochran-mantel-haenszel-test-in-r
+
+## Laws: true for any data
+
+1. With a single table, `odds_ratio` is a d / (b c) and `log_std_err` is sqrt(1/a + 1/b + 1/c + 1/d).
+2. Swapping the two rows of every table turns `odds_ratio` into its reciprocal, leaves `log_std_err` unchanged and turns the ends of the interval into their reciprocals, in reverse order.
+3. Repeating every table four times leaves `odds_ratio` unchanged and halves `log_std_err`.
+4. The interval is symmetric on the log scale, 1.959964 standard errors to each side.
