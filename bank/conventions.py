@@ -66,19 +66,27 @@ def _cox(terms):
             return -sum(terms(died @ beta, stayed @ beta) for died, stayed in moments)
 
         zero = np.zeros(X.shape[1])
-        best = optimize.minimize(minus, zero, method="BFGS", options={"gtol": 1e-7})
         step = 1e-4 * np.eye(len(zero))
-        curvature = np.array([
-            [
-                (minus(best.x + a + b) - minus(best.x + a - b) - minus(best.x - a + b)
-                 + minus(best.x - a - b)) / 4e-8
-                for b in step
-            ]
-            for a in step
-        ])
+
+        def slope(beta):
+            return np.array([minus(beta + a) - minus(beta - a) for a in step]) / 2e-4
+
+        def curvature(beta):
+            return np.array([
+                [
+                    (minus(beta + a + b) - minus(beta + a - b) - minus(beta - a + b)
+                     + minus(beta - a - b)) / 4e-8
+                    for b in step
+                ]
+                for a in step
+            ])
+
+        beta = optimize.minimize(minus, zero, method="BFGS").x
+        for _ in range(2):  # where BFGS stops depends on the machine; two steps of Newton undo it
+            beta = beta - np.linalg.solve(curvature(beta), slope(beta))
         return {
-            "coef": best.x, "std_err": np.sqrt(np.diag(np.linalg.inv(curvature))),
-            "lr_statistic": 2 * (minus(zero) - best.fun),
+            "coef": beta, "std_err": np.sqrt(np.diag(np.linalg.inv(curvature(beta)))),
+            "lr_statistic": 2 * (minus(zero) - minus(beta)),
         }
 
     return fit

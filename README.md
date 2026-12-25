@@ -72,6 +72,26 @@ Both models took `ties = "exact"` in R for `TIES=EXACT` in SAS. They are differe
 below has the two numbers. The questions, the requests and every answer are in the repository
 ([asked](results/asked.csv), [told](results/telling.csv)).
 
+### What the public skills say
+
+An assistant can also be taught, and many people share the skills that they write for theirs. On 25
+December 2026 I looked on GitHub for those that fit four of these methods. The search gives a sample:
+424 different texts.
+
+| | Texts | Name the option that moves the number | Bring a printed result to compare with |
+| --- | ---: | ---: | ---: |
+| Cox regression: what to do with ties | 185 | 33 | 0 |
+| Agreement between raters: which of the forms | 61 | 50 | 1 |
+| Pooled studies: how the spread between them is estimated | 43 | 35 | 1 |
+| Regression with clusters: the correction for a small sample | 171 | 66 | 0 |
+
+The rules that read them are plain and lenient ([the program](experiment/public_skills.py)). Two do bring a
+printed result. The skill for meta-analysis of
+[KalarisLabs](https://github.com/KalarisLabs/research-agent-skills) has the trials of the BCG vaccine as its
+worked example, and the one of [polars-statistics](https://github.com/DataZooDE/polars-statistics) has the
+six patients and four judges of Shrout and Fleiss. Both examples are here, and any of the other skills can
+take one from [keys/](keys).
+
 ## One data set, four answers
 
 In 1972 David Cox presented the regression that carries his name with a trial on leukaemia. Fitted

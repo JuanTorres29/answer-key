@@ -23,7 +23,7 @@ Others are accepted too, and give other numbers. Say which one you follow, and t
 
 1. **Breslow's way with ties.** Stata, SAS, statsmodels and scikit-survival do it, unless told otherwise. On example 1 it gives `coef` -1.509191; `std_err` 0.4095644; `lr_statistic` 15.21086.
 2. **Cox's own way with ties, for time that comes in steps.** It is `ties = "exact"` in R, `exactp` in Stata and `TIES=DISCRETE` in SAS. On example 1 it gives `coef` -1.628244; `std_err` 0.4331313; `lr_statistic` 16.25236.
-3. **Every order of those who are tied counts.** It is `exactm` in Stata and `TIES=EXACT` in SAS. On example 1 it gives `coef` -1.598191; `std_err` 0.4216472; `lr_statistic` 16.51457.
+3. **Every order of those who are tied counts.** It is `exactm` in Stata and `TIES=EXACT` in SAS. On example 1 it gives `coef` -1.598191; `std_err` 0.4216473; `lr_statistic` 16.51457.
 
 ### What to write in each program
 
