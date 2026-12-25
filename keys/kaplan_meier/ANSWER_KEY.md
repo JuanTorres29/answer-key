@@ -3,7 +3,7 @@
 What is known about this method from sources that have nothing to do with the code under
 test. If the code and this key disagree, the code is wrong until someone shows otherwise.
 
-## Published example 1: Remission of leukaemia on 6-MP (Freireich et al., 1963)
+## Published example 1: Remission of leukemia on 6-MP (Freireich et al., 1963)
 
 Weeks in remission of 21 patients; `+` marks those still in remission: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+.
 

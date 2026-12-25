@@ -3,7 +3,7 @@
 What is known about this method from sources that have nothing to do with the code under
 test. If the code and this key disagree, the code is wrong until someone shows otherwise.
 
-## Published example 1: Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)
+## Published example 1: Remission of leukemia (Freireich et al., 1963; analyzed in Cox, 1972)
 
 Weeks in remission of 42 patients; `+` marks those still in remission. 6-MP: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+. Placebo: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23. One covariate: 1 for 6-MP and 0 for placebo.
 

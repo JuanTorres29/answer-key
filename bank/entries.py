@@ -110,7 +110,7 @@ KAPLAN_MEIER = Entry(
     title="Kaplan-Meier survival curve with Greenwood standard errors",
     examples=[
         Example(
-            name="Remission of leukaemia on 6-MP (Freireich et al., 1963)",
+            name="Remission of leukemia on 6-MP (Freireich et al., 1963)",
             data="Weeks in remission of 21 patients; `+` marks those still in remission: "
             + SIX_MP_TEXT + ".",
             arguments=_six_mp,
@@ -281,7 +281,7 @@ COX = Entry(
     title="Cox regression with Efron's handling of ties",
     examples=[
         Example(
-            name="Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",
+            name="Remission of leukemia (Freireich et al., 1963; analyzed in Cox, 1972)",
             data="Weeks in remission of 42 patients; `+` marks those still in remission. "
             "6-MP: " + SIX_MP_TEXT + ". Placebo: " + ", ".join(map(str, data.PLACEBO)) + ". "
             "One covariate: 1 for 6-MP and 0 for placebo.",

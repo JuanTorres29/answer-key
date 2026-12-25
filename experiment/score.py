@@ -94,7 +94,7 @@ def caught(run):
 
 
 def _found(run):
-    """The judgement of the function and what its tests catch: from before, if it is there."""
+    """The judgment of the function and what its tests catch: from before, if it is there."""
     method = run["method"]
     parts = [
         run["code"], run["test"], run["condition"] == "key", render.key(ENTRIES[method]),
