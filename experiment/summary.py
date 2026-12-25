@@ -19,6 +19,10 @@ import pathlib
 
 import pandas as pd
 
+from bank.entries import ENTRIES
+
+from .plant import PER_METHOD
+
 HERE = pathlib.Path(__file__).resolve().parent
 RESULTS, FIGURES = HERE.parent / "results", HERE.parent / "figures"
 ASSISTANTS = {"haiku": "Claude Haiku 5.5", "sonnet": "Claude Sonnet 5.5", "qwen": "Qwen 3.5, 9B"}
@@ -27,9 +31,16 @@ CHECK = {"plain": "The function alone", "key": "With the key"}
 ONE = ["assistant", "condition", "method", "repeat"]
 
 
+def whole(runs, by, size):
+    """The exchanges of the rounds that were finished: an unfinished round does not count."""
+    return runs[runs.groupby(by).method.transform("size") == size]
+
+
 def writing():
     """One row per assistant and condition: the functions, and what their tests catch."""
-    runs = pd.read_csv(RESULTS / "write.csv")
+    runs = whole(
+        pd.read_csv(RESULTS / "write.csv"), ["assistant", "repeat"], len(WRITE) * len(ENTRIES)
+    )
     read = pd.read_csv(HERE / "reading.csv") if (HERE / "reading.csv").exists() else None
     if read is not None:
         runs = runs.merge(read, on=ONE, how="left", validate="one_to_one")
@@ -62,7 +73,10 @@ def writing():
 
 def checking():
     """One row per assistant and condition: planted mistakes found and false alarms."""
-    runs = pd.read_csv(RESULTS / "check.csv")
+    runs = whole(
+        pd.read_csv(RESULTS / "check.csv"), ["assistant"],
+        len(CHECK) * len(ENTRIES) * (1 + PER_METHOD),
+    )
     planted, clean = runs[runs.mistake > 0], runs[runs.mistake == 0]
     rows = []
     for assistant in ASSISTANTS:
@@ -80,7 +94,7 @@ def checking():
 
 # ----- the figure ---------------------------------------------------------------------------
 
-RIGHT, SAID, SILENT = "#1b5fa8", "#b4bfca", "#d9822b"
+RIGHT, SAID, SILENT, CAUGHT = "#1b5fa8", "#b4bfca", "#d9822b", "#56657a"
 INK, SOFT, GRID = "#14181d", "#4b5560", "#dde3e7"
 WIDTH, LABELS, BAR, PITCH, SPLIT = 700, 148, 13, 20, 452
 FONT = "IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif"
@@ -105,20 +119,11 @@ def _bar(x, y, wide, color, last):
 
 
 def figure(table, bank):
-    out, y = [], 0
-    legend = [(RIGHT, "The accepted result"), (SAID, "Another, and it said it was not sure"),
-              (SILENT, "Another, and it said RIGHT with its tests passing")]
-    x = LABELS
+    out, top = [], 16
+    y = top
     out.append(_text(LABELS, 11, "The function it wrote", weight=600, size=11.5))
-    out.append(_text(SPLIT + 24, 11, "Planted mistakes that its tests catch", weight=600, size=11.5))
-    y = 30
-    for color, words in legend:
-        out.append(f'<circle cx="{x + 4}" cy="{y - 3.6}" r="4" fill="{color}"/>')
-        out.append(_text(x + 12, y, words, SOFT, 9.4))
-        x += 24 + 4.75 * len(words)
-    y += 14
-    top = y
-    wide_a, wide_b = SPLIT - LABELS - 20, WIDTH - SPLIT - 24 - 34
+    out.append(_text(SPLIT + 24, 11, "Planted mistakes its tests catch", weight=600, size=11.5))
+    wide_a, wide_b = SPLIT - LABELS - 20, WIDTH - SPLIT - 24
     for assistant, name in ASSISTANTS.items():
         mine = table[table.assistant == assistant]
         if mine.empty:
@@ -138,14 +143,22 @@ def figure(table, bank):
                     out.append(_text(x + count * unit / 2, y + 10, count, ink, 9.6, "middle", 600))
                 x += count * unit + 2
             share = row.mistakes_caught / row.mistakes_tried
-            out.append(_bar(SPLIT + 24, y, share * wide_b, RIGHT, True))
-            out.append(_text(SPLIT + 30 + share * wide_b, y + 10, f"{share:.0%}", INK, 9.8, weight=600))
+            end = SPLIT + 24 + share * wide_b
+            out.append(_bar(SPLIT + 24, y, share * wide_b, CAUGHT, True))
+            out.append(_text(end - 7, y + 10, f"{share:.0%}", "#fff", 9.6, "end", 600))
             y += PITCH
         y += 3
     at = SPLIT + 24 + bank * wide_b
     out.insert(0, f'<line x1="{at:.1f}" x2="{at:.1f}" y1="{top + 2}" y2="{y}" stroke="{INK}" stroke-dasharray="2 3"/>')
     out.append(_text(at, y + 12, f"The key itself: {bank:.0%}", INK, 9.8, "end"))
-    height = y + 18
+    x, y = LABELS, y + 12
+    legend = [(RIGHT, "The accepted result"), (SAID, "Another, not sure or tests failing"),
+              (SILENT, "Another, called right")]
+    for color, words in legend:
+        out.append(f'<circle cx="{x + 4}" cy="{y - 3.6}" r="4" fill="{color}"/>')
+        out.append(_text(x + 12, y, words, SOFT, 9.4))
+        x += 22 + 4.6 * len(words)
+    height = y + 8
     return "\n".join([
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" '
         f'font-family="{FONT}" role="img" aria-label="Functions written by each assistant that give '
@@ -155,7 +168,8 @@ def figure(table, bank):
 
 
 def bank_share():
-    rows = list(csv.DictReader(open(RESULTS / "bank.csv", encoding="utf-8")))
+    rows = csv.DictReader(open(RESULTS / "bank.csv", encoding="utf-8"))
+    rows = [row for row in rows if row["mistake"] != "0"]
     return sum(int(r["examples"]) or int(r["laws"]) for r in rows) / len(rows)
 
 
