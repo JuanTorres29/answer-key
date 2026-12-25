@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from .check import against_examples, against_laws
+from .check import against_examples, against_laws, convention_of
 from .entries import ENTRIES
 
 METHODS = pathlib.Path(__file__).resolve().parent.parent / "methods"
@@ -39,6 +39,9 @@ def main(arguments):
         print(f"{state:7} {name:20} {numbers:3} published numbers, {len(entry.laws)} laws")
         for problem in problems:
             print("        -", problem)
+        other = convention_of(function, name, entry) if problems else None
+        if other:
+            print(f"        It follows another convention. {other.name}. {other.who}")
     return 1 if wrong else 0
 
 

@@ -27,6 +27,14 @@ The data are in `petersen.csv`, with columns firm, year, x, y.
 
 Source: The same page.
 
+## Where right answers part
+
+What this key follows. With the factor G / (G - 1) (N - 1) / (N - K), as in Stata, in statsmodels and in the R package sandwich.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **No factor for few groups.** linearmodels does it, unless told otherwise. On example 2 it gives `std_err` 0.02218437, 0.03167234.
+
 ## Laws: true for any data
 
 1. If every observation is its own group, `std_err` is White's heteroskedasticity-robust standard error times sqrt(N / (N - K)).

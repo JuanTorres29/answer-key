@@ -15,6 +15,14 @@ Cumulative claims, one line per origin year: 2202584 3210449 3468122 3545070 362
 
 Source: M. Merz and M. V. Wuthrich (2008), Modelling the claims development result for solvency purposes, CAS E-Forum, Fall 2008, table 4, https://www.casact.org/pubs/forum/08fforum/21merz_wuetrich.pdf. The decimals are those of the R package ChainLadder, https://mages.github.io/ChainLadder/reference/CDR.html
 
+## Where right answers part
+
+What this key follows. The error of estimating the factors is in it, and the last variance parameter comes from Mack's own rule, the smallest of three.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **The last variance parameter from a straight line through the logarithms of the others.** `CDR` of the R package ChainLadder does it, unless `MackChainLadder` was told otherwise. On example 1 it gives `std_err` 0, 1577.582, 1668.957, 3984.068, 9748.463, 28451.95, 20966.04, 28127.86, 53325.35; `total_std_err` 81336.66.
+
 ## Laws: true for any data
 
 1. Multiplying the triangle by a constant multiplies every output by it.

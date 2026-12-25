@@ -15,6 +15,15 @@ The data are in `petersen.csv`, with columns firm, year, x, y.
 
 Source: M. Petersen, Test data for programming standard errors, https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/test_data.htm
 
+## Where right answers part
+
+What this key follows. The variance by the first grouping, plus that by the second, minus that by both at once, each with its own factor G / (G - 1) (N - 1) / (N - K), as in `cluster2` of Petersen for Stata and in statsmodels.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **One factor for the three parts, that of the grouping with fewer groups.** fixest in R and pyfixest do it, unless told otherwise. On example 1 it gives `std_err` 0.06806695, 0.05529739.
+2. **No factor for few groups.** linearmodels does it, unless told otherwise. On example 1 it gives `std_err` 0.06456752, 0.05245446.
+
 ## Laws: true for any data
 
 1. Exchanging the two groupings changes nothing.

@@ -15,6 +15,14 @@ The data are in `idle2.csv`, with columns period, usr, idle.
 
 Source: Stata Time-Series Reference Manual, newey, example 2, https://www.stata.com/manuals/tsnewey.pdf
 
+## Where right answers part
+
+What this key follows. The weights of Bartlett, the lags that it is given and the factor N / (N - K), as `newey` in Stata.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **No factor N / (N - K).** statsmodels and linearmodels do it, unless told otherwise. `NeweyWest` of the R package sandwich has no factor either and, unless told otherwise, it also picks the lags and whitens the series first. On example 1 it gives `std_err` 6.112493, 0.06674994.
+
 ## Laws: true for any data
 
 1. With 0 lags, `std_err` is White's heteroskedasticity-robust standard error times sqrt(N / (N - K)).

@@ -16,6 +16,14 @@ Weeks in remission; `+` marks those still in remission. 6-MP: 6, 6, 6, 6+, 7, 9+
 
 Source: Statistic: T. O'Brien, First survival analysis handout (output of SAS), https://webpages.math.luc.edu/~tobrien/courses/newab/SurviveHO1.pdf. The rest: N. Reid, STA 410 (output of R), https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf
 
+## Where right answers part
+
+What this key follows. The variance is the hypergeometric one, as in R, SAS, lifelines, statsmodels and scikit-survival.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **The short form for hand calculation, the sum of (observed - expected)**2 / expected over the groups.** Textbooks use it because it is quick. R prints its two terms next to the statistic. On example 1 it gives `statistic` 15.23285; `p_value` 9.503581e-05.
+
 ## Laws: true for any data
 
 1. Swapping the two labels leaves `statistic` and `p_value` unchanged. The `observed` of both groups add up to all the events, and so do the `expected`.

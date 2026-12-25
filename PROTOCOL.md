@@ -106,3 +106,6 @@ regression with ties, post-stratified means, two-way clustering and the one-year
   two, and they run one at a time. The computer was busy with other work and the limit had cut
   three exchanges, one of them with tests that take eleven seconds. Those three are in
   `runs/cut/`, are not counted, and were run again.
+- 25 December 2026, during part A: the keys now also say which convention they follow and what
+  the others give. The assistants of this pilot do not see that: they get the keys as they were
+  when it began, and every exchange keeps the text it was sent.

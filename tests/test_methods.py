@@ -32,5 +32,7 @@ def test_another_convention_is_reported():
         null = PHReg(time, X, status=event, ties="breslow").loglike(0 * fit.params)
         return {"coef": fit.params, "std_err": fit.bse, "lr_statistic": 2 * (fit.llf - null)}
 
-    with pytest.raises(AssertionError, match="coef is -1.509191, published -1.572125"):
+    with pytest.raises(AssertionError) as failure:
         agrees(breslow, "cox_regression")
+    assert "coef is -1.509191, published -1.572125" in str(failure.value)
+    assert "It follows another convention. Breslow's way with ties." in str(failure.value)

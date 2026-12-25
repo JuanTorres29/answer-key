@@ -5,6 +5,8 @@ import zlib
 
 import numpy as np
 
+from .conventions import CONVENTIONS
+
 REPEATS = 50          # random data sets on which each law is tried
 CLOSE = 1e-7          # laws are exact, up to floating point
 
@@ -19,7 +21,7 @@ def printed(text):
     return float(text), 0.55 * 10.0**-decimals
 
 
-def _call(function, arguments):
+def call(function, arguments):
     # what the function is asked for is the method: every list arrives as an array
     arguments = [np.array(a) if isinstance(a, list) else a for a in arguments]
     with warnings.catch_warnings(), np.errstate(all="ignore"):
@@ -32,7 +34,7 @@ def against_examples(function, entry):
     problems = []
     for example in entry.examples:
         try:
-            got = _call(function, example.arguments())
+            got = call(function, example.arguments())
             got = example.pick(got) if example.pick else got
             for name, text in example.published.items():
                 values = np.ravel(np.asarray(got[name], dtype=float))
@@ -70,3 +72,19 @@ def against_laws(function, entry, repeats=REPEATS):
                 problems.append(law.text)
                 break
     return problems
+
+
+def convention_of(function, name, entry):
+    """The other accepted convention that gives what the function gives, or None."""
+    for other in CONVENTIONS.get(name, []):
+        try:
+            for example in entry.examples:
+                got = call(function, example.arguments())
+                expected = call(other.function, example.arguments())
+                for output, values in expected.items():
+                    values, mine = np.ravel(values), np.ravel(np.asarray(got[output], float))
+                    np.testing.assert_allclose(mine, values, rtol=1e-4, atol=1e-9)
+            return other
+        except Exception:
+            continue
+    return None

@@ -15,6 +15,15 @@ Average claim, one line per state: 1738 1642 1794 2051 2079 2234 2032 2035 2115 
 
 Source: V. Goulet, Credibility theory features of actuar, section 4 (output of R), https://cran.r-project.org/web/packages/actuar/vignettes/credibility.pdf
 
+## Where right answers part
+
+What this key follows. The unbiased estimators of the variances, and a collective premium weighted by credibility, as the R package actuar does unless told otherwise.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **A collective premium weighted by volume, and not by credibility.** The open textbook Loss Data Analytics starts with it. The premiums then do not add up to what was paid. On example 1 it gives `collective` 1865.404.
+2. **The variance between groups by iteration (Bichsel and Straub).** It is `method = "iterative"` in the R package actuar. On example 1 it gives `collective` 1688.895; `between` 64366.51.
+
 ## Laws: true for any data
 
 1. Multiplying the average claims by c multiplies `collective` and `premium` by c and both variances by c**2, and leaves `credibility` unchanged.

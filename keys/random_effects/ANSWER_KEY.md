@@ -17,6 +17,15 @@ Effects 0.09452437, 0.27735640, 0.36654635, 0.66438510, 0.46180798, 0.18516464. 
 
 Source: W. Viechtbauer, Introduction to Meta-Analysis with metafor (output of R), https://wviechtb.github.io/meta_analysis_books/borenstein2009.html
 
+## Where right answers part
+
+What this key follows. The variance between studies of DerSimonian and Laird.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **Restricted maximum likelihood for the variance between studies.** metafor in R and `meta` in Stata do it, unless told otherwise. On example 1 it gives `mean` 0.3603854; `std_err` 0.1008428; `tau2` 0.03210686.
+2. **The variance between studies of Paule and Mandel.** statsmodels does it, unless told otherwise. On example 1 it gives `mean` 0.3659704; `std_err` 0.09224128; `tau2` 0.02271291.
+
 ## Laws: true for any data
 
 1. If every study reports the same effect, `mean` is that effect, `tau2` and `q` are 0 and `std_err` is 1 / sqrt(sum(1 / v)).

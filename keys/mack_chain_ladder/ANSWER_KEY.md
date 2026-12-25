@@ -29,6 +29,14 @@ Cumulative claims, one line per origin year: 5012 8269 10907 11805 13539 16181 1
 
 Source: Guide of the R package ChainLadder, output of MackChainLadder(RAA, est.sigma = "Mack"), https://cran.r-project.org/web/packages/ChainLadder/vignettes/ChainLadder.html
 
+## Where right answers part
+
+What this key follows. The last variance parameter by Mack's own rule, the smallest of three.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **The last variance parameter from a straight line through the logarithms of the others.** ChainLadder in R and chainladder in Python do it, unless told otherwise. On example 2 it gives `std_err` 0, 142.9317, 592.1483, 712.8539, 1452.09, 1994.988, 2203.838, 5354.341, 6331.543, 24565.78; `total_std_err` 26880.74.
+
 ## Laws: true for any data
 
 1. Multiplying the triangle by a constant multiplies every output by it.

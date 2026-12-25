@@ -15,6 +15,14 @@ The data are in `schools_by_type.csv`, with columns school_type, score.
 
 Source: Reference output of the R package survey 4.5 (tests/testoutput/api.Rout.saved), https://cran.r-project.org/package=survey
 
+## Where right answers part
+
+What this key follows. With the correction for having sampled much of the population.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **No correction for having sampled much of the population.** Survey programs do it when nobody tells them the size of the strata. On example 1 it gives `std_err` 9.536132.
+
 ## Laws: true for any data
 
 1. If every unit of the population is in the sample, `mean` is the plain average and `std_err` is 0.

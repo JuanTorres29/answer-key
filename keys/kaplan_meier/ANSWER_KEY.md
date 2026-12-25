@@ -15,6 +15,14 @@ Weeks in remission of 21 patients; `+` marks those still in remission: 6, 6, 6, 
 
 Source: G. Rodriguez, Kaplan-Meier (output of Stata), https://grodri.github.io/demography/kaplanmeier. N. Reid prints the same numbers from R, https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf
 
+## Where right answers part
+
+What this key follows. The error is that of the curve itself, by Greenwood's formula, as Stata and the `summary` of R print it.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **The error of the logarithm of the curve, and not of the curve.** `survfit` of R keeps it in `std.err`, and its `summary` prints that of the curve. On example 1 it gives `std_err` 0.08908708, 0.1077635, 0.1279644, 0.1547599, 0.1817733, 0.2384346, 0.3003072.
+
 ## Laws: true for any data
 
 1. Without censoring, `survival` at t is S, the share of subjects whose time is longer than t, and `std_err` is exactly sqrt(S (1 - S) / n).

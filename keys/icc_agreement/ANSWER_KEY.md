@@ -14,6 +14,15 @@ One line per subject: 9 2 5 8 | 6 1 3 2 | 8 4 6 8 | 7 1 2 6 | 10 5 6 9 | 6 2 4 7
 
 Source: D. Howell, Intraclass correlation (output of the R package psych), https://www.uvm.edu/~statdhtx/StatPages/icc/icc-overall.html
 
+## Where right answers part
+
+What this key follows. Two ways and absolute agreement, ICC(2,1) and ICC(2,k) of Shrout and Fleiss, as Stata does unless told otherwise. The raters stand for all raters, and one who always scores higher disagrees.
+
+Others are accepted too, and give other numbers. Say which one you follow.
+
+1. **Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher.** SPSS does it, unless told otherwise. It is the option `consistency` in Stata. On example 1 it gives `single` 0.7148407; `average` 0.9093155.
+2. **One way, ICC(1,1) and ICC(1,k): each subject has other raters.** `icc` of the R package irr does it, unless told otherwise. On example 1 it gives `single` 0.1657418; `average` 0.4427971.
+
 ## Laws: true for any data
 
 1. Multiplying every rating by a constant other than zero, or adding a constant to every rating, changes neither value.
