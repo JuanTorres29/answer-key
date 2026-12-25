@@ -7,7 +7,7 @@ dir.create(".rlib", showWarnings = FALSE)
 .libPaths(c(".rlib", .libPaths()))
 wanted <- c(
   "actuar", "ChainLadder", "estimatr", "fixest", "irr", "jsonlite", "metafor", "sandwich",
-  "survey", "survival"
+  "survey", "survival", "testthat"
 )
 missing <- setdiff(wanted, rownames(installed.packages()))
 if (length(missing)) {
