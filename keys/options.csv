@@ -1,0 +1,70 @@
+method,program,language,call,add,follows,source
+cox_regression,survival,R,"coxph(Surv(time, event) ~ x)",,Efron's way with ties,We ran survival 3.8.12.
+cox_regression,survival,R,"coxph(Surv(time, event) ~ x)","ties = ""breslow""",Breslow's way with ties,We ran survival 3.8.12.
+cox_regression,survival,R,"coxph(Surv(time, event) ~ x)","ties = ""exact""","Cox's own way with ties, for time that comes in steps",We ran survival 3.8.12.
+cox_regression,lifelines,Python,"CoxPHFitter().fit(table, ""time"", ""event"")",,Efron's way with ties,We ran lifelines 0.30.0.
+cox_regression,statsmodels,Python,"PHReg(time, x, status=event).fit()",,Breslow's way with ties,We ran statsmodels 0.15.0.
+cox_regression,statsmodels,Python,"PHReg(time, x, status=event).fit()","ties=""efron""",Efron's way with ties,We ran statsmodels 0.15.0.
+cox_regression,scikit-survival,Python,"CoxPHSurvivalAnalysis().fit(X, y)",,Breslow's way with ties,We ran scikit-survival 0.28.0.
+cox_regression,scikit-survival,Python,"CoxPHSurvivalAnalysis().fit(X, y)","ties=""efron""",Efron's way with ties,We ran scikit-survival 0.28.0.
+cox_regression,SAS,SAS,PROC PHREG; MODEL time*event(0) = x;,,Breslow's way with ties,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+cox_regression,SAS,SAS,PROC PHREG; MODEL time*event(0) = x;,TIES=EFRON,Efron's way with ties,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+cox_regression,SAS,SAS,PROC PHREG; MODEL time*event(0) = x;,TIES=DISCRETE,"Cox's own way with ties, for time that comes in steps","https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+cox_regression,SAS,SAS,PROC PHREG; MODEL time*event(0) = x;,TIES=EXACT,Every order of those who are tied counts,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+cox_regression,Stata,Stata,stcox x,,Breslow's way with ties,https://www.stata.com/manuals/ststcox.pdf
+cox_regression,Stata,Stata,stcox x,efron,Efron's way with ties,https://www.stata.com/manuals/ststcox.pdf
+cox_regression,Stata,Stata,stcox x,exactp,"Cox's own way with ties, for time that comes in steps",https://www.stata.com/manuals/ststcox.pdf
+cox_regression,Stata,Stata,stcox x,exactm,Every order of those who are tied counts,https://www.stata.com/manuals/ststcox.pdf
+icc_agreement,irr,R,icc(ratings),,"One way, ICC(1,1) and ICC(1,k): each subject has other raters",We ran irr 0.85.
+icc_agreement,irr,R,icc(ratings),"model = ""twoway"", type = ""agreement""","Two ways and absolute agreement, ICC(2,1) and ICC(2,k)",We ran irr 0.85.
+icc_agreement,irr,R,icc(ratings),"model = ""twoway"", type = ""consistency""","Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher",We ran irr 0.85.
+icc_agreement,Stata,Stata,icc score subject judge,,"Two ways and absolute agreement, ICC(2,1) and ICC(2,k)",https://www.stata.com/manuals/ricc.pdf
+icc_agreement,Stata,Stata,icc score subject judge,consistency,"Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher",https://www.stata.com/manuals/ricc.pdf
+icc_agreement,Stata,Stata,icc score subject judge,icc score subject,"One way, ICC(1,1) and ICC(1,k): each subject has other raters",https://www.stata.com/manuals/ricc.pdf
+icc_agreement,SPSS,SPSS,RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.,,"Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher",https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm
+icc_agreement,SPSS,SPSS,RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.,/ICC=MODEL(RANDOM) TYPE(ABSOLUTE),"Two ways and absolute agreement, ICC(2,1) and ICC(2,k)",https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm
+icc_agreement,SPSS,SPSS,RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.,/ICC=MODEL(ONEWAY),"One way, ICC(1,1) and ICC(1,k): each subject has other raters",https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm
+random_effects,metafor,R,"rma(yi, vi)",,Restricted maximum likelihood for the variance between studies,We ran metafor 5.2.1.
+random_effects,metafor,R,"rma(yi, vi)","method = ""DL""",The variance between studies of DerSimonian and Laird,We ran metafor 5.2.1.
+random_effects,metafor,R,"rma(yi, vi)","method = ""PM""",The variance between studies of Paule and Mandel,We ran metafor 5.2.1.
+random_effects,statsmodels,Python,"combine_effects(effect, variance)",,The variance between studies of Paule and Mandel,We ran statsmodels 0.15.0.
+random_effects,statsmodels,Python,"combine_effects(effect, variance)","method_re=""dl""",The variance between studies of DerSimonian and Laird,We ran statsmodels 0.15.0.
+random_effects,Stata,Stata,meta summarize,,Restricted maximum likelihood for the variance between studies,https://www.stata.com/manuals/metametasummarize.pdf
+random_effects,Stata,Stata,meta summarize,random(dlaird),The variance between studies of DerSimonian and Laird,https://www.stata.com/manuals/metametasummarize.pdf
+random_effects,Stata,Stata,meta summarize,random(ebayes),The variance between studies of Paule and Mandel,https://www.stata.com/manuals/metametasummarize.pdf
+ols_cluster,sandwich,R,"vcovCL(fit, cluster = g)",,The factor G / (G - 1) (N - 1) / (N - K),We ran sandwich 3.1.3.
+ols_cluster,sandwich,R,"vcovCL(fit, cluster = g)","type = ""HC0"", cadjust = FALSE",No factor for few groups,We ran sandwich 3.1.3.
+ols_cluster,fixest,R,"feols(y ~ x, data, cluster = ~g)",,The factor G / (G - 1) (N - 1) / (N - K),We ran fixest 0.14.2.
+ols_cluster,fixest,R,"feols(y ~ x, data, cluster = ~g)","ssc = ssc(K.adj = FALSE, G.adj = FALSE)",No factor for few groups,We ran fixest 0.14.2.
+ols_cluster,statsmodels,Python,"OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g})",,The factor G / (G - 1) (N - 1) / (N - K),We ran statsmodels 0.15.0.
+ols_cluster,statsmodels,Python,"OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g})","cov_kwds={""groups"": g, ""use_correction"": False}",No factor for few groups,We ran statsmodels 0.15.0.
+ols_cluster,linearmodels,Python,"IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g)",,No factor for few groups,We ran linearmodels 7.1.
+ols_cluster,linearmodels,Python,"IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g)",debiased=True,The factor G / (G - 1) (N - 1) / (N - K),We ran linearmodels 7.1.
+ols_two_way_cluster,sandwich,R,"vcovCL(fit, cluster = data.frame(g, h))",,Each part of the variance with its own factor,We ran sandwich 3.1.3.
+ols_two_way_cluster,sandwich,R,"vcovCL(fit, cluster = data.frame(g, h))","type = ""HC0"", cadjust = FALSE",No factor for few groups,We ran sandwich 3.1.3.
+ols_two_way_cluster,fixest,R,"feols(y ~ x, data, cluster = ~g + h)",,"One factor for the three parts, that of the grouping with fewer groups",We ran fixest 0.14.2.
+ols_two_way_cluster,fixest,R,"feols(y ~ x, data, cluster = ~g + h)","ssc = ssc(G.df = ""conventional"")",Each part of the variance with its own factor,We ran fixest 0.14.2.
+ols_two_way_cluster,fixest,R,"feols(y ~ x, data, cluster = ~g + h)","ssc = ssc(K.adj = FALSE, G.adj = FALSE)",No factor for few groups,We ran fixest 0.14.2.
+ols_two_way_cluster,statsmodels,Python,"OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g_and_h})",,Each part of the variance with its own factor,We ran statsmodels 0.15.0.
+ols_two_way_cluster,statsmodels,Python,"OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g_and_h})","cov_kwds={""groups"": g_and_h, ""use_correction"": False}",No factor for few groups,We ran statsmodels 0.15.0.
+ols_two_way_cluster,linearmodels,Python,"IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g_and_h)",,No factor for few groups,We ran linearmodels 7.1.
+ols_two_way_cluster,linearmodels,Python,"IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g_and_h)",debiased=True,Each part of the variance with its own factor,We ran linearmodels 7.1.
+ols_two_way_cluster,pyfixest,Python,"feols(""y ~ x"", data, vcov={""CRV1"": ""g + h""})",,"One factor for the three parts, that of the grouping with fewer groups",We ran pyfixest 0.70.1.
+ols_two_way_cluster,pyfixest,Python,"feols(""y ~ x"", data, vcov={""CRV1"": ""g + h""})","ssc=ssc(G_df=""conventional"")",Each part of the variance with its own factor,We ran pyfixest 0.70.1.
+ols_two_way_cluster,pyfixest,Python,"feols(""y ~ x"", data, vcov={""CRV1"": ""g + h""})","ssc=ssc(k_adj=False, G_adj=False)",No factor for few groups,We ran pyfixest 0.70.1.
+newey_west,sandwich,R,"NeweyWest(fit, lag = 3)",,"What each period inherits from the one before is taken out first, and no factor",We ran sandwich 3.1.3.
+newey_west,sandwich,R,"NeweyWest(fit, lag = 3)",prewhite = FALSE,No factor N / (N - K),We ran sandwich 3.1.3.
+newey_west,sandwich,R,"NeweyWest(fit, lag = 3)","prewhite = FALSE, adjust = TRUE",The factor N / (N - K),We ran sandwich 3.1.3.
+newey_west,statsmodels,Python,"OLS(y, X).fit(cov_type=""HAC"", cov_kwds={""maxlags"": 3})",,No factor N / (N - K),We ran statsmodels 0.15.0.
+newey_west,statsmodels,Python,"OLS(y, X).fit(cov_type=""HAC"", cov_kwds={""maxlags"": 3})","cov_kwds={""maxlags"": 3, ""use_correction"": True}",The factor N / (N - K),We ran statsmodels 0.15.0.
+newey_west,linearmodels,Python,"IV2SLS(y, X, None, None).fit(cov_type=""kernel"", bandwidth=3)",,No factor N / (N - K),We ran linearmodels 7.1.
+newey_west,linearmodels,Python,"IV2SLS(y, X, None, None).fit(cov_type=""kernel"", bandwidth=3)",debiased=True,The factor N / (N - K),We ran linearmodels 7.1.
+newey_west,Stata,Stata,"newey y x, lag(3)",,The factor N / (N - K),https://www.stata.com/manuals/tsnewey.pdf
+mack_chain_ladder,ChainLadder,R,MackChainLadder(triangle),,The last variance parameter from a straight line through the logarithms of the others,We ran ChainLadder 0.2.21.
+mack_chain_ladder,ChainLadder,R,MackChainLadder(triangle),"est.sigma = ""Mack""",The last variance parameter by Mack's own rule,We ran ChainLadder 0.2.21.
+mack_chain_ladder,chainladder,Python,MackChainladder().fit(Development().fit_transform(triangle)),,The last variance parameter from a straight line through the logarithms of the others,We ran chainladder 0.10.1.
+mack_chain_ladder,chainladder,Python,MackChainladder().fit(Development().fit_transform(triangle)),"sigma_interpolation=""mack""",The last variance parameter by Mack's own rule,We ran chainladder 0.10.1.
+one_year_reserve_risk,ChainLadder,R,CDR(MackChainLadder(triangle)),,The last variance parameter from a straight line through the logarithms of the others,We ran ChainLadder 0.2.21.
+one_year_reserve_risk,ChainLadder,R,CDR(MackChainLadder(triangle)),"est.sigma = ""Mack""",The last variance parameter by Mack's own rule,We ran ChainLadder 0.2.21.
+buhlmann_straub,actuar,R,"cm(~group, data, ratios = r1:r12, weights = w1:w12)",,"A collective premium weighted by credibility, and unbiased variances",We ran actuar 3.3.7.
+buhlmann_straub,actuar,R,"cm(~group, data, ratios = r1:r12, weights = w1:w12)","method = ""iterative""",The variance between groups by iteration (Bichsel and Straub),We ran actuar 3.3.7.

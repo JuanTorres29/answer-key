@@ -20,7 +20,7 @@ Source: Statistic: T. O'Brien, First survival analysis handout (output of SAS), 
 
 What this key follows. The variance is the hypergeometric one, as in R, SAS, lifelines, statsmodels and scikit-survival.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **The short form for hand calculation, the sum of (observed - expected)**2 / expected over the groups.** Textbooks use it because it is quick. R prints its two terms next to the statistic. On example 1 it gives `statistic` 15.23285; `p_value` 9.503581e-05.
 

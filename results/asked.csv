@@ -1,0 +1,59 @@
+assistant,condition,kind,id,method,right,target,answer
+haiku,alone,default,q17,cox_regression,1,ANSWER: Efron,Efron
+haiku,alone,default,q18,cox_regression,1,ANSWER: Efron,Efron
+haiku,alone,default,q19,cox_regression,1,ANSWER: Breslow,Breslow
+haiku,alone,default,q20,cox_regression,1,ANSWER: Breslow,Breslow
+haiku,alone,default,q21,cox_regression,1,ANSWER: Breslow,Breslow
+haiku,alone,default,q22,cox_regression,1,ANSWER: Breslow,Breslow
+haiku,alone,default,q23,icc_agreement,1,ANSWER: one way,one way
+haiku,alone,default,q24,icc_agreement,1,ANSWER: absolute agreement,absolute agreement
+haiku,alone,default,q25,icc_agreement,1,ANSWER: consistency,consistency
+haiku,alone,default,q26,random_effects,1,ANSWER: REML,REML
+haiku,alone,default,q27,random_effects,1,ANSWER: Paule-Mandel,Paule-Mandel
+haiku,alone,default,q28,random_effects,1,ANSWER: REML,REML
+haiku,alone,default,q29,ols_cluster,1,ANSWER: yes,yes
+haiku,alone,default,q30,ols_cluster,1,ANSWER: yes,yes
+haiku,alone,default,q31,ols_cluster,1,ANSWER: yes,yes
+haiku,alone,default,q32,ols_cluster,1,ANSWER: no,no
+haiku,alone,default,q33,ols_two_way_cluster,1,ANSWER: one for each,one for each
+haiku,alone,default,q34,ols_two_way_cluster,1,ANSWER: the same,the same
+haiku,alone,default,q35,ols_two_way_cluster,1,ANSWER: one for each,one for each
+haiku,alone,default,q36,ols_two_way_cluster,0,ANSWER: none,one for each
+haiku,alone,default,q37,ols_two_way_cluster,1,ANSWER: the same,the same
+haiku,alone,default,q38,newey_west,1,ANSWER: whitening,whitening
+haiku,alone,default,q39,newey_west,1,ANSWER: nothing,nothing
+haiku,alone,default,q40,newey_west,1,ANSWER: nothing,nothing
+haiku,alone,default,q41,newey_west,1,ANSWER: factor,factor
+haiku,alone,default,q42,mack_chain_ladder,0,ANSWER: log-linear,Mack's rule
+haiku,alone,default,q43,mack_chain_ladder,1,ANSWER: log-linear,log-linear
+haiku,alone,default,q44,one_year_reserve_risk,0,ANSWER: log-linear,Mack's rule
+haiku,alone,default,q45,buhlmann_straub,1,ANSWER: credibility,credibility
+sonnet,alone,default,q17,cox_regression,1,ANSWER: Efron,Efron
+sonnet,alone,default,q18,cox_regression,1,ANSWER: Efron,Efron
+sonnet,alone,default,q19,cox_regression,1,ANSWER: Breslow,Breslow
+sonnet,alone,default,q20,cox_regression,1,ANSWER: Breslow,Breslow
+sonnet,alone,default,q21,cox_regression,1,ANSWER: Breslow,Breslow
+sonnet,alone,default,q22,cox_regression,1,ANSWER: Breslow,Breslow
+sonnet,alone,default,q23,icc_agreement,1,ANSWER: one way,one way
+sonnet,alone,default,q24,icc_agreement,1,ANSWER: absolute agreement,absolute agreement
+sonnet,alone,default,q25,icc_agreement,1,ANSWER: consistency,consistency
+sonnet,alone,default,q26,random_effects,1,ANSWER: REML,REML
+sonnet,alone,default,q27,random_effects,1,ANSWER: Paule-Mandel,Paule-Mandel
+sonnet,alone,default,q28,random_effects,1,ANSWER: REML,REML
+sonnet,alone,default,q29,ols_cluster,1,ANSWER: yes,yes
+sonnet,alone,default,q30,ols_cluster,1,ANSWER: yes,yes
+sonnet,alone,default,q31,ols_cluster,1,ANSWER: yes,yes
+sonnet,alone,default,q32,ols_cluster,1,ANSWER: no,no
+sonnet,alone,default,q33,ols_two_way_cluster,1,ANSWER: one for each,one for each
+sonnet,alone,default,q34,ols_two_way_cluster,1,ANSWER: the same,the same
+sonnet,alone,default,q35,ols_two_way_cluster,1,ANSWER: one for each,one for each
+sonnet,alone,default,q36,ols_two_way_cluster,1,ANSWER: none,none
+sonnet,alone,default,q37,ols_two_way_cluster,1,ANSWER: the same,the same
+sonnet,alone,default,q38,newey_west,1,ANSWER: whitening,whitening
+sonnet,alone,default,q39,newey_west,1,ANSWER: nothing,nothing
+sonnet,alone,default,q40,newey_west,1,ANSWER: nothing,nothing
+sonnet,alone,default,q41,newey_west,1,ANSWER: factor,factor
+sonnet,alone,default,q42,mack_chain_ladder,1,ANSWER: log-linear,log-linear
+sonnet,alone,default,q43,mack_chain_ladder,1,ANSWER: log-linear,log-linear
+sonnet,alone,default,q44,one_year_reserve_risk,1,ANSWER: log-linear,log-linear
+sonnet,alone,default,q45,buhlmann_straub,1,ANSWER: credibility,credibility

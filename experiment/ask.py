@@ -1,69 +1,114 @@
-"""Asks the assistants what each program does by default: the questions of keys/questions.csv.
+"""Asks the assistants about the programs: the questions of keys/questions.csv that are not numbers.
 
     python -m experiment.ask --assistants haiku sonnet qwen
 
-This part is not in the protocol. It came later, to tell not knowing a convention from not
-saying it. Every answer is kept in `runs/ask/`, and what is there is not asked again. The table
-is results/defaults.csv: an answer is right if it has the line that was asked for.
+`default` asks what a call does when nobody tells it otherwise, and `match` what to add to it to
+get the numbers of another program. The assistant gets each question in two ways:
+
+    alone    the question
+    key      and the answer key of the method
+
+It is right if what it writes after the last "ANSWER:" is the answer. Every reply is kept in
+`runs/ask/`, and what is there is not asked again. The table is results/asked.csv. This part is
+not in the protocol: it came after part A, to tell not knowing a convention from not saying it.
 """
 
 import argparse
 import concurrent.futures
 import csv
 import json
+import re
 import time
 
+from bank import render
+from bank.entries import ENTRIES
 from bank.questions import questions
 
 from . import assistants
 from .run import RUNS
 
-RESULTS = RUNS.parent / "results" / "defaults.csv"
+RESULTS = RUNS.parent / "results" / "asked.csv"
+KINDS = ("default", "match")
+KEY = """
+This is what is known about the method:
+
+~~~markdown
+{key}
+~~~
+"""
+CONDITIONS = ("alone", "key")
+
+
+def request(row, condition):
+    if condition == "key":
+        return row["input"] + "\n" + KEY.format(key=render.key(ENTRIES[row["method"]], row["method"]))
+    return row["input"]
+
+
+def answered(reply):
+    """What comes after the last ANSWER: of a reply, without the marks of Markdown."""
+    found = re.findall(r"ANSWER:[ \t]*(.*)", re.sub(r"[*`]", "", reply), re.IGNORECASE)
+    return found[-1].strip() if found else ""
+
+
+def is_right(reply, target):
+    answer = target.removeprefix("ANSWER: ")
+    return re.match(re.escape(answer) + r"(?![\w-])", answered(reply), re.IGNORECASE) is not None
 
 
 def one(job):
-    assistant, row = job
-    path = RUNS / "ask" / assistant / f"{row['id']}.json"
+    assistant, condition, row = job
+    path = RUNS / "ask" / assistant / condition / f"{row['id']}.json"
+    text = request(row, condition)
     if not path.exists():
         try:
-            reply, took = assistants.ask(assistant, row["input"])
+            reply, took = assistants.ask(assistant, text)
         except assistants.NoReply as error:
-            print(f"NO REPLY {assistant} {row['id']}: {error}", flush=True)
+            print(f"NO REPLY {assistant} {condition} {row['id']}: {error}", flush=True)
             return None
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({
             "assistant": assistant, "model": assistants.ASSISTANTS[assistant],
-            "when": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "id": row["id"],
-            "input": row["input"], "reply": reply, **took,
+            "condition": condition, "when": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
+            "id": row["id"], "input": text, "reply": reply, **took,
         }, indent=1, ensure_ascii=False), encoding="utf-8")
     kept = json.loads(path.read_text(encoding="utf-8"))
-    assert kept["input"] == row["input"], f"{path} answers another question"
-    right = int(row["target"].lower() in kept["reply"].lower())
-    last = kept["reply"].strip().splitlines()[-1] if kept["reply"].strip() else ""
-    print(f"{assistant:7} {row['id']} {right} {row['target']} | {last[:80]}", flush=True)
+    assert kept["input"] == text, f"{path} answers another question"
+    right, last = int(is_right(kept["reply"], row["target"])), answered(kept["reply"])
+    print(f"{assistant:7} {condition:6} {row['id']} {right} {row['target']} | {last[:60]}", flush=True)
     return {
-        "assistant": assistant, "id": row["id"], "method": row["method"], "right": right,
-        "target": row["target"], "answer": last,
+        "assistant": assistant, "condition": condition, "kind": row["kind"], "id": row["id"],
+        "method": row["method"], "right": right, "target": row["target"], "answer": last,
     }
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--assistants", nargs="+", default=list(assistants.ASSISTANTS))
+    parser.add_argument("--conditions", nargs="+", default=CONDITIONS, choices=CONDITIONS)
+    parser.add_argument("--kinds", nargs="+", default=KINDS, choices=KINDS)
     parser.add_argument("--at-once", type=int, default=1)
     options = parser.parse_args()
 
-    asked = [row for row in questions() if row["kind"] == "default"]
-    jobs = [(name, row) for name in options.assistants for row in asked]
+    jobs = [
+        (name, condition, row) for row in questions() if row["kind"] in options.kinds
+        for name in options.assistants for condition in options.conditions
+    ]
     with concurrent.futures.ThreadPoolExecutor(options.at_once) as pool:
         rows = [row for row in pool.map(one, jobs) if row]
+    rows.sort(key=lambda r: (r["assistant"], CONDITIONS.index(r["condition"]), r["id"]))
     with open(RESULTS, "w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     for name in options.assistants:
-        mine = [row["right"] for row in rows if row["assistant"] == name]
-        print(f"{name}: {sum(mine)} right of {len(mine)}")
+        for condition in options.conditions:
+            for kind in options.kinds:
+                right = [
+                    r["right"] for r in rows
+                    if (r["assistant"], r["condition"], r["kind"]) == (name, condition, kind)
+                ]
+                print(f"{name}, {condition}, {kind}: {sum(right)} right of {len(right)}")
 
 
 if __name__ == "__main__":

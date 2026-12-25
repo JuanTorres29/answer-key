@@ -155,8 +155,8 @@ def _ols_pyfixest(y, X, groups, ssc=None, **options):
     return {"coef": fit.coef().to_numpy(), "std_err": fit.se().to_numpy()}
 
 
-def cluster_statsmodels(y, X, cluster):
-    return _ols_statsmodels(y, X, cov_type="cluster", cov_kwds={"groups": cluster})
+def cluster_statsmodels(y, X, cluster, **options):
+    return _ols_statsmodels(y, X, cov_type="cluster", cov_kwds={"groups": cluster, **options})
 
 
 def cluster_linearmodels(y, X, cluster, **options):
@@ -168,9 +168,9 @@ def cluster_pyfixest(y, X, cluster):
     return _ols_pyfixest(y, X, {"a": cluster}, vcov={"CRV1": "a"})
 
 
-def two_way_statsmodels(y, X, first, second):
+def two_way_statsmodels(y, X, first, second, **options):
     groups = np.column_stack([first, second]).astype(int)
-    return _ols_statsmodels(y, X, cov_type="cluster", cov_kwds={"groups": groups})
+    return _ols_statsmodels(y, X, cov_type="cluster", cov_kwds={"groups": groups, **options})
 
 
 def two_way_linearmodels(y, X, first, second, **options):

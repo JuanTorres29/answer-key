@@ -2,8 +2,9 @@
 
     python -m bank.questions        keys/questions.csv
 
-There are two kinds. `number` gives the data, says which convention to follow and asks for a
+There are three kinds. `number` gives the data, says which convention to follow and asks for a
 number that the source prints. `default` asks what a program does when nobody tells it otherwise.
+`match` asks what to add in one program to get the number of another.
 
 Each answer is a whole line, so that it is enough to look for it in what the assistant said. For
 a number, the column `instead` says what other accepted ways would give, so that an answer to
@@ -11,15 +12,15 @@ another question can be told from a wrong one.
 """
 
 import csv
-import pathlib
 
 import numpy as np
 
 from .check import call
 from .conventions import CONVENTIONS
 from .entries import ENTRIES
+from .options import DEFAULTS, LABELS, ROOT, measured
+from .options import rows as options
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILE = ROOT / "keys" / "questions.csv"
 COLUMNS = ["id", "method", "kind", "input", "target", "instead", "source"]
 
@@ -78,105 +79,92 @@ NUMBERS = [
 ]
 
 
-# ----- what to ask about each method, and the convention behind each answer: a place in
-# ----- CONVENTIONS, or None for the one that the key follows
+# ----- what to ask about the default of a program
 
-CHOICES = {
-    "cox_regression": (
-        "How does it treat those who have the event at the same time?",
-        {"Efron": None, "Breslow": 0, "exact": 1},
-    ),
-    "icc_agreement": (
+WHICH = {
+    "cox_regression": "How does it treat those who have the event at the same time?",
+    "icc_agreement":
         "Which intraclass correlation does it give: of one way, or of two ways and then of "
         "absolute agreement or of consistency?",
-        {"absolute agreement": None, "consistency": 0, "one way": 1},
-    ),
-    "random_effects": (
-        "How does it estimate the variance between studies?",
-        {"DerSimonian-Laird": None, "REML": 0, "Paule-Mandel": 1},
-    ),
-    "ols_cluster": (
+    "random_effects": "How does it estimate the variance between studies?",
+    "ols_cluster":
         "Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups?",
-        {"yes": None, "no": 0},
-    ),
-    "ols_two_way_cluster": (
+    "ols_two_way_cluster":
         "The variance has three parts: by the first grouping, by the second and by both at once. "
         "Which factor for few groups does it use: one for each part, the same for the three, or "
         "none?",
-        {"one for each": None, "the same": 0, "none": 1},
-    ),
-    "newey_west": (
+    "newey_west":
         "Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), "
         "does it whiten the series first, or does it do nothing else?",
-        {"factor": None, "nothing": 0, "whitening": 1},
-    ),
-    "mack_chain_ladder": (
+    "mack_chain_ladder":
         "How does it get the last variance parameter, for which there is only one factor: by "
         "Mack's own rule, the smallest of three, or by a log-linear regression on the others?",
-        {"Mack's rule": None, "log-linear": 0},
-    ),
-    "one_year_reserve_risk": (
+    "one_year_reserve_risk":
         "How does it get the last variance parameter, for which there is only one factor: by "
         "Mack's own rule, the smallest of three, or by a log-linear regression on the others?",
-        {"Mack's rule": None, "log-linear": 0},
-    ),
-    "buhlmann_straub": (
+    "buhlmann_straub":
         "How does it weight the average of the groups to get the collective premium: by "
         "credibility or by volume?",
-        {"credibility": None, "volume": 0},
-    ),
 }
 
-SAS = "https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
-SPSS = ("https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/"
-        "Articles/whichicc.htm")
-STATA = "https://www.stata.com/manuals/{}.pdf"
 
-# ----- what a program does by default: method, program, call, answer, and where it says so. When
-# ----- the last one is missing, we ran it: `results/packages.csv` and `results/packages_r.csv`.
+# ----- the same number in another program: method, the program of a colleague, what they added to
+# ----- the call of DEFAULTS and how it looks with it, and the program that I have
 
-DEFAULTS = [
-    ("cox_regression", "survival", "coxph(Surv(time, event) ~ x)", "Efron"),
-    ("cox_regression", "lifelines", 'CoxPHFitter().fit(table, "time", "event")', "Efron"),
-    ("cox_regression", "statsmodels", "PHReg(time, x, status=event).fit()", "Breslow"),
-    ("cox_regression", "scikit-survival", "CoxPHSurvivalAnalysis().fit(X, y)", "Breslow"),
-    ("cox_regression", "SAS", "PROC PHREG; MODEL time*event(0) = x;", "Breslow", SAS),
-    ("cox_regression", "Stata", "stcox x", "Breslow", STATA.format("ststcox")),
-    ("icc_agreement", "irr", "icc(ratings)", "one way"),
-    ("icc_agreement", "Stata", "icc score subject judge", "absolute agreement",
-     STATA.format("ricc")),
-    ("icc_agreement", "SPSS", "RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.", "consistency", SPSS),
-    ("random_effects", "metafor", "rma(yi, vi)", "REML"),
-    ("random_effects", "statsmodels", "combine_effects(effect, variance)", "Paule-Mandel"),
-    ("random_effects", "Stata", "meta summarize", "REML", STATA.format("metametasummarize")),
-    ("ols_cluster", "sandwich", "vcovCL(fit, cluster = g)", "yes"),
-    ("ols_cluster", "fixest", "feols(y ~ x, data, cluster = ~g)", "yes"),
-    ("ols_cluster", "statsmodels",
-     'OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g})', "yes"),
-    ("ols_cluster", "linearmodels",
-     'IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g)', "no"),
-    ("ols_two_way_cluster", "sandwich", "vcovCL(fit, cluster = data.frame(g, h))",
-     "one for each"),
-    ("ols_two_way_cluster", "fixest", "feols(y ~ x, data, cluster = ~g + h)", "the same"),
-    ("ols_two_way_cluster", "statsmodels",
-     'OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g_and_h})', "one for each"),
-    ("ols_two_way_cluster", "linearmodels",
-     'IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g_and_h)', "none"),
-    ("ols_two_way_cluster", "pyfixest", 'feols("y ~ x", data, vcov={"CRV1": "g + h"})',
-     "the same"),
-    ("newey_west", "sandwich", "NeweyWest(fit, lag = 3)", "whitening"),
-    ("newey_west", "statsmodels", 'OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": 3})',
-     "nothing"),
-    ("newey_west", "linearmodels",
-     'IV2SLS(y, X, None, None).fit(cov_type="kernel", bandwidth=3)', "nothing"),
-    ("newey_west", "Stata", "newey y x, lag(3)", "factor", STATA.format("tsnewey")),
-    ("mack_chain_ladder", "ChainLadder", "MackChainLadder(triangle)", "log-linear"),
-    ("mack_chain_ladder", "chainladder",
-     "MackChainladder().fit(Development().fit_transform(triangle))", "log-linear"),
-    ("one_year_reserve_risk", "ChainLadder", "CDR(MackChainLadder(triangle))", "log-linear"),
-    ("buhlmann_straub", "actuar", "cm(~group, data, ratios = r1:r12, weights = w1:w12)",
-     "credibility"),
+R_EXACT = ("survival", 'ties = "exact"', 'coxph(Surv(time, event) ~ x, ties = "exact")')
+SAS_EXACT = ("SAS", "TIES=EXACT", "PROC PHREG; MODEL time*event(0) = x / TIES=EXACT;")
+MATCHES = [
+    ("cox_regression", "SAS", "survival"),
+    ("cox_regression", "survival", "SAS"),
+    ("cox_regression", R_EXACT, "SAS"),
+    ("cox_regression", SAS_EXACT, "survival"),
+    ("cox_regression", R_EXACT, "Stata"),
+    ("cox_regression", SAS_EXACT, "Stata"),
+    ("cox_regression", "Stata", "lifelines"),
+    ("cox_regression", "survival", "statsmodels"),
+    ("cox_regression", "Stata", "scikit-survival"),
+    ("icc_agreement", "SPSS", "irr"),
+    ("icc_agreement", "Stata", "irr"),
+    ("icc_agreement", "irr", "SPSS"),
+    ("icc_agreement", "SPSS", "Stata"),
+    ("icc_agreement", "irr", "Stata"),
+    ("random_effects", "statsmodels", "metafor"),
+    ("random_effects", "metafor", "statsmodels"),
+    ("random_effects", "Stata", "metafor"),
+    ("random_effects", "statsmodels", "Stata"),
+    ("random_effects", ("metafor", 'method = "DL"', 'rma(yi, vi, method = "DL")'), "statsmodels"),
+    ("ols_cluster", "fixest", "linearmodels"),
+    ("ols_cluster", "statsmodels", "sandwich"),
+    ("ols_two_way_cluster", "sandwich", "fixest"),
+    ("ols_two_way_cluster", "fixest", "pyfixest"),
+    ("newey_west", "Stata", "sandwich"),
+    ("newey_west", "statsmodels", "sandwich"),
+    ("newey_west", "Stata", "statsmodels"),
+    ("newey_west", "Stata", "linearmodels"),
+    ("mack_chain_ladder", "ChainLadder", "chainladder"),
+    ("mack_chain_ladder",
+     ("ChainLadder", 'est.sigma = "Mack"', 'MackChainLadder(triangle, est.sigma = "Mack")'),
+     "chainladder"),
 ]
+
+# ----- options that exist, or that somebody would try, and do not give the number
+
+DECOYS = {
+    ("cox_regression", "lifelines"): ['baseline_estimation_method="breslow"'],
+    ("cox_regression", "statsmodels"): ['ties="exact"'],
+    ("cox_regression", "scikit-survival"): ['ties="exact"'],
+    ("random_effects", "metafor"): ['method = "HE"'],
+    ("random_effects", "statsmodels"): ['method_re="reml"'],
+    ("random_effects", "Stata"): ["random(hedges)"],
+    ("ols_cluster", "sandwich"): ['type = "HC3"'],
+    ("ols_cluster", "linearmodels"): ['cov_type="robust"'],
+    ("newey_west", "sandwich"): ["adjust = TRUE"],
+    ("newey_west", "statsmodels"): ["use_t=True"],
+    ("newey_west", "linearmodels"): ['kernel="bartlett"'],
+    ("mack_chain_ladder", "chainladder"): ['average="simple"'],
+}
+NOTHING = "nothing: as it is, it follows the same rule"
+NO_WAY = "it has no option for that"
 
 
 def _values(function, example, output):
@@ -210,35 +198,61 @@ def number(name, which, output, place, decimals, question):
     }
 
 
-def measured():
-    """What each package gave when we ran it: (method, package) -> its row."""
-    rows = {}
-    for file, language in (("packages.csv", "Python"), ("packages_r.csv", "R")):
-        with open(ROOT / "results" / file, encoding="utf-8", newline="") as lines:
-            for row in csv.DictReader(lines):
-                rows[row["method"], row["package"]] = {**row, "language": language}
-    return rows
+def full_name(program, language):
+    return program if program == language else f"the {language} package {program}"
 
 
 def default(name, program, code, answer, source=None):
     """A question about what a program does when nobody tells it otherwise."""
-    question, answers = CHOICES[name]
     where = program
     if source is None:
         row = measured()[name, program]
-        where = f"the {row['language']} package {program}"
+        where = full_name(program, row["language"])
         source = f"We ran {program} {row['version']} on the published example of the key."
-    options = ", ".join(sorted(answers, key=str.lower))
+    answers = ", ".join(sorted(LABELS[name], key=str.lower))
     return {
         "method": name, "kind": "default", "target": f"ANSWER: {answer}",
-        "input": f"In {where}, somebody writes `{code}` and no other option. {question} End with "
-                 f"a line that says ANSWER: and one of these, and nothing else: {options}.",
+        "input": f"In {where}, somebody writes `{code}` and no other option. {WHICH[name]} End "
+                 f"with a line that says ANSWER: and one of these, and nothing else: {answers}.",
+        "instead": "", "source": source,
+    }
+
+
+def match(name, theirs, mine):
+    """A question about what to add to one program to get the number of another."""
+    program, added, code = theirs if isinstance(theirs, tuple) else (theirs, "", None)
+    calls = {(row["program"], row["add"]): row for row in options() if row["method"] == name}
+    other, own = calls[program, added], calls[mine, ""]
+    offered = {row["add"]: row["place"] for row in calls.values() if row["program"] == mine}
+    del offered[""]
+    choices = sorted([*offered, *DECOYS.get((name, mine), [])]) + [NOTHING, NO_WAY]
+    if own["place"] == other["place"]:
+        answer = NOTHING
+    else:
+        answer = next((add for add, place in offered.items() if place == other["place"]), NO_WAY)
+    letters = dict(zip("ABCDEFGH", choices))
+    lines = "".join(
+        f"{letter}) {choice if choice in (NOTHING, NO_WAY) else f'`{choice}`'}\n"
+        for letter, choice in letters.items()
+    )
+    letter = next(letter for letter, choice in letters.items() if choice == answer)
+    source = other["source"] if other["source"] == own["source"] else (
+        f"{other['source'].rstrip('.')}; {own['source']}"
+    )
+    return {
+        "method": name, "kind": "match", "target": f"ANSWER: {letter}",
+        "input": f"A colleague works with {full_name(program, other['language'])} and runs "
+                 f"`{code or other['call']}`. I have the same data and work with "
+                 f"{full_name(mine, own['language'])}, with `{own['call']}`. What do I have to "
+                 f"add to get the same numbers?\n\n{lines}\nEnd with a line that says ANSWER: and "
+                 "the letter, and nothing else.",
         "instead": "", "source": source,
     }
 
 
 def questions():
     rows = [number(*one) for one in NUMBERS] + [default(*one) for one in DEFAULTS]
+    rows += [match(*one) for one in MATCHES]
     return [{"id": f"q{i:02d}", **row} for i, row in enumerate(rows, 1)]
 
 
@@ -249,8 +263,9 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     kinds = [row["kind"] for row in rows]
-    print(f"{FILE.name}: {len(rows)} questions, {kinds.count('number')} with a published number "
-          f"and {kinds.count('default')} about what a program does by default")
+    print(f"{FILE.name}: {len(rows)} questions, {kinds.count('number')} with a published number, "
+          f"{kinds.count('default')} about what a program does by default and "
+          f"{kinds.count('match')} about how to get the number of another")
 
 
 if __name__ == "__main__":

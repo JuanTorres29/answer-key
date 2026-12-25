@@ -16,6 +16,7 @@ from . import data
 from .check import call, printed
 from .conventions import CONVENTIONS, FOLLOWS
 from .entries import ENTRIES
+from .options import rows as options
 
 KEYS = pathlib.Path(__file__).resolve().parent.parent / "keys"
 
@@ -94,15 +95,46 @@ def _changes(convention, example):
     return "; ".join(parts)
 
 
+def _listed(words):
+    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+
+
+def programs(name):
+    """What each program follows as it is, and what to add to follow another convention."""
+    label = {None: "This key"} | {i: str(i + 1) for i in range(len(CONVENTIONS[name]))}
+    calls = {}
+    for row in options():
+        if row["method"] == name:
+            calls.setdefault((row["program"], row["language"], row["call"]), []).append(row)
+    if not calls:
+        return ""
+    ran = [one for one in ("R", "Python") if any(one == language for _, language, _ in calls)]
+    read = [program for program, language, _ in calls if program == language]
+    text = "\n### What to write in each program\n\n"
+    text += f"We ran the calls of {_listed(ran)} on the published examples."
+    if read:
+        text += f" What is said of {_listed(read)} comes from the manual."
+    text += "\n\n| Program | As it is | Follows | To follow another |\n| --- | --- | --- | --- |\n"
+    for (program, language, code), (plain, *more) in calls.items():
+        where = program if program == language else f"{language}, {program}"
+        others = [f"{label[row['place']]}: `{row['add']}`" for row in more]
+        known = {row["place"] for row in (plain, *more)}
+        if missing := [label[place] for place in label if place not in known]:
+            others.append(f"{_listed(missing)}: no option")
+        text += f"| {where} | `{code}` | {label[plain['place']]} | {'. '.join(others)} |\n"
+    return text
+
+
 def conventions(name):
     """Which convention the key follows and what the others give, in Markdown."""
     text = f"\n## Where right answers part\n\nWhat this key follows. {FOLLOWS[name]}\n\n"
-    text += "Others are accepted too, and give other numbers. Say which one you follow.\n\n"
+    text += "Others are accepted too, and give other numbers. Say which one you follow, and tell "
+    text += "whoever uses the result that there are others.\n\n"
     for number, other in enumerate(CONVENTIONS[name], 1):
         gives = _changes(other, ENTRIES[name].examples[other.example])
         text += f"{number}. **{other.name}.** {other.who} "
         text += f"On example {other.example + 1} it gives {gives}.\n"
-    return text
+    return text + programs(name)
 
 
 def key(entry, name=None):
@@ -143,8 +175,10 @@ def index():
     text = """# The keys
 
 One per method. The table shows a published number and what another accepted way of doing the
-same gives on the same data. [questions.csv](questions.csv) asks about the same facts one by one, to
-test an assistant that answers instead of writing code.
+same gives on the same data. [options.csv](options.csv) says what to write in each program to follow
+each way. Two lists test an assistant that answers instead of writing code:
+[questions.csv](questions.csv) asks about the same facts one by one, and [choices.csv](choices.csv)
+has requests in which a good answer says that there was a choice.
 
 | Method | Output | Published | Another way gives | What the other way does |
 | --- | --- | ---: | ---: | --- |

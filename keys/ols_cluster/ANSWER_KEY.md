@@ -31,9 +31,20 @@ Source: The same page.
 
 What this key follows. With the factor G / (G - 1) (N - 1) / (N - K), as in Stata, in statsmodels and in the R package sandwich.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **No factor for few groups.** linearmodels does it, unless told otherwise. On example 2 it gives `std_err` 0.02218437, 0.03167234.
+
+### What to write in each program
+
+We ran the calls of R and Python on the published examples.
+
+| Program | As it is | Follows | To follow another |
+| --- | --- | --- | --- |
+| R, sandwich | `vcovCL(fit, cluster = g)` | This key | 1: `type = "HC0", cadjust = FALSE` |
+| R, fixest | `feols(y ~ x, data, cluster = ~g)` | This key | 1: `ssc = ssc(K.adj = FALSE, G.adj = FALSE)` |
+| Python, statsmodels | `OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g})` | This key | 1: `cov_kwds={"groups": g, "use_correction": False}` |
+| Python, linearmodels | `IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g)` | 1 | This key: `debiased=True` |
 
 ## Laws: true for any data
 

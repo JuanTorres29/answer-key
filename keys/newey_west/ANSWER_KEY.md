@@ -19,10 +19,21 @@ Source: Stata Time-Series Reference Manual, newey, example 2, https://www.stata.
 
 What this key follows. The weights of Bartlett, the lags that it is given and the factor N / (N - K), as `newey` in Stata.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **No factor N / (N - K).** statsmodels and linearmodels do it, unless told otherwise. On example 1 it gives `std_err` 6.112493, 0.06674994.
 2. **What each period inherits from the one before is taken out first, and no factor.** `NeweyWest` of the R package sandwich does it, unless told otherwise. If nobody gives it the lags, it also picks them. On example 1 it gives `std_err` 6.86728, 0.07465578.
+
+### What to write in each program
+
+We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual.
+
+| Program | As it is | Follows | To follow another |
+| --- | --- | --- | --- |
+| R, sandwich | `NeweyWest(fit, lag = 3)` | 2 | 1: `prewhite = FALSE`. This key: `prewhite = FALSE, adjust = TRUE` |
+| Python, statsmodels | `OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": 3})` | 1 | This key: `cov_kwds={"maxlags": 3, "use_correction": True}`. 2: no option |
+| Python, linearmodels | `IV2SLS(y, X, None, None).fit(cov_type="kernel", bandwidth=3)` | 1 | This key: `debiased=True`. 2: no option |
+| Stata | `newey y x, lag(3)` | This key | 1 and 2: no option |
 
 ## Laws: true for any data
 

@@ -1,8 +1,10 @@
 # The keys
 
 One per method. The table shows a published number and what another accepted way of doing the
-same gives on the same data. [questions.csv](questions.csv) asks about the same facts one by one, to
-test an assistant that answers instead of writing code.
+same gives on the same data. [options.csv](options.csv) says what to write in each program to follow
+each way. Two lists test an assistant that answers instead of writing code:
+[questions.csv](questions.csv) asks about the same facts one by one, and [choices.csv](choices.csv)
+has requests in which a good answer says that there was a choice.
 
 | Method | Output | Published | Another way gives | What the other way does |
 | --- | --- | ---: | ---: | --- |

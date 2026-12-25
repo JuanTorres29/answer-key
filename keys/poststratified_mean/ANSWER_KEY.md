@@ -31,7 +31,7 @@ Source: The same output.
 
 What this key follows. The error comes from the deviations around the mean of each post-stratum, with the correction for having sampled much of the population, as in the R package survey.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **The new weights taken for the weights of the design.** It happens when a program gets the weights and not the post-strata. On example 1 it gives `std_err` 23.96732.
 2. **No correction for having sampled much of the population.** Survey programs do it when nobody tells them how many clusters there are. On example 1 it gives `std_err` 24.16106.

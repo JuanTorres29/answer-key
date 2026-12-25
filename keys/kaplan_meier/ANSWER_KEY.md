@@ -19,7 +19,7 @@ Source: G. Rodriguez, Kaplan-Meier (output of Stata), https://grodri.github.io/d
 
 What this key follows. The error is that of the curve itself, by Greenwood's formula, as Stata and the `summary` of R print it.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **The error of the logarithm of the curve, and not of the curve.** `survfit` of R keeps it in `std.err`, and its `summary` prints that of the curve. On example 1 it gives `std_err` 0.08908708, 0.1077635, 0.1279644, 0.1547599, 0.1817733, 0.2384346, 0.3003072.
 

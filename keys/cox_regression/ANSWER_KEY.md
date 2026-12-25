@@ -19,11 +19,24 @@ Source: G. Rodriguez, Cox proportional hazards with two groups (stcox with the o
 
 What this key follows. Efron's way with ties, as R and lifelines do unless told otherwise.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **Breslow's way with ties.** Stata, SAS, statsmodels and scikit-survival do it, unless told otherwise. On example 1 it gives `coef` -1.509191; `std_err` 0.4095644; `lr_statistic` 15.21086.
 2. **Cox's own way with ties, for time that comes in steps.** It is `ties = "exact"` in R, `exactp` in Stata and `TIES=DISCRETE` in SAS. On example 1 it gives `coef` -1.628244; `std_err` 0.4331313; `lr_statistic` 16.25236.
 3. **Every order of those who are tied counts.** It is `exactm` in Stata and `TIES=EXACT` in SAS. On example 1 it gives `coef` -1.598191; `std_err` 0.4216472; `lr_statistic` 16.51457.
+
+### What to write in each program
+
+We ran the calls of R and Python on the published examples. What is said of SAS and Stata comes from the manual.
+
+| Program | As it is | Follows | To follow another |
+| --- | --- | --- | --- |
+| R, survival | `coxph(Surv(time, event) ~ x)` | This key | 1: `ties = "breslow"`. 2: `ties = "exact"`. 3: no option |
+| Python, lifelines | `CoxPHFitter().fit(table, "time", "event")` | This key | 1, 2 and 3: no option |
+| Python, statsmodels | `PHReg(time, x, status=event).fit()` | 1 | This key: `ties="efron"`. 2 and 3: no option |
+| Python, scikit-survival | `CoxPHSurvivalAnalysis().fit(X, y)` | 1 | This key: `ties="efron"`. 2 and 3: no option |
+| SAS | `PROC PHREG; MODEL time*event(0) = x;` | 1 | This key: `TIES=EFRON`. 2: `TIES=DISCRETE`. 3: `TIES=EXACT` |
+| Stata | `stcox x` | 1 | This key: `efron`. 2: `exactp`. 3: `exactm` |
 
 ## Laws: true for any data
 

@@ -19,7 +19,7 @@ Source: Output of R's mantelhaen.test(UCBAdmissions), printed in https://www.dat
 
 What this key follows. The odds ratio of Mantel and Haenszel with the interval of Robins, Breslow and Greenland, as in R and statsmodels. Above one, the first column does more of what is in the first row.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **The groups compared the other way round.** It happens when the rows or the columns come in the other order. On example 1 it gives `odds_ratio` 1.105343; `ci_low` 0.9431028; `ci_high` 1.295492.
 

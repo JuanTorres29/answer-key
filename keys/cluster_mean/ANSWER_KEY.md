@@ -19,7 +19,7 @@ Source: Reference output of the R package survey 4.5 (tests/testoutput/api.Rout.
 
 What this key follows. The mean is the sum of what was seen over the number of units, and its error comes from the clusters, with the correction for having sampled much of the population.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **No correction for having sampled much of the population.** Survey programs do it when nobody tells them how many clusters there are. On example 1 it gives `std_err` 23.77901.
 

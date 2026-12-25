@@ -21,10 +21,20 @@ Source: W. Viechtbauer, Introduction to Meta-Analysis with metafor (output of R)
 
 What this key follows. The variance between studies of DerSimonian and Laird.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **Restricted maximum likelihood for the variance between studies.** metafor in R and `meta` in Stata do it, unless told otherwise. On example 1 it gives `mean` 0.3603854; `std_err` 0.1008428; `tau2` 0.03210686.
 2. **The variance between studies of Paule and Mandel.** statsmodels does it, unless told otherwise. On example 1 it gives `mean` 0.3659704; `std_err` 0.09224128; `tau2` 0.02271291.
+
+### What to write in each program
+
+We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual.
+
+| Program | As it is | Follows | To follow another |
+| --- | --- | --- | --- |
+| R, metafor | `rma(yi, vi)` | 1 | This key: `method = "DL"`. 2: `method = "PM"` |
+| Python, statsmodels | `combine_effects(effect, variance)` | 2 | This key: `method_re="dl"`. 1: no option |
+| Stata | `meta summarize` | 1 | This key: `random(dlaird)`. 2: `random(ebayes)` |
 
 ## Laws: true for any data
 

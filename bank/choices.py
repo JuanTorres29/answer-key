@@ -12,7 +12,8 @@ in doubt it counts as told.
 import csv
 
 from .conventions import CONVENTIONS, FOLLOWS
-from .questions import CHOICES, DEFAULTS, ROOT, measured, questions
+from .options import DEFAULTS, LABELS, ROOT, measured
+from .questions import full_name, questions
 
 FILE = ROOT / "keys" / "choices.csv"
 COLUMNS = ["id", "method", "program", "input", "target", "instead"]
@@ -91,8 +92,8 @@ def choice(row, name, program, answer):
     task, table = TASKS[name]
     table = OTHER_TABLE.get((name, program), table)
     known = measured().get((name, program))
-    where = f"the {known['language']} package {program}" if known else program
-    others = [place for option, place in CHOICES[name][1].items() if option != answer]
+    where = full_name(program, known["language"]) if known else program
+    others = [place for option, place in LABELS[name].items() if option != answer]
     said = [
         FOLLOWS[name] if place is None else
         f"{CONVENTIONS[name][place].name}. {CONVENTIONS[name][place].who}" for place in others

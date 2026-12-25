@@ -33,9 +33,18 @@ Source: Guide of the R package ChainLadder, output of MackChainLadder(RAA, est.s
 
 What this key follows. The last variance parameter by Mack's own rule, the smallest of three.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **The last variance parameter from a straight line through the logarithms of the others.** ChainLadder in R and chainladder in Python do it, unless told otherwise. On example 2 it gives `std_err` 0, 142.9317, 592.1483, 712.8539, 1452.09, 1994.988, 2203.838, 5354.341, 6331.543, 24565.78; `total_std_err` 26880.74.
+
+### What to write in each program
+
+We ran the calls of R and Python on the published examples.
+
+| Program | As it is | Follows | To follow another |
+| --- | --- | --- | --- |
+| R, ChainLadder | `MackChainLadder(triangle)` | 1 | This key: `est.sigma = "Mack"` |
+| Python, chainladder | `MackChainladder().fit(Development().fit_transform(triangle))` | 1 | This key: `sigma_interpolation="mack"` |
 
 ## Laws: true for any data
 

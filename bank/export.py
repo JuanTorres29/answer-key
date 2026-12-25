@@ -4,8 +4,10 @@
 
     keys/examples.json      the examples whose data are typed in this repository, with what each
                             other convention gives on them; `r/agrees.R` reads it
-    .cache/examples.json    all of them, for `r/packages.R`. It is not kept in the repository,
-                            because some of the tables belong to their authors
+    .cache/examples.json    all of them, with what the function of the key gives and then what
+                            each convention does, for `r/packages.R` and `r/options.R`. It is not
+                            kept in the repository, because some of the tables belong to their
+                            authors
 """
 
 import inspect
@@ -18,6 +20,7 @@ import numpy as np
 from .check import call, load
 from .conventions import CONVENTIONS, FOLLOWS
 from .entries import ENTRIES
+from .options import OWN
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ALL, OPEN = ROOT / ".cache" / "examples.json", ROOT / "keys" / "examples.json"
@@ -44,6 +47,13 @@ def every_example():
                 "arguments": dict(zip(arguments, map(plain, example.arguments()))),
                 "published": {k: [v] if isinstance(v, str) else list(v)
                               for k, v in example.published.items()},
+                "gives": {
+                    convention: plain(call(function, example.arguments()))
+                    for convention, function in [
+                        (OWN.get(name, "The key"), load(name)),
+                        *((other.name, other.function) for other in CONVENTIONS[name]),
+                    ]
+                },
             }
             for example in entry.examples
         ]
@@ -71,8 +81,10 @@ def open_examples():
                 }
                 if gives:
                     others.append({"name": other.name, "who": other.who, "gives": gives})
-            kept.append({**given, "published": published, "source": example.source,
-                         "others": others})
+            kept.append({
+                "name": given["name"], "arguments": given["arguments"], "published": published,
+                "source": example.source, "others": others,
+            })
         if kept:
             out[name] = {"title": ENTRIES[name].title, "follows": FOLLOWS[name], "examples": kept}
     return out

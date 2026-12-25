@@ -19,10 +19,22 @@ Source: M. Petersen, Test data for programming standard errors, https://www.kell
 
 What this key follows. The variance by the first grouping, plus that by the second, minus that by both at once, each with its own factor G / (G - 1) (N - 1) / (N - K), as in `cluster2` of Petersen for Stata and in statsmodels.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **One factor for the three parts, that of the grouping with fewer groups.** fixest in R and pyfixest do it, unless told otherwise. On example 1 it gives `std_err` 0.06806695, 0.05529739.
 2. **No factor for few groups.** linearmodels does it, unless told otherwise. On example 1 it gives `std_err` 0.06456752, 0.05245446.
+
+### What to write in each program
+
+We ran the calls of R and Python on the published examples.
+
+| Program | As it is | Follows | To follow another |
+| --- | --- | --- | --- |
+| R, sandwich | `vcovCL(fit, cluster = data.frame(g, h))` | This key | 2: `type = "HC0", cadjust = FALSE`. 1: no option |
+| R, fixest | `feols(y ~ x, data, cluster = ~g + h)` | 1 | This key: `ssc = ssc(G.df = "conventional")`. 2: `ssc = ssc(K.adj = FALSE, G.adj = FALSE)` |
+| Python, statsmodels | `OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g_and_h})` | This key | 2: `cov_kwds={"groups": g_and_h, "use_correction": False}`. 1: no option |
+| Python, linearmodels | `IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g_and_h)` | 2 | This key: `debiased=True`. 1: no option |
+| Python, pyfixest | `feols("y ~ x", data, vcov={"CRV1": "g + h"})` | 1 | This key: `ssc=ssc(G_df="conventional")`. 2: `ssc=ssc(k_adj=False, G_adj=False)` |
 
 ## Laws: true for any data
 

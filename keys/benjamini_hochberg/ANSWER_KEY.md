@@ -17,7 +17,7 @@ Source: Y. Benjamini and Y. Hochberg (1995), Controlling the false discovery rat
 
 What this key follows. The adjusted p-value is the smallest q at which the rule of the article rejects, as in R, scipy and statsmodels.
 
-Others are accepted too, and give other numbers. Say which one you follow.
+Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
 1. **The procedure of Benjamini and Yekutieli, for tests that depend on one another in any way.** It is `BY` in `p.adjust` of R and `fdr_by` in statsmodels. On example 1 it gives hypotheses with `adjusted` <= 0.05 3.
 
