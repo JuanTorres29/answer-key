@@ -124,7 +124,40 @@ def key(entry, name=None):
     return text
 
 
+def _first_change(convention, example):
+    """The first published number that a convention changes: its name, the number, the other."""
+    got = call(convention.function, example.arguments())
+    got = example.pick(got) if example.pick else got
+    for name, texts in example.published.items():
+        texts = [texts] if isinstance(texts, str) else texts
+        for text, value in zip(texts, np.ravel(np.asarray(got.get(name, []), float))):
+            number, slack = printed(text)
+            if abs(value - number) > slack:
+                other = f"{value:.4g}" if abs(value) < 1000 else f"{value:.0f}"
+                return _label(name), text, other
+    raise ValueError(f"{convention.name} changes nothing")
+
+
+def index():
+    """The list of the keys, with a number that changes from one accepted way to another."""
+    text = """# The keys
+
+One per method. The table shows a published number and what another accepted way of doing the
+same gives on the same data.
+
+| Method | Output | Published | Another way gives | What the other way does |
+| --- | --- | ---: | ---: | --- |
+"""
+    for name, entry in ENTRIES.items():
+        for number, other in enumerate(CONVENTIONS[name]):
+            output, published, gives = _first_change(other, entry.examples[other.example])
+            title = f"[{entry.title}]({name}/ANSWER_KEY.md)" if number == 0 else ""
+            text += f"| {title} | {output} | {published} | {gives} | {other.name} |\n"
+    return text
+
+
 def main(arguments):
+    (KEYS / "README.md").write_text(index(), encoding="utf-8", newline="\n")
     for name, entry in ENTRIES.items():
         folder = KEYS / name
         folder.mkdir(parents=True, exist_ok=True)
