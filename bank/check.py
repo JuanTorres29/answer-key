@@ -12,6 +12,8 @@ from .conventions import CONVENTIONS
 METHODS = pathlib.Path(__file__).resolve().parent.parent / "methods"
 REPEATS = 50          # random data sets on which each law is tried
 CLOSE = 1e-7          # laws are exact, up to floating point
+LOOSE = 1e-4          # the other conventions are here in their plainest form, and some search,
+FEWER = 10            # which takes longer
 
 
 def load(name, path=None):
@@ -22,13 +24,12 @@ def load(name, path=None):
     return getattr(module, name)
 
 
-def completed(function, method, only):
-    """A function that gives some outputs of a method, with the others from methods/."""
-    ours = load(method)
+def completed(function, reference, only):
+    """A function that gives some outputs of a method, with the others from a reference."""
 
     def both(*arguments):
         theirs = function(*arguments)
-        return {**ours(*arguments), **{name: theirs[name] for name in only}}
+        return {**reference(*arguments), **{name: theirs[name] for name in only}}
 
     return both
 
@@ -76,7 +77,7 @@ def against_examples(function, entry):
     return problems
 
 
-def against_laws(function, entry, repeats=REPEATS):
+def against_laws(function, entry, repeats=REPEATS, close=CLOSE):
     """The laws that the function breaks, in words."""
     problems = []
     for law in entry.laws:
@@ -87,7 +88,7 @@ def against_laws(function, entry, repeats=REPEATS):
                     warnings.simplefilter("ignore")
                     pairs = law.check(function, rng)
                 holds = all(
-                    np.allclose(got, right, rtol=CLOSE, atol=0, equal_nan=True)
+                    np.allclose(got, right, rtol=close, atol=0, equal_nan=True)
                     for got, right in pairs
                 )
             except Exception as error:
@@ -97,6 +98,54 @@ def against_laws(function, entry, repeats=REPEATS):
                 problems.append(law.text)
                 break
     return problems
+
+
+def named(method, words):
+    """The accepted convention of a method that has these words in its name."""
+    known = CONVENTIONS[method]
+    found = [other for other in known if words.lower() in other.name.lower()]
+    if len(found) != 1:
+        names = "".join(f"\n- {other.name}" for other in known)
+        many = "more than one" if found else "none"
+        raise ValueError(f"{words!r} is in the name of {many} of these conventions:{names}")
+    return found[0]
+
+
+def against_convention(function, method, entry, other, only=None):
+    """What a function does not do as another accepted convention does, in words."""
+    ours = load(method)
+
+    def reference(*arguments):
+        return {**ours(*arguments), **other.function(*arguments)}
+
+    if only:
+        function = completed(function, reference, only)
+    problems = []
+    for example in entry.examples:
+        try:
+            got = call(function, example.arguments())
+            expected = call(reference, example.arguments())
+            for name, values in expected.items():
+                if name not in got:
+                    problems.append(f"{example.name}: the function does not give {name}")
+                    continue
+                values, mine = np.ravel(values), np.ravel(np.asarray(got[name], float))
+                if len(mine) != len(values):
+                    problems.append(f"{example.name}: {name} has {len(mine)} values")
+                    continue
+                for one, value in zip(mine, values):
+                    if not np.isclose(one, value, rtol=1e-4, atol=1e-9, equal_nan=True):
+                        problems.append(
+                            f"{example.name}: {name} is {one:.7g}, and that way gives {value:.7g}"
+                        )
+        except Exception as error:
+            problems.append(f"{example.name}: {type(error).__name__}: {error}")
+    # a law may hold only for the convention of the key: what the other one breaks does not count
+    broken = against_laws(function, entry, FEWER, LOOSE)
+    if broken:
+        not_its = against_laws(reference, entry, FEWER, LOOSE)
+        broken = [law for law in broken if law not in not_its]
+    return problems + broken
 
 
 def convention_of(function, name, entry, only=None):

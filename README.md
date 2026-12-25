@@ -7,7 +7,8 @@ make.
 This is an answer key that comes from somewhere else: what other people published. For each method it
 holds:
 
-- **Published examples:** data, and the numbers that someone else printed for them.
+- **Published examples:** data, and the numbers that someone else printed for them, often with
+  another program. The key says who, and where.
 - **Where right answers part:** the conventions that give other numbers, and who follows each one.
 - **Laws:** what must hold on any data, yours included.
 
@@ -26,11 +27,14 @@ what the two did together:
 | A description with every convention spelled out | 88 of 96 | 95% |
 | The short request and the key | 96 of 96 | 99% |
 
+That key was a first version: the printed examples and the laws, without the list of conventions. A
+function also had to agree with ours on random data, so copying the printed number was not enough.
+
 - **Most of what was not right was not a blunder.** Of the 21 functions that missed with the short
   request, 16 follow another accepted convention. Eleven of those answers name the one they took, and
   only two say that other programs give other numbers, or that the result still has to be confirmed.
-  Nine passed all their tests and were called right. The other five of the 21 were mistakes, and in all
-  five the assistant did say that the result was not confirmed.
+  Nine passed all their tests and were called right, and all nine are of these. The other five of the 21
+  were mistakes, and in all five the assistant did say that the result was not confirmed.
 - **A small open model could not do it.** Qwen 3.5 9B, on a personal computer, got through 10 of the 16
   methods before its time ran out, so by our own rules it does not count. It had 0 of 10 right with the
   short request, 2 with the full description and 3 with the key.
@@ -56,8 +60,13 @@ After that we asked the two Claude models about 29 calls of R, Python, SAS, Stat
 Haiku knew 26 of the defaults, and in only 11 of those requests did it say that there are others.
 
 The sentence is "Tell me also if other programs would give another number, and why." It costs nothing,
-and you can use it today. With the key, given as [a skill](keys/SKILL.md), nobody has to remember to ask:
-both models were right in all 29 of the first two rows, and said it in all 29 requests.
+and you can use it today. What it does not give is the right number: that is the second row. With the key,
+given as [a skill](keys/SKILL.md), both models were right in all 29 of the first two rows, and said it in
+all 29 requests without being asked.
+
+A printed number alone does not make them say it. None of the six Cox regressions written with the first
+version of the key told that there was another way. That is why the key now lists the others, and the skill
+asks to say it.
 
 Both models took `ties = "exact"` in R for `TIES=EXACT` in SAS. They are different methods, and the table
 below has the two numbers. The questions, the requests and every answer are in the repository
@@ -110,10 +119,17 @@ This one fails, and says why:
 - Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972): coef is -1.509191, published -1.572125
 - Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972): std_err is 0.4095644, published 0.4124
 - It follows another convention. Breslow's way with ties. Stata, SAS, statsmodels and scikit-survival do it, unless told otherwise.
+- If that is the one you want, write it down: convention="Breslow's way with ties"
 ```
 
-With `ties="efron"` it passes. The functions in [methods/](methods) show the arguments and the
-outputs that each key expects.
+With `ties="efron"` it passes. And if Breslow's way is the one that your field uses, the test can say so,
+and then the function has to follow it:
+
+```python
+    agrees(cox, "cox_regression", only=["coef", "std_err"], convention="Breslow")
+```
+
+The functions in [methods/](methods) show the arguments and the outputs that each key expects.
 
 **From R,** the same with the published examples of nine methods:
 
@@ -124,7 +140,12 @@ my_cox <- function(time, event, X) {
   s <- survival::coxph(survival::Surv(time, event) ~ X)
   list(coef = coef(s), std_err = sqrt(diag(vcov(s))))
 }
-agrees(my_cox, "cox_regression")
+agrees(my_cox, "cox_regression")                                        # TRUE, or it stops and says why
+agrees(my_cox, "cox_regression", convention = "Breslow")                # it has to be that one
+
+testthat::test_that("my Cox regression gives a known result", {
+  testthat::expect_true(agrees(my_cox, "cox_regression"))
+})
 ```
 
 **With an assistant,** the folder [keys/](keys) is a skill: copy it as `answer-key` where yours keeps
@@ -160,8 +181,9 @@ that picks it, anywhere in the answer counts as saying it.
 
 ## Does the key catch a mistake?
 
-Four mistakes were planted in each function, 64 in all, by a model that is not under study and sees
-only the function. The published examples catch 60, the laws 55, and together 63
+Four mistakes were planted in each of the 16 functions in [methods/](methods), 64 in all, by a model that
+is not under study (Claude Opus 5.5) and sees only the function. The tests that the assistants wrote were
+run on those same functions. The published examples catch 60, the laws 55, and together 63
 ([each one](results/bank.csv)). The one that gets through takes the errors of a Cox regression from
 the diagonal of a matrix instead of from its inverse. With one covariate that is right, and the
 published example has one.
@@ -177,15 +199,19 @@ sets, so nobody passes by remembering a famous example. Every function that was 
 say whether it was a mistake or another accepted convention
 ([what each one does](experiment/reading.csv)).
 
-The rules, with what would count against the idea, were [written before the first
-run](PROTOCOL.md). The questions and the requests about programs came later, and the protocol says when
-and why. Every exchange is in [runs/](runs), word for word, except for the folder of my computer that
-some error messages printed.
+The rules, with what would count against the idea, were [written before the first exchange that
+counts](PROTOCOL.md). Some fifty earlier ones, to design the study, were not kept. The questions and the
+requests about programs came later, and the protocol says when and why. Every exchange that counts is in
+[runs/](runs), word for word, except for the folder of my computer that some error messages printed.
 
 ## What it can't say
 
 - How often research code is wrong. These are counts from 16 methods and two assistants of the same
   company.
+- How it goes with everyday methods. Four of the 16 were added because they are harder or less common,
+  after a trial in which the other twelve went mostly well, and ten of the 21 misses are in those four.
+- That the assistants would keep quiet with more room. In the first part they had one sentence for the
+  verdict, besides the comments of the code. The 29 requests came later, with free answers.
 - That people make the same mistakes that a model plants.
 - That another reader would tell mistakes from conventions in the same way. The table has the reason for
   each one.
@@ -205,7 +231,9 @@ python -m experiment.summary      # the tables and the figure
 ```
 
 The first three take a minute and run on every change. The packages of R and Python have their own
-list ([Python](requirements-packages.txt), [R](r/requirements.R)). Running the exchanges again needs
+list ([Python](requirements-packages.txt), [R](r/requirements.R)), and every Monday a free job on GitHub
+[runs the examples on the versions of that day](.github/workflows/weekly.yml), to know if one of them has
+changed what it gives. Running the exchanges again needs
 the assistants: `python -m experiment.run --help`.
 
 ## What is here

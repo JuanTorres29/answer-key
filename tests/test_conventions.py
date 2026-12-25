@@ -6,7 +6,8 @@ import pathlib
 import numpy as np
 import pytest
 
-from bank.check import call, convention_of, printed
+from bank.changed import changes
+from bank.check import against_convention, call, convention_of, load, named, printed
 from bank.conventions import CONVENTIONS, FOLLOWS
 from bank.entries import ENTRIES
 
@@ -68,3 +69,31 @@ def test_each_one_is_told_from_the_others(method):
     """A function that follows a convention is recognised, and no two are the same."""
     for convention in CONVENTIONS[method]:
         assert convention_of(convention.function, method, ENTRIES[method]) is convention
+
+
+@pytest.mark.parametrize("method", ENTRIES)
+def test_each_one_can_be_asked_for(method):
+    """What follows a convention agrees with it, and the function of the key does not."""
+    ours = load(method)
+    for convention in CONVENTIONS[method]:
+        if "Every order" in convention.name:
+            continue                                      # it integrates, and takes minutes
+
+        def follows(*arguments, other=convention.function):
+            return {**ours(*arguments), **other(*arguments)}
+
+        assert named(method, convention.name) is convention
+        assert not against_convention(follows, method, ENTRIES[method], convention)
+        assert against_convention(ours, method, ENTRIES[method], convention)
+
+
+def test_what_a_new_version_changes_is_told():
+    text = (RESULTS / "packages.csv").read_text(encoding="utf-8")
+    line = next(one for one in text.splitlines() if one.startswith("cox_regression,lifelines"))
+    version = line.split(",")[2]
+    newer = text.replace(line, line.replace(version, "9.9", 1))
+    assert changes(text, newer) == []
+    other = text.replace(line, line.replace(f"{version},1", "9.9,0", 1))
+    assert changes(text, other) == [
+        f"cox_regression, lifelines: {version} agrees -> 9.9 gives another number"
+    ]
