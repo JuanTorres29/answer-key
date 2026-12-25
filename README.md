@@ -74,9 +74,9 @@ below has the two numbers. The questions, the requests and every answer are in t
 
 ### What the public skills say
 
-An assistant can also be taught, and thousands of people share what they teach theirs. On 25 December
-2026 I looked on GitHub for skills that fit four of these methods. The search gives a sample: 424
-different texts.
+An assistant can also be taught, and many people share the skills that they write for theirs. On 25
+December 2026 I looked on GitHub for those that fit four of these methods. The search gives a sample:
+424 different texts.
 
 | | Texts | Name the option that moves the number | Bring a printed result to compare with |
 | --- | ---: | ---: | ---: |
