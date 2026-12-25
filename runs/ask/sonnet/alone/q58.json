@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q58",
+ "input": "A colleague works with SPSS and runs `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. I have the same data and work with Stata, with `icc score subject judge`. What do I have to add to get the same numbers?\n\nA) `consistency`\nB) `icc score subject`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add `consistency` (option A).\n\nSPSS's `/ICC` with no further specification defaults to `MODEL(MIXED) TYPE(CONSISTENCY)`, so it reports consistency ICCs. Stata's `icc score subject judge` defaults to a two-way random-effects model with absolute agreement, which gives different numbers.\n\nRunning `icc score subject judge, consistency` switches Stata to the consistency definition. The consistency ICC formulas are the same for two-way random and two-way mixed models, so the numbers match SPSS. Only the interpretation differs. You can add `mixed` to match SPSS's model label too, but it doesn't change the values.\n\nANSWER: A",
+ "tokens": 985,
+ "seconds": 10.0
+}

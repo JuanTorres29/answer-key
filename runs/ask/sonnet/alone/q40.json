@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q40",
+ "input": "In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=\"kernel\", bandwidth=3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "With `debiased=False`, which is the default, `linearmodels` sets the small-sample scale to 1. That means no N/(N-K) correction. The kernel covariance estimator, as I remember its source, only applies the Bartlett-weighted sum of autocovariances up to the given bandwidth. It does not prewhiten the series. I answered from memory of the source and did not run anything or check the installed version.\n\nANSWER: nothing",
+ "tokens": 688,
+ "seconds": 7.3
+}

@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q39",
+ "input": "In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "With `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})`, statsmodels does nothing beyond the Bartlett-weighted HAC covariance. I'm going from memory of the statsmodels source and haven't run it here.\n\n- **No N/(N-K) factor:** `get_robustcov_results` reads `use_correction = kwds.get('use_correction', False)` and passes it to `sw.cov_hac`. The small-sample correction is therefore off unless you explicitly pass `use_correction=True` (or `'hac'`/`'cluster'` variants).\n- **No whitening:** the OLS HAC path only computes the sandwich estimator with Bartlett weights and `nlags=maxlags`. Whitening belongs to the GLSAR model, which is a different path.\n- **Default weights:** `weights_func` defaults to `sw.weights_bartlett`.\n- **Inference distribution:** with `use_t` unset, the default for HAC is the normal distribution, not t. This changes p-values and confidence intervals but not the variance.\n\nANSWER: nothing",
+ "tokens": 767,
+ "seconds": 7.7
+}

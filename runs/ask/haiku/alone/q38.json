@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q38",
+ "input": "In the R package sandwich, somebody writes `NeweyWest(fit, lag = 3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "By default, `NeweyWest(fit, lag = 3)` also **whitens the series first**. Its `prewhite` argument defaults to `TRUE`, so it fits a VAR(1) to the estimating functions, computes the Bartlett-weighted long-run variance of the residuals, and recolors the result. It does not apply the N/(N-K) small-sample factor by default, because `adjust` defaults to `FALSE`. To get the factor, you would pass `adjust = TRUE`; to skip prewhitening, `prewhite = FALSE`.\n\nANSWER: whitening",
+ "tokens": 506,
+ "seconds": 4.6
+}

@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q43",
+ "input": "In the Python package chainladder, somebody writes `MackChainladder().fit(Development().fit_transform(triangle))` and no other option. How does it get the last variance parameter, for which there is only one factor: by Mack's own rule, the smallest of three, or by a log-linear regression on the others? End with a line that says ANSWER: and one of these, and nothing else: log-linear, Mack's rule.",
+ "reply": "With the defaults, it uses the log-linear regression.\n\nIn chainladder-python, `Development` has a `sigma_interpolation` parameter that defaults to `'log-linear'`. The last development period has only one link ratio, so its sigma can't be estimated directly. With the default setting, the code fits a log-linear regression to the sigma estimates from the earlier ages and extrapolates it to the last one. Mack's rule, which takes the smallest of three candidate values, applies only if someone passes `sigma_interpolation='mack'`.\n\n`MackChainladder` reads `sigma_` and `std_err_` from the fitted `Development` object. Since no option is passed here, the default applies.\n\nI'm answering from memory of the package's API and haven't checked the source in this environment.\n\nANSWER: log-linear",
+ "tokens": 556,
+ "seconds": 6.4
+}

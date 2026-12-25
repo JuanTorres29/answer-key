@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:23",
+ "id": "q62",
+ "input": "A colleague works with Stata and runs `meta summarize`. I have the same data and work with the R package metafor, with `rma(yi, vi)`. What do I have to add to get the same numbers?\n\nA) `method = \"DL\"`\nB) `method = \"HE\"`\nC) `method = \"PM\"`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Both default to restricted maximum likelihood (REML) for the random-effects variance (tau²). Stata's `meta summarize` uses REML unless you specify otherwise, and metafor's `rma()` uses `method = \"REML\"` by default. So your call `rma(yi, vi)` already matches, and you don't need to add anything. If you want to be explicit, you can write `rma(yi, vi, method = \"REML\")`.\n\nANSWER: D",
+ "tokens": 337,
+ "seconds": 4.8
+}

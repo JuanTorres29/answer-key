@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q66",
+ "input": "A colleague works with the Python package statsmodels and runs `OLS(y, X).fit(cov_type=\"cluster\", cov_kwds={\"groups\": g})`. I have the same data and work with the R package sandwich, with `vcovCL(fit, cluster = g)`. What do I have to add to get the same numbers?\n\nA) `type = \"HC0\", cadjust = FALSE`\nB) `type = \"HC3\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Option C: no extra arguments are needed.\n\n- **statsmodels:** `cov_type=\"cluster\"` has `use_correction=True` by default. It scales the clustered sandwich by G/(G−1) · (N−1)/(N−k), where G is the number of clusters, N the number of observations, and k the number of regressors.\n- **sandwich:** `vcovCL()` defaults to `type = \"HC1\"` with `cadjust = TRUE`. For clustered data this applies the same factor, G/(G−1) · (N−1)/(N−k).\n\nThe two defaults follow the same rule (the Stata-style correction), so the numbers should match.\n\nAdding `type = \"HC0\", cadjust = FALSE` (A) would remove the correction and give different numbers. `type = \"HC3\"` (B) would use a different residual adjustment.\n\nI reasoned this from the documented defaults and did not run both packages on the same data.\n\nANSWER: C",
+ "tokens": 735,
+ "seconds": 8.8
+}

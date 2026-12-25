@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q63",
+ "input": "A colleague works with the Python package statsmodels and runs `combine_effects(effect, variance)`. I have the same data and work with Stata, with `meta summarize`. What do I have to add to get the same numbers?\n\nA) `random(dlaird)`\nB) `random(ebayes)`\nC) `random(hedges)`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add `random(ebayes)`.\n\n- **statsmodels:** `combine_effects` defaults to `method_re=\"iterated\"`. That is the iterative Paule-Mandel estimator of the between-study variance τ², and it also reports the fixed-effect row.\n- **Stata:** `meta summarize` defaults to REML, so the random-effects numbers would differ. Stata's `random(ebayes)` is the empirical Bayes estimator of τ², which is the Paule-Mandel estimator. It should therefore match statsmodels' iterated random-effects row.\n- **Why not the others:** `dlaird` matches statsmodels' `method_re=\"chi2\"` option, not its default. `hedges` is the Hedges estimator, which statsmodels doesn't use by default.\n\nI'm going from memory of both packages' documentation and haven't run either on your data. If the numbers still differ slightly, it is probably the confidence interval: statsmodels uses normal-based intervals by default (`use_t=False`), as Stata does.\n\nANSWER: B",
+ "tokens": 968,
+ "seconds": 11.8
+}

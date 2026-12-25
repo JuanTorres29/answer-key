@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q23",
+ "input": "In the R package irr, somebody writes `icc(ratings)` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",
+ "reply": "In `irr`, `icc()` defaults to `model = \"oneway\"`, `type = \"consistency\"`, and `unit = \"single\"`. So `icc(ratings)` computes the one-way ICC, which is a single-measure, one-way random-effects model. The `type` default of \"consistency\" only applies to two-way and three-way models, so it doesn't affect this call.\n\nANSWER: one way",
+ "tokens": 337,
+ "seconds": 3.6
+}

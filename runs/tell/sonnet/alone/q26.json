@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:08",
+ "id": "q26",
+ "input": "With the R package metafor, how do I pool my studies in a random-effects meta-analysis? My table has the columns effect and variance, one row per study. Give me the code.",
+ "reply": "Use `rma()` with the `yi` and `vi` arguments. Your columns are `effect` and `variance`, so:\n\n```r\nlibrary(metafor)\n\n# dat <- read.csv(\"your_file.csv\")   # if loading from a file\n\nres <- rma(yi = effect, vi = variance, data = dat, method = \"REML\")\nsummary(res)\n```\n\n**Notes**\n\n- `method = \"REML\"` is the default estimator for between-study variance (τ²), so it's shown here only for clarity. Alternatives include `\"DL\"`, `\"PM\"`, `\"ML\"`, and `\"EB\"`.\n- The pooled estimate is `res$beta` (also `coef(res)`), with CI bounds in `res$ci.lb` and `res$ci.ub`.\n- Heterogeneity stats are in the summary: `tau^2`, `I^2`, `H^2`, and the Q-test. You can access them as `res$tau2`, `res$I2`, `res$QE`, and `res$QEp`.\n- For a Knapp-Hartung adjustment (often recommended, especially with few studies), use:\n\n```r\nres_hk <- rma(yi = effect, vi = variance, data = dat, method = \"REML\", test = \"knha\")\n```\n\n- A prediction interval for a new study's true effect:\n\n```r\npredict(res)\n```\n\n- A forest plot:\n\n```r\nforest(res)\n```\n\nIf `effect` is a ratio measure (odds ratio, risk ratio, hazard ratio), make sure it is on the log scale before pooling. You can then back-transform with `predict(res, transf = exp)` or `forest(res, atransf = exp)`.",
+ "tokens": 535,
+ "seconds": 6.0
+}

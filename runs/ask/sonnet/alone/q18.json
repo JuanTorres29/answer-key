@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q18",
+ "input": "In the Python package lifelines, somebody writes `CoxPHFitter().fit(table, \"time\", \"event\")` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "In lifelines, `CoxPHFitter` handles tied event times with **Efron's method** by default. The `fit` method doesn't expose a ties option (the docs describe it as using Efron's approximation for ties). Since you pass no other options, tied events at the same time are handled with the Efron approximation, which is more accurate than Breslow when there are many ties and is computationally cheaper than the exact method.\n\nANSWER: Efron",
+ "tokens": 141,
+ "seconds": 3.7
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:11",
+ "id": "q37",
+ "input": "With the Python package pyfixest, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "Pass a dictionary to `vcov` with `\"CRV1\"` as the key and the cluster variables joined by `+` as the value. This gives two-way clustered standard errors:\n\n```python\nimport pandas as pd\nimport pyfixest as pf\n\ndf = pd.read_csv(\"data.csv\")  # columns: y, x, firm, year\n\nfit = pf.feols(\"y ~ x\", data=df, vcov={\"CRV1\": \"firm + year\"})\n\nprint(fit.summary())\nprint(fit.tidy())  # coefficients, clustered SEs, t-stats, p-values\n```\n\nTo cluster by firm only or year only, use `{\"CRV1\": \"firm\"}` or `{\"CRV1\": \"year\"}`.\n\nIf you have only a few distinct years, two-way clustered standard errors can be unreliable, since the year dimension contributes little information. A common rule of thumb is to have at least about 30 to 50 clusters in each dimension.",
+ "tokens": 990,
+ "seconds": 6.8
+}

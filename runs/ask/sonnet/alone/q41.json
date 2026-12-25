@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q41",
+ "input": "In Stata, somebody writes `newey y x, lag(3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "Stata's `newey y x, lag(3)` applies the Bartlett kernel (weights 1 − j/(L+1) with L = 3) and also a small-sample degrees-of-freedom correction of N/(N−K). That correction is why its standard errors differ slightly from those of `ivreg2, robust bw(4)` without the `small` option. It reports t and F statistics, which is consistent with this correction.\n\nStata does not prewhiten the series in `newey`. That feature is a separate approach (Andrews-Monahan) and is not part of this command.\n\nI'm working from memory of the Stata manual's methods and formulas section, not from running anything here.\n\nANSWER: factor",
+ "tokens": 619,
+ "seconds": 7.1
+}

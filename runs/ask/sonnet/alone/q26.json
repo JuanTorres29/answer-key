@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q26",
+ "input": "In the R package metafor, somebody writes `rma(yi, vi)` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",
+ "reply": "In metafor, `rma()` defaults to `method = \"REML\"` (restricted maximum likelihood). So with `rma(yi, vi)` and no other arguments, it fits a random-effects model and estimates the between-study variance (τ²) via REML, which is iterative (Fisher scoring) rather than a closed-form moment estimator like DerSimonian-Laird.\n\nANSWER: REML",
+ "tokens": 132,
+ "seconds": 3.2
+}

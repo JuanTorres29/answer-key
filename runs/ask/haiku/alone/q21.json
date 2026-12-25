@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q21",
+ "input": "In SAS, somebody writes `PROC PHREG; MODEL time*event(0) = x;` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "SAS PROC PHREG uses the **Breslow** method by default for tied event times. Breslow's approximation treats each tied event as occurring in the risk set at that time, so the partial likelihood sums over the full risk set once per event time. It is computationally simple, but it is less accurate than Efron when there are many ties. To request Efron or exact handling, the user would add `TIES=EFRON` or `TIES=EXACT` to the MODEL statement.\n\nANSWER: Breslow",
+ "tokens": 286,
+ "seconds": 3.4
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:08",
+ "id": "q27",
+ "input": "With the Python package statsmodels, how do I pool my studies in a random-effects meta-analysis? My table has the columns effect and variance, one row per study. Give me the code.",
+ "reply": "Use `combine_effects` from `statsmodels.stats.meta_analysis`. It takes your effect and variance columns directly:\n\n```python\nimport pandas as pd\nfrom statsmodels.stats.meta_analysis import combine_effects\n\ndf = pd.read_csv(\"studies.csv\")  # columns: effect, variance (one row per study)\n\n# method_re=\"chi2\" is the DerSimonian-Laird estimator of between-study variance (tau^2).\n# use_t=True uses t-distribution critical values for the confidence intervals.\nres = combine_effects(\n    df[\"effect\"],\n    df[\"variance\"],\n    method_re=\"chi2\",\n    use_t=True,\n)\n\n# Table with fixed- and random-effects pooled estimates, CIs, and weights\nprint(res.summary_frame())\n\nprint(\"tau^2 (between-study variance):\", res.tau2)\nprint(\"Pooled random-effects estimate:\", res.mean_effect_re)\nprint(\"95% CI (random effects):\", res.ci_re)\n\n# Forest plot\nres.plot_forest()\n```\n\nTo check the result by hand, DerSimonian-Laird can be computed directly:\n\n```python\nimport numpy as np\n\ny = df[\"effect\"].to_numpy()\nv = df[\"variance\"].to_numpy()\n\nw = 1 / v                                  # fixed-effect weights\nmu_fe = np.sum(w * y) / np.sum(w)\nQ = np.sum(w * (y - mu_fe) ** 2)\nk = len(y)\nC = np.sum(w) - np.sum(w**2) / np.sum(w)\ntau2 = max(0.0, (Q - (k - 1)) / C)         # DerSimonian-Laird tau^2\n\nw_re = 1 / (v + tau2)                      # random-effects weights\nmu_re = np.sum(w_re * y) / np.sum(w_re)\nse_re = np.sqrt(1 / np.sum(w_re))\nprint(\"tau^2:\", tau2, \" pooled:\", mu_re, \" SE:\", se_re)\n```\n\nYour `res.mean_effect_re` should match `mu_re`. If you prefer a different tau^2 estimator, such as REML or Paule-Mandel, check `help(combine_effects)` for the `method_re` options available in your statsmodels version.",
+ "tokens": 2070,
+ "seconds": 10.9
+}

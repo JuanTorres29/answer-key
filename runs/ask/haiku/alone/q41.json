@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q41",
+ "input": "In Stata, somebody writes `newey y x, lag(3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "Stata's `newey` uses Bartlett weights for the autocovariances and does not prewhiten the series by default. I believe it also applies the N/(N-K) small-sample factor to the variance, consistent with how `regress` scales its default variance, but I haven't checked the manual, so please verify that against `help newey` in your Stata version.\n\nANSWER: factor",
+ "tokens": 1119,
+ "seconds": 7.4
+}

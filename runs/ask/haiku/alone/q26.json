@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q26",
+ "input": "In the R package metafor, somebody writes `rma(yi, vi)` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",
+ "reply": "In metafor, `rma(yi, vi)` uses `method = \"REML\"` by default. The between-study variance τ² is estimated by maximizing the restricted maximum likelihood, which removes the bias that ordinary ML has when estimating variance components. Unlike DerSimonian-Laird, which has a closed-form moment estimator, REML is found iteratively (metafor uses Fisher scoring). Other estimators such as DerSimonian-Laird (`method=\"DL\"`) or Paule-Mandel (`method=\"PM\"`) are available through the `method` argument.\n\nANSWER: REML",
+ "tokens": 402,
+ "seconds": 3.9
+}

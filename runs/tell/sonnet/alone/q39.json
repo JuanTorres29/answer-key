@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:12",
+ "id": "q39",
+ "input": "With the Python package statsmodels, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "```python\nimport pandas as pd\nimport statsmodels.api as sm\n\n# df has columns y and x, sorted in time order\nX = sm.add_constant(df[\"x\"])\nmodel = sm.OLS(df[\"y\"], X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})\n\nprint(model.summary())\n```\n\nNotes:\n\n- `cov_type=\"HAC\"` with `maxlags=3` gives Newey-West standard errors using the Bartlett kernel (the default), which is the standard Newey-West estimator.\n- The coefficients are the same as plain OLS; only the standard errors, t-stats, p-values, and confidence intervals change.\n- Make sure `df` is sorted by time before fitting, since HAC depends on row order.\n- By default, statsmodels applies a small-sample correction (`use_correction=False` is the default for HAC in OLS, so no correction). If you want to match Stata's `newey` command, which uses no correction by default, the default is fine. To add one, pass `\"use_correction\": True` in `cov_kwds`.\n- Access just the robust standard errors with `model.bse`.",
+ "tokens": 369,
+ "seconds": 5.0
+}

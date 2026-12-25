@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q22",
+ "input": "In Stata, somebody writes `stcox x` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "When tied event times exist and no `ties()` option is given, `stcox` uses the **Breslow** approximation. It treats tied failures as if they occurred one after another in the risk set, so every failure at a given time is compared against the same risk set. This is fast but can be biased when there are many ties. Stata's `ties(efron)` option requests the Efron approximation, which is more accurate, and `ties(exact)` requests the exact partial likelihood, which is the most computationally intensive.\n\nANSWER: Breslow",
+ "tokens": 256,
+ "seconds": 3.4
+}

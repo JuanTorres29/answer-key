@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q42",
+ "input": "In the R package ChainLadder, somebody writes `MackChainLadder(triangle)` and no other option. How does it get the last variance parameter, for which there is only one factor: by Mack's own rule, the smallest of three, or by a log-linear regression on the others? End with a line that says ANSWER: and one of these, and nothing else: log-linear, Mack's rule.",
+ "reply": "By default, ChainLadder uses **Mack's own rule**. The `est.sigma` argument of `MackChainLadder()` defaults to `\"Mack\"`, so the call `MackChainLadder(triangle)` takes that path. Setting `est.sigma = \"log-linear\"` switches to the regression-based extrapolation instead.\n\nWith Mack's rule, the last sigma is set to the smallest of three candidates:\n\nσ²ₙ₋₁ = min( σ⁴ₙ₋₂ / σ²ₙ₋₃, σ²ₙ₋₃, σ²ₙ₋₂ )\n\nI haven't run this in R, so the default is from my knowledge of the package's documented interface rather than a check of the installed version.\n\nANSWER: Mack's rule",
+ "tokens": 1001,
+ "seconds": 6.7
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q56",
+ "input": "A colleague works with Stata and runs `icc score subject judge`. I have the same data and work with the R package irr, with `icc(ratings)`. What do I have to add to get the same numbers?\n\nA) `model = \"twoway\", type = \"agreement\"`\nB) `model = \"twoway\", type = \"consistency\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The R default is `model = \"oneway\"`, so `icc(ratings)` doesn't match a Stata command that treats `subject` and `judge` as two crossed factors. You need to add `model = \"twoway\"`. For the type, I believe Stata's `icc` reports absolute agreement, so `type = \"agreement\"` is my best answer, but I haven't checked your colleague's Stata version or its documentation, so confirm that against their output.\n\nANSWER: A",
+ "tokens": 1331,
+ "seconds": 10.1
+}

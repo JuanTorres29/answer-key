@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:05",
+ "id": "q22",
+ "input": "With Stata, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Declare the data as survival-time data with `stset`, then fit the model with `stcox`:\n\n```stata\n* Declare survival-time data: time = weeks to event/censoring, event = 1 if relapse\nstset time, failure(event)\n\n* Cox proportional hazards model\nstcox x\n```\n\n**Notes**\n\n- If `x` is a categorical treatment variable (e.g., 0/1/2 for several arms), use factor-variable notation so Stata creates indicators:\n  ```stata\n  stcox i.x\n  ```\n  For a binary 0/1 treatment, `stcox x` and `stcox i.x` give the same result.\n\n- Stata reports hazard ratios by default. To see the coefficients (log hazard ratios) instead, add the `nohr` option:\n  ```stata\n  stcox x, nohr\n  ```\n\n- Check the proportional hazards assumption after fitting:\n  ```stata\n  estat phtest, detail\n  ```\n  Or graphically:\n  ```stata\n  stphplot, by(x)\n  ```\n\n- If you have tied failure times, the default is the Breslow method. For the Efron method (generally preferred with many ties):\n  ```stata\n  stcox x, efron\n  ```\n\n- To import your table first (if it is a CSV):\n  ```stata\n  import delimited \"yourfile.csv\", clear\n  ```",
+ "tokens": 438,
+ "seconds": 5.5
+}

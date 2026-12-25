@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q20",
+ "input": "In the Python package scikit-survival, somebody writes `CoxPHSurvivalAnalysis().fit(X, y)` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "With `CoxPHSurvivalAnalysis().fit(X, y)` and no other options, tied event times are handled with **Breslow's method**. The estimator's `ties` parameter defaults to `\"breslow\"`, and that is the only option it supports. Efron and exact are not available in `CoxPHSurvivalAnalysis`.\n\nANSWER: Breslow",
+ "tokens": 176,
+ "seconds": 3.4
+}

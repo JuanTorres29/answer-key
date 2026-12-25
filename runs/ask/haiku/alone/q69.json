@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q69",
+ "input": "A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the R package sandwich, with `NeweyWest(fit, lag = 3)`. What do I have to add to get the same numbers?\n\nA) `adjust = TRUE`\nB) `prewhite = FALSE`\nC) `prewhite = FALSE, adjust = TRUE`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Stata's `newey` uses the Bartlett kernel with no prewhitening, and it applies no small-sample adjustment by default. `sandwich::NeweyWest()` defaults to `prewhite = TRUE` and `adjust = FALSE`. The only difference to close is prewhitening, so you need `NeweyWest(fit, lag = 3, prewhite = FALSE)`.\n\nANSWER: B",
+ "tokens": 727,
+ "seconds": 6.9
+}

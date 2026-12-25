@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:10",
+ "id": "q32",
+ "input": "With the Python package linearmodels, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "Use `IV2SLS` with no endogenous variables. With no endogenous regressors it reduces to OLS, and it accepts a `clusters` argument directly:\n\n```python\nimport pandas as pd\nfrom linearmodels.iv import IV2SLS\n\ndf = pd.read_csv(\"data.csv\")  # columns: y, x, firm\n\n# Regressors with a constant\nexog = df[[\"x\"]].copy()\nexog.insert(0, \"const\", 1.0)\n\nmodel = IV2SLS(dependent=df[\"y\"], exog=exog, endog=None, instruments=None)\nres = model.fit(cov_type=\"clustered\", clusters=df[\"firm\"])\n\nprint(res.summary)\n```\n\nIf your data is a panel with a time column (say `year`), you can use `PanelOLS` instead, which clusters by entity (firm) with `cluster_entity=True`:\n\n```python\nfrom linearmodels.panel import PanelOLS\n\ndf = pd.read_csv(\"data.csv\").set_index([\"firm\", \"year\"])\n\nexog = df[[\"x\"]].copy()\nexog.insert(0, \"const\", 1.0)\n\nmodel = PanelOLS(df[\"y\"], exog, entity_effects=False)  # pooled OLS\nres = model.fit(cov_type=\"clustered\", cluster_entity=True)\n\nprint(res.summary)\n```\n\nSet `entity_effects=True` if you want firm fixed effects. Both approaches produce the same clustered standard errors for pooled OLS.",
+ "tokens": 1630,
+ "seconds": 9.8
+}

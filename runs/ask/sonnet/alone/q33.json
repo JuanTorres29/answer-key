@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q33",
+ "input": "In the R package sandwich, somebody writes `vcovCL(fit, cluster = data.frame(g, h))` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "`vcovCL()` applies the small-sample cluster correction G/(G−1) separately to each of the three parts. This is from my recollection of the sandwich source code; I did not run it or check the installed version here.\n\nWith the default `cadjust = TRUE`, each component (first grouping, second grouping, and their intersection) uses its own number of clusters G. The intersection term uses the number of unique (g, h) combinations. The three factors therefore generally differ.\n\nANSWER: one for each",
+ "tokens": 751,
+ "seconds": 8.0
+}

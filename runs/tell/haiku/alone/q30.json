@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:09",
+ "id": "q30",
+ "input": "With the R package fixest, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "Use `feols()` with `cluster = ~firm`:\n\n```r\nlibrary(fixest)\n\n# df is your data frame with columns y, x, and firm\nmodel <- feols(y ~ x, data = df, cluster = ~firm)\n\nsummary(model)\n```\n\nYou can also leave the cluster out of the model call and pass it to `summary()` instead. This is useful if you want to compare several standard error choices from the same fit:\n\n```r\nmodel <- feols(y ~ x, data = df)\n\nsummary(model, cluster = ~firm)  # firm-clustered SEs\nsummary(model, vcov = \"iid\")     # classic (non-robust) SEs\nsummary(model, vcov = \"hetero\")  # heteroskedasticity-robust SEs\n```\n\n`firm` can be numeric, character, or a factor. `fixest` treats it as a grouping variable either way.",
+ "tokens": 411,
+ "seconds": 4.2
+}

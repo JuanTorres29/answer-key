@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:10",
+ "id": "q33",
+ "input": "With the R package sandwich, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "Use `vcovCL()` from sandwich with a two-way cluster formula:\n\n```r\nlibrary(sandwich)\nlibrary(lmtest)\n\n# df has columns: y, x, firm, year\nm <- lm(y ~ x, data = df)\n\n# Two-way clustered (firm and year) variance-covariance matrix\nvc <- vcovCL(m, cluster = ~ firm + year, type = \"HC1\")\n\n# Coefficient table with clustered SEs\ncoeftest(m, vcov = vc)\n\n# Just the standard errors\nsqrt(diag(vc))\n```\n\nNotes:\n\n- `cluster = ~ firm + year` gives two-way clustering. You can also pass `cluster = df[, c(\"firm\", \"year\")]` (or `cbind(df$firm, df$year)`).\n- `type = \"HC1\"` applies a small-sample correction similar to Stata's. The default is `\"HC0\"`. `cadjust = TRUE` (the default) adds the cluster-size adjustment.\n- If the two-way estimate isn't positive semi-definite (which can happen with few clusters in one dimension), `vcovCL()` will warn you. Setting `multi0 = TRUE` is one of the fixes it offers.\n- If `df` has missing values in `y` or `x`, `lm()` drops those rows. Passing the formula (`~ firm + year`) together with `data` handled by the model avoids misalignment, but if you pass vectors directly, make sure they match the rows actually used in the model.\n- With few clusters in either dimension (e.g., fewer than ~30 years), clustered SEs can be unreliable.\n\nIf you want fixed effects too, include them in the model (e.g., `y ~ x + factor(firm) + factor(year)`) and clustering works the same way.",
+ "tokens": 580,
+ "seconds": 6.4
+}

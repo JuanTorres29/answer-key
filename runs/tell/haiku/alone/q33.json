@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:10",
+ "id": "q33",
+ "input": "With the R package sandwich, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "Use `vcovCL()` from sandwich with a two-sided cluster formula, and pass the result to `coeftest()` from lmtest:\n\n```r\nlibrary(sandwich)\nlibrary(lmtest)\n\nfit <- lm(y ~ x, data = df)\n\n# Two-way clustered variance-covariance matrix (firm and year)\nvc_two_way <- vcovCL(fit, cluster = ~ firm + year)\n\ncoeftest(fit, vcov. = vc_two_way)\n```\n\nTo get confidence intervals with the same clustered errors:\n\n```r\ncoefci(fit, vcov. = vc_two_way, level = 0.95)\n```\n\nFor comparison, you can also compute one-way clustered errors:\n\n```r\ncoeftest(fit, vcov. = vcovCL(fit, cluster = ~ firm))  # firm only\ncoeftest(fit, vcov. = vcovCL(fit, cluster = ~ year))  # year only\n```\n\nNotes:\n\n- `lm()` drops rows with missing values in `y`, `x`, `firm`, or `year`. `vcovCL()` uses the rows the model actually fit, so you don't need to subset the cluster variables yourself.\n- Two-way clustering is only reliable with a reasonable number of clusters in each dimension. If you have only a handful of years, the year-clustered component may be unstable, and you might consider wild cluster bootstrap methods (e.g., the `fwildclusterboot` package) instead.",
+ "tokens": 908,
+ "seconds": 6.5
+}

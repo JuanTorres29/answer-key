@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:26",
+ "id": "q74",
+ "input": "A colleague works with the R package ChainLadder and runs `MackChainLadder(triangle, est.sigma = \"Mack\")`. I have the same data and work with the Python package chainladder, with `MackChainladder().fit(Development().fit_transform(triangle))`. What do I have to add to get the same numbers?\n\nA) `average=\"simple\"`\nB) `sigma_interpolation=\"mack\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add **`sigma_interpolation=\"mack\"`**. In R, `est.sigma = \"Mack\"` replaces the default log-linear extrapolation of the last, undefined sigma with Mack's original rule: σ²ₙ₋₁ = min(σ²ₙ₋₂, σ²ₙ₋₃, σ⁴ₙ₋₂/σ²ₙ₋₃). The Python package defaults to `\"log-linear\"`, so the standard-error numbers would differ without the change.\n\nThe parameter belongs on `Development`, not on `MackChainladder`:\n\n```python\ndev = Development(sigma_interpolation=\"mack\").fit_transform(triangle)\nMackChainladder().fit(dev)\n```\n\nOption A isn't needed. R's default `alpha=1` is volume-weighted, which matches Python's default `average=\"volume\"`.\n\nANSWER: B",
+ "tokens": 565,
+ "seconds": 6.6
+}

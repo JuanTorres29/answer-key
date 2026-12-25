@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:20",
+ "id": "q51",
+ "input": "A colleague works with SAS and runs `PROC PHREG; MODEL time*event(0) = x / TIES=EXACT;`. I have the same data and work with Stata, with `stcox x`. What do I have to add to get the same numbers?\n\nA) `efron`\nB) `exactm`\nC) `exactp`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "SAS `TIES=EXACT` computes Cox's exact partial likelihood, so the Stata equivalent is `exactp`. Stata's `stcox` defaults to the Breslow approximation, so `stcox x, exactp` should reproduce the SAS estimates. `efron` is a different tie approximation, and `exactm` is the exact marginal likelihood, which is a separate method.\n\nANSWER: C",
+ "tokens": 532,
+ "seconds": 5.5
+}

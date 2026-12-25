@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:06",
+ "id": "q24",
+ "input": "With Stata, how do I get the intraclass correlation of four judges who scored the same subjects? My table has the columns score, subject and judge. Give me the code.",
+ "reply": "Stata's `icc` command works on long-format data like yours (one row per subject-judge pair).\n\n```stata\n* Two-way random effects (judges are a random sample of possible judges)\nicc score subject judge\n\n* Two-way mixed effects (these four judges are the only ones of interest)\nicc score subject judge, mixed\n\n* One-way random effects (judges differ across subjects / not crossed)\nicc score subject\n```\n\n**Which one to use**\n\n- `icc score subject judge` (default, two-way random): use when you want to generalize beyond these four judges.\n- `icc score subject judge, mixed`: use when the four judges are the only raters you care about.\n- `icc score subject`: use when each subject was rated by different judges (not your case, since all four scored the same subjects).\n\n**Output**\n\nStata reports both versions for each model:\n\n- **ICC(2,1)** / individual: reliability of a single judge's score.\n- **ICC(2,k)** / average: reliability of the mean of the four judges' scores.\n\nFor absolute agreement versus consistency, add the `absolute` option to the two-way models:\n\n```stata\nicc score subject judge, absolute\nicc score subject judge, mixed absolute\n```\n\n**Notes**\n\n- Each subject should have a score from every judge, since `icc` drops subjects with missing ratings.\n- If your data are in wide format (one column per judge), reshape first:\n\n```stata\nreshape long score, i(subject) j(judge)\n```\n\n- Variables `subject` and `judge` can be numeric or string, but if string, encode them first:\n\n```stata\nencode subject, gen(subject_n)\nencode judge, gen(judge_n)\nicc score subject_n judge_n\n```",
+ "tokens": 545,
+ "seconds": 6.2
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:04",
+ "id": "q19",
+ "input": "With the Python package statsmodels, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Use `PHReg` from `statsmodels.duration.hazard_regression`:\n\n```python\nimport numpy as np\nimport pandas as pd\nfrom statsmodels.duration.hazard_regression import PHReg\n\ndf = pd.read_csv(\"your_data.csv\")  # or however you load your table\n\nmodel = PHReg(\n    endog=df[\"time\"],        # weeks until relapse or censoring\n    exog=df[[\"x\"]],          # treatment (2D, so use double brackets)\n    status=df[\"event\"],      # 1 = relapse, 0 = censored\n    ties=\"breslow\",          # default tie-handling method\n)\nresult = model.fit()\nprint(result.summary())\n\n# Hazard ratios and their 95% confidence intervals\nhr = np.exp(result.params)\nhr_ci = np.exp(result.conf_int())\nprint(\"Hazard ratio:\", hr)\nprint(hr_ci)\n```\n\nNotes:\n\n- **Categorical treatment:** If `x` has more than two levels, convert it to dummy variables first, for example `exog = pd.get_dummies(df[\"x\"], drop_first=True).astype(float)`.\n- **Multiple covariates:** Add them to the `exog` list, such as `df[[\"x\", \"age\"]]`.\n- **No intercept:** Cox models don't estimate an intercept, so don't add a constant column.",
+ "tokens": 888,
+ "seconds": 5.9
+}

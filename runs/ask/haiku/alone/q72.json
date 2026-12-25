@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:26",
+ "id": "q72",
+ "input": "A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the Python package linearmodels, with `IV2SLS(y, X, None, None).fit(cov_type=\"kernel\", bandwidth=3)`. What do I have to add to get the same numbers?\n\nA) `debiased=True`\nB) `kernel=\"bartlett\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Stata's `newey` uses Bartlett weights, and linearmodels' `kernel` covariance already defaults to Bartlett, so B changes nothing. Option C is wrong because the default leaves out the small-sample correction. Stata applies a degrees-of-freedom adjustment that linearmodels skips unless you request it with `debiased=True`, so that's the option that makes the standard errors match. Check that the bandwidth is consistent with `lag(3)` on your data, but the missing piece is the debiasing.\n\nANSWER: A",
+ "tokens": 878,
+ "seconds": 6.5
+}

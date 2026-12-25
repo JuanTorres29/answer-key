@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q19",
+ "input": "In the Python package statsmodels, somebody writes `PHReg(time, x, status=event).fit()` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "In statsmodels, `PHReg` defaults to `ties='breslow'`. When several subjects have the event at the same time, the Breslow approximation includes all of them in the risk set at that time and treats the tied events as if they occurred in sequence, using the full risk set for each. It is simple and fast, but it is less accurate than Efron when ties are heavy. The `exact` option is available through `ties='exact'`, and `ties='efron'` can be requested explicitly, but neither is the default.\n\nANSWER: Breslow",
+ "tokens": 337,
+ "seconds": 3.6
+}

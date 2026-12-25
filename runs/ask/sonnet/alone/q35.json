@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q35",
+ "input": "In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=\"cluster\", cov_kwds={\"groups\": g_and_h})` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "With `cov_type=\"cluster\"` and a two-column `groups` array, statsmodels calls `cov_cluster_2groups`. I'm working from memory of the source here and haven't run it or checked it in this session. That function builds the variance as `cov0 + cov1 - cov01`. The three terms are the first grouping, the second grouping and their intersection, and each comes from a separate call to `cov_cluster`.\n\nThe default is `use_correction=True`, so each call applies its own few-groups factor, G/(G−1). G is the number of groups in that particular term, so the factors generally differ. Each call also applies the usual (N−1)/(N−k) factor, which is the same across the three.\n\nANSWER: one for each",
+ "tokens": 1257,
+ "seconds": 12.2
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:10",
+ "id": "q34",
+ "input": "With the R package fixest, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "Use `feols()` with `cluster` set to both variables:\n\n```r\nlibrary(fixest)\n\n# Two-way clustered standard errors (by firm and by year)\nm <- feols(y ~ x, data = df, cluster = ~firm + year)\nsummary(m)\n```\n\nIf you want to change the clustering after fitting the model, pass it to `summary()`:\n\n```r\nsummary(m, cluster = ~firm)           # firm only\nsummary(m, cluster = ~year)           # year only\nsummary(m, cluster = ~firm + year)    # two-way (the same as the fit above)\n```\n\nTo show several versions side by side in one table, use `etable()`:\n\n```r\nm_firm  <- feols(y ~ x, data = df, cluster = ~firm)\nm_year  <- feols(y ~ x, data = df, cluster = ~year)\nm_two   <- feols(y ~ x, data = df, cluster = ~firm + year)\n\netable(m_firm, m_year, m_two)\n```\n\nTwo notes:\n\n- For two-way clustering, fixest computes the variance as V(firm) + V(year) − V(firm×year), the Cameron–Gelbach–Miller estimator. This is the standard approach.\n- If you have only a few years, the year-clustered errors rest on few clusters and can be unreliable. In that case, consider wild cluster bootstrap inference (`boot = TRUE` in `summary()`, or the `fwildclusterboot` package).",
+ "tokens": 781,
+ "seconds": 5.7
+}

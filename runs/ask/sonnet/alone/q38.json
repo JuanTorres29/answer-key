@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q38",
+ "input": "In the R package sandwich, somebody writes `NeweyWest(fit, lag = 3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "With `NeweyWest(fit, lag = 3)`, the call uses the defaults `prewhite = TRUE` and `adjust = FALSE`:\n\n- **Whitening:** `prewhite = TRUE` by default, so the estimating-function series is prewhitened with a VAR(1) before the Bartlett-weighted HAC estimate is computed. The result is then recolored. Setting `lag = 3` only fixes the bandwidth and does not turn this off.\n- **Factor N/(N-K):** `adjust = FALSE` by default, so no finite-sample correction is applied.\n\nSo beyond the Bartlett weights, the function also whitens the series. To get a plain Newey-West estimate, you would need `prewhite = FALSE`.\n\nANSWER: whitening",
+ "tokens": 437,
+ "seconds": 5.2
+}

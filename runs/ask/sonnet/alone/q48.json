@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:20",
+ "id": "q48",
+ "input": "A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x, ties = \"exact\")`. I have the same data and work with SAS, with `PROC PHREG; MODEL time*event(0) = x;`. What do I have to add to get the same numbers?\n\nA) `TIES=DISCRETE`\nB) `TIES=EFRON`\nC) `TIES=EXACT`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "In R's survival, `ties=\"exact\"` fits the exact partial likelihood. Its conditional logistic form is the same one SAS calls the exact method, which sums over all possible orderings of tied events. SAS's `TIES=DISCRETE` is a different model, the discrete logistic model, which sums over combinations of subjects. The SAS default is `TIES=BRESLOW`, so the model as written would not match.\n\nThe SAS option is `TIES=EXACT`.\n\nANSWER: C",
+ "tokens": 162,
+ "seconds": 4.8
+}

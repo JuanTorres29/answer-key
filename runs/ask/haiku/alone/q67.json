@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q67",
+ "input": "A colleague works with the R package sandwich and runs `vcovCL(fit, cluster = data.frame(g, h))`. I have the same data and work with the R package fixest, with `feols(y ~ x, data, cluster = ~g + h)`. What do I have to add to get the same numbers?\n\nA) `ssc = ssc(G.df = \"conventional\")`\nB) `ssc = ssc(K.adj = FALSE, G.adj = FALSE)`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Option C is most likely correct. Both packages use the same default small-sample correction for the standard errors: the HC1-style factor (N−1)/(N−K) and the cluster factor G/(G−1), with the multi-way combination handled the same way. So `feols(y ~ x, data, cluster = ~g + h)` should reproduce the `vcovCL` standard errors without changing `ssc()`.\n\nTwo caveats. First, the p-values and confidence intervals depend on the degrees of freedom. `fixest` uses `G.df = \"min\"` by default, while `coeftest()` on a `vcovCL` fit typically uses the residual degrees of freedom, so p-values can differ even when the standard errors match. Option A would only change the degrees of freedom, not the standard errors. Second, I haven't run both packages on your data, so it's worth checking the standard errors directly. If they differ, compare the `ssc()` settings in the two packages' documentation before choosing an option.\n\nANSWER: C",
+ "tokens": 2313,
+ "seconds": 14.4
+}

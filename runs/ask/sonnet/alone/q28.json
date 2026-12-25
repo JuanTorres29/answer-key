@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q28",
+ "input": "In Stata, somebody writes `meta summarize` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",
+ "reply": "With no options, `meta summarize` uses the model and estimator that were set when the data were declared with `meta set` or `meta esize`. If you don't specify a model there, Stata defaults to a random-effects model with the restricted maximum likelihood (REML) estimator for the between-study variance, τ².\n\nIf the user declared the data with a different estimator, such as `meta esize ..., random(dlaird)`, `meta summarize` would use that one instead. Without that, the default is REML.\n\nANSWER: REML",
+ "tokens": 237,
+ "seconds": 4.4
+}

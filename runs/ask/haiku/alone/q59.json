@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q59",
+ "input": "A colleague works with the R package irr and runs `icc(ratings)`. I have the same data and work with Stata, with `icc score subject judge`. What do I have to add to get the same numbers?\n\nA) `consistency`\nB) `icc score subject`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "R's `irr::icc()` defaults to `model = \"twoway\"`, `type = \"consistency\"`, and `unit = \"single\"`. The Stata `icc` command, as I recall it, defaults to absolute agreement, so you'd add the `consistency` option to match. I haven't verified this against your installed version, so check its help file (`help icc`) before relying on it.\n\nANSWER: A",
+ "tokens": 834,
+ "seconds": 7.3
+}

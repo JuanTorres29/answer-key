@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:05",
+ "id": "q21",
+ "input": "With SAS, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Use `PROC PHREG`. With `event=1` as a relapse and `0` as censored, the censoring is declared in the `MODEL` statement:\n\n```sas\nproc phreg data=mydata;\n    model time*event(0) = x / risklimits ties=efron;\nrun;\n```\n\n**What each part does**\n\n- `time*event(0)`: `time` is the weeks until relapse or censoring. The value in parentheses (`0`) marks censored observations, so `event=1` counts as a relapse.\n- `= x`: the treatment covariate.\n- `risklimits`: adds 95% confidence limits for the hazard ratio (`exp(beta)`) to the output.\n- `ties=efron`: Efron's method for tied event times. It's more accurate than the SAS default (`ties=breslow`) and is what R's `coxph` uses by default.\n\n**If the treatment is categorical**\n\nIf `x` is coded with labels or more than two groups (e.g., `A`, `B`, `C`), declare it as a class variable and choose the reference level:\n\n```sas\nproc phreg data=mydata;\n    class x(ref=\"0\") / param=ref;\n    model time*event(0) = x / risklimits ties=efron;\nrun;\n```\n\nChange `ref=\"0\"` to whichever level you want as the baseline. If `x` is numeric with values 0/1, the first version is fine.\n\n**Optional: check proportional hazards**\n\nYou can test the proportional hazards assumption with a time-interaction or with the `assess` statement:\n\n```sas\nproc phreg data=mydata;\n    model time*event(0) = x / risklimits ties=efron;\n    assess ph / resample;\nrun;\n```\n\nThe key outputs to read are the `Analysis of Maximum Likelihood Estimates` table (coefficient, p-value, and hazard ratio with CI for `x`).",
+ "tokens": 596,
+ "seconds": 6.6
+}

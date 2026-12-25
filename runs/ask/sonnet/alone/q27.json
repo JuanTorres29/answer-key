@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q27",
+ "input": "In the Python package statsmodels, somebody writes `combine_effects(effect, variance)` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",
+ "reply": "In statsmodels, `combine_effects(effect, variance, method_re=\"iterated\", ...)` defaults to `method_re=\"iterated\"`, which is the iterated Paule-Mandel estimator of the between-study variance (tau²). The default `use_t=None` doesn't change that, and it only affects the inference on the combined effect. The DerSimonian-Laird (`\"chi2\"`) method is available, but only if the user asks for it explicitly with `method_re=\"chi2\"`. REML isn't offered.\n\nANSWER: Paule-Mandel",
+ "tokens": 181,
+ "seconds": 3.8
+}

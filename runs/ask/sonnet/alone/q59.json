@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q59",
+ "input": "A colleague works with the R package irr and runs `icc(ratings)`. I have the same data and work with Stata, with `icc score subject judge`. What do I have to add to get the same numbers?\n\nA) `consistency`\nB) `icc score subject`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Their R call is `icc(ratings)` with the defaults of `irr::icc`: `model = \"oneway\"`, `type = \"consistency\"`, `unit = \"single\"`. With the one-way model, the `type` argument has no effect, because judge effects aren't modeled. The result is the one-way random-effects ICC for a single rater.\n\nYour Stata call, `icc score subject judge`, names a rater variable. Stata therefore fits a two-way random-effects model with absolute agreement by default. That model is different from the one-way model R is using, so the numbers won't match.\n\nAdding `consistency` (option A) would only change the two-way model to consistency. It would still be two-way, so it wouldn't match R's one-way default either.\n\nTo get the same numbers, drop the judge variable so Stata fits the one-way model: `icc score subject`.\n\nANSWER: B",
+ "tokens": 639,
+ "seconds": 8.9
+}

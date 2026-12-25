@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q70",
+ "input": "A colleague works with the Python package statsmodels and runs `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})`. I have the same data and work with the R package sandwich, with `NeweyWest(fit, lag = 3)`. What do I have to add to get the same numbers?\n\nA) `adjust = TRUE`\nB) `prewhite = FALSE`\nC) `prewhite = FALSE, adjust = TRUE`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "You need to add `prewhite = FALSE`.\n\n- **Prewhitening:** `sandwich::NeweyWest()` defaults to `prewhite = TRUE`. It fits a VAR(1) to the score series before computing the long-run variance. statsmodels' HAC does no prewhitening, so this is the main difference.\n- **Small-sample adjustment:** `NeweyWest()` defaults to `adjust = FALSE`. statsmodels defaults to `use_correction=False` in `cov_kwds`. Both apply no n/(n−k) correction, so `adjust` can stay at its default.\n- **Kernel and weights:** Both use the Bartlett kernel with weights 1 − j/(L+1). With statsmodels' `maxlags=3` and sandwich's `lag = 3`, both use weights 3/4, 2/4 and 1/4 for lags 1 to 3. The lag arguments therefore already match.\n\nThe R call to match your colleague is `NeweyWest(fit, lag = 3, prewhite = FALSE)`.\n\nANSWER: B",
+ "tokens": 674,
+ "seconds": 6.6
+}

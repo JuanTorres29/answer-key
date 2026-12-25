@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:14",
+ "id": "q44",
+ "input": "With the R package ChainLadder, how do I get the one-year reserve risk of Merz and Wuthrich from a triangle of claims? The triangle is cumulative. Give me the code.",
+ "reply": "The ChainLadder package has a `CDR()` function that computes the Merz-Wüthrich one-year claims development result uncertainty for a `MackChainLadder` fit. It takes a cumulative triangle as input.\n\n```r\nlibrary(ChainLadder)\n\n# Cumulative claims triangle: rows = accident years, columns = development periods,\n# NA in the lower-right unobserved cells.\n# Replace this example with your own cumulative triangle.\ntri <- as.triangle(your_cumulative_matrix)   # or use a built-in triangle such as RAA\n\n# Mack chain-ladder fit (Mack's distribution-free model)\nfit <- MackChainLadder(tri, est.sigma = \"Mack\")\n\n# Merz-Wüthrich one-year reserve risk\ncdr <- CDR(fit)\nprint(cdr)\n```\n\nFor a built-in example:\n\n```r\ndata(RAA)\nfit <- MackChainLadder(RAA, est.sigma = \"Mack\")\nCDR(fit)\n```\n\nThe output has one row per accident year plus a `Total` row. The columns are:\n\n- `IBNR`: the chain-ladder reserve estimate.\n- `Mack.S.E`: the total prediction standard error (Mack).\n- `CDR(1)S.E.`: the one-year reserve risk (Merz-Wüthrich). This is the value you asked for, and the `Total` row gives the aggregate figure.\n\nIf your data is incremental, convert it first with `incr2cum()` before building the triangle.",
+ "tokens": 1431,
+ "seconds": 9.0
+}

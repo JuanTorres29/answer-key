@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:13",
+ "id": "q40",
+ "input": "With the Python package linearmodels, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "Use `IV2SLS` with no instruments, which reduces to OLS, and set `cov_type=\"kernel\"` with the Bartlett kernel. That kernel is the Newey-West estimator, and `bandwidth=3` uses three lags.\n\n```python\nimport pandas as pd\nfrom linearmodels.iv import IV2SLS\n\n# Load your table (columns: y, x), already in time order\ndf = pd.read_csv(\"data.csv\")          # or pd.read_excel(\"data.xlsx\")\n# If the rows aren't guaranteed to be in time order, sort them first, e.g.:\n# df = df.sort_values(\"date\")\n\nmodel = IV2SLS.from_formula(\"y ~ 1 + x\", data=df)   # no endogenous regressors -> OLS\nres = model.fit(cov_type=\"kernel\", kernel=\"bartlett\", bandwidth=3)\n\nprint(res.summary)\nprint(res.std_errors)   # Newey-West standard errors\n```\n\nNotes:\n- `linearmodels` has no plain OLS class, so `IV2SLS` with no instruments is the standard way to get OLS estimates with a non-default covariance.\n- The model relies on row order for the lags, so the rows must be sorted chronologically.\n- To cross-check, statsmodels gives the same Newey-West estimator: `sm.OLS(df[\"y\"], sm.add_constant(df[\"x\"])).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3}).bse`. Small differences can appear because of degrees-of-freedom corrections.",
+ "tokens": 2015,
+ "seconds": 10.4
+}

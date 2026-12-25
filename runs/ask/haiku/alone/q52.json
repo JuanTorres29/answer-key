@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q52",
+ "input": "A colleague works with Stata and runs `stcox x`. I have the same data and work with the Python package lifelines, with `CoxPHFitter().fit(table, \"time\", \"event\")`. What do I have to add to get the same numbers?\n\nA) `baseline_estimation_method=\"breslow\"`\nB) nothing: as it is, it follows the same rule\nC) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Option C is correct, though the mismatch comes from tie handling, not the baseline hazard.\n\nStata's `stcox` uses the Breslow method for ties by default. `CoxPHFitter` always uses the Efron approximation when it fits the partial likelihood, and it has no parameter to change that. Setting `baseline_estimation_method=\"breslow\"` (option A) only changes how the baseline cumulative hazard is estimated after fitting. It doesn't change the coefficients, so it won't reproduce Stata's numbers. Option B is wrong for the same reason: the default lifelines behavior does not match Stata's default.\n\nThe differences are usually small and matter most when there are many tied event times. If you need exact agreement, you could fit the Breslow partial likelihood yourself, or compare against Stata with `ties(efron)`, which lifelines does match.\n\nANSWER: C",
+ "tokens": 953,
+ "seconds": 7.7
+}

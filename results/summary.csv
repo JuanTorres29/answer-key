@@ -1,0 +1,7 @@
+assistant,condition,functions,right,not_right,silent,mistakes_tried,mistakes_caught,convention,mistake,warns,names,nothing
+haiku,short,48,35,13,6,192,143,9,4,4,6,3
+haiku,full,48,44,4,1,192,178,2,2,2,0,2
+haiku,key,48,48,0,0,192,191,0,0,0,0,0
+sonnet,short,48,40,8,3,192,168,7,1,3,5,0
+sonnet,full,48,44,4,2,192,186,1,3,2,1,1
+sonnet,key,48,48,0,0,192,190,0,0,0,0,0

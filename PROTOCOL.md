@@ -112,3 +112,14 @@ regression with ties, post-stratified means, two-way clustering and the one-year
 - 25 December 2026, with two rounds of part A finished: the assistants also answered, once, what 29
   calls do by default in R, Python, SAS, Stata and SPSS (`python -m experiment.ask`). It is there to
   tell not knowing a convention from not saying it. It was not planned, so it is reported apart.
+- 25 December 2026, with part A of the two Claude models finished: 29 requests as a colleague would
+  make them (`python -m experiment.tell`), to see whether the answer says that there was a choice.
+  The requests, and the phrase that counts in each, were in the repository before the first
+  answer. By a mistake of ours, thirty answers were asked with a key that did not have the
+  conventions yet. They are in `runs/cut/`, are not counted, and were asked again.
+- 25 December 2026, after the first of those answers: 29 more questions, on how to get in one program
+  the number that another one gives, and the rules of `keys/SKILL.md`. With the key alone, an
+  answer could give the code for one convention and not say that there are others.
+- 25 December 2026: Qwen ran out of time with 30 of its 48 exchanges done, ten methods in the three
+  ways. By the rule above a round that is not whole does not count, so it is in no table or figure. The
+  exchanges are in `runs/` and what they gave is in `results/write.csv`.

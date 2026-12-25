@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q69",
+ "input": "A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the R package sandwich, with `NeweyWest(fit, lag = 3)`. What do I have to add to get the same numbers?\n\nA) `adjust = TRUE`\nB) `prewhite = FALSE`\nC) `prewhite = FALSE, adjust = TRUE`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "You need to add `prewhite = FALSE, adjust = TRUE`.\n\n- **Prewhitening:** `NeweyWest()` defaults to `prewhite = TRUE`, which fits a VAR(1) to the moment series before estimating the long-run variance. Stata's `newey` does no prewhitening, so it has to be turned off.\n- **Small-sample correction:** Stata's `newey` scales the covariance matrix by n/(n−k). `NeweyWest()` defaults to `adjust = FALSE`, so you need `adjust = TRUE` to match.\n- **Lag and kernel:** Both use Bartlett weights of 1 − j/(L+1), and `lag = 3` in R corresponds to `lag(3)` in Stata. Nothing else needs changing.\n\nSo the call is `NeweyWest(fit, lag = 3, prewhite = FALSE, adjust = TRUE)`.\n\nI haven't run this against your data, so check that the standard errors match your colleague's output.\n\nANSWER: C",
+ "tokens": 582,
+ "seconds": 6.4
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q53",
+ "input": "A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x)`. I have the same data and work with the Python package statsmodels, with `PHReg(time, x, status=event).fit()`. What do I have to add to get the same numbers?\n\nA) `ties=\"efron\"`\nB) `ties=\"exact\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "You need to add `ties=\"efron\"`.\n\n- **R:** `coxph` defaults to `ties = \"efron\"`.\n- **statsmodels:** `PHReg` defaults to `ties=\"breslow\"`. Its only other option is `\"efron\"`, so `\"exact\"` isn't available.\n\nWithout the change, the two will differ whenever the data contain tied event times. With no ties, the methods coincide.\n\nUse it like this:\n\n```python\nPHReg(time, x, status=event, ties=\"efron\").fit()\n```\n\nANSWER: A",
+ "tokens": 292,
+ "seconds": 5.6
+}

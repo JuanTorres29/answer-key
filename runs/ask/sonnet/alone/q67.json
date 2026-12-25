@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q67",
+ "input": "A colleague works with the R package sandwich and runs `vcovCL(fit, cluster = data.frame(g, h))`. I have the same data and work with the R package fixest, with `feols(y ~ x, data, cluster = ~g + h)`. What do I have to add to get the same numbers?\n\nA) `ssc = ssc(G.df = \"conventional\")`\nB) `ssc = ssc(K.adj = FALSE, G.adj = FALSE)`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "To match sandwich, add `ssc = ssc(G.df = \"conventional\")`.\n\n- **Shared defaults:** Both packages apply the (n-1)/(n-K) small-sample factor and a G/(G-1) cluster correction by default, so those parts already agree.\n- **Where they differ:** With two-way clustering, sandwich's `vcovCL` (with `cadjust = TRUE`) scales each of the three component matrices (g, h, and their intersection) by its own G/(G-1). fixest's default `G.df = \"min\"` instead applies a single correction, based on the smallest number of clusters across dimensions, to all of them.\n- **The fix:** Setting `G.df = \"conventional\"` makes fixest use each dimension's own G/(G-1), which reproduces sandwich's numbers.\n- **Why not B:** Turning off `K.adj` and `G.adj` would remove adjustments that sandwich applies, so the results would differ.\n\nI'm going from my recollection of both packages' documented behavior and did not run the two side by side. If the numbers don't match, check that both fits use the same observations and the same set of regressors.\n\nANSWER: A",
+ "tokens": 931,
+ "seconds": 10.7
+}

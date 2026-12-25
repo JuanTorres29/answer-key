@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q57",
+ "input": "A colleague works with the R package irr and runs `icc(ratings)`. I have the same data and work with SPSS, with `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. What do I have to add to get the same numbers?\n\nA) `/ICC=MODEL(ONEWAY)`\nB) `/ICC=MODEL(RANDOM) TYPE(ABSOLUTE)`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**A.** The two programs have different defaults.\n\n- **irr:** `icc()` defaults to `model=\"oneway\"`, so your colleague's call fits a one-way random-effects model. Its `type=\"consistency\"` default has no effect in a one-way model.\n- **SPSS:** `/ICC` with no options defaults to `MODEL(MIXED) TYPE(CONSISTENCY)`, a two-way mixed model, so it gives different numbers.\n\nAdding `/ICC=MODEL(ONEWAY)` makes SPSS fit the same one-way model. The single-measures ICC should match irr's `unit=\"single\"` output, and the average-measures ICC should match `unit=\"average\"`.\n\nANSWER: A",
+ "tokens": 381,
+ "seconds": 5.5
+}

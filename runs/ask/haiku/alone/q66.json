@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q66",
+ "input": "A colleague works with the Python package statsmodels and runs `OLS(y, X).fit(cov_type=\"cluster\", cov_kwds={\"groups\": g})`. I have the same data and work with the R package sandwich, with `vcovCL(fit, cluster = g)`. What do I have to add to get the same numbers?\n\nA) `type = \"HC0\", cadjust = FALSE`\nB) `type = \"HC3\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "statsmodels' cluster-robust covariance applies a small-sample correction by default (`use_correction=True`), which matches the default `cadjust = TRUE` in `sandwich::vcovCL()`. With `type` defaulting to HC0 in `vcovCL`, the two calls already agree, so you don't need to add anything. The other options would change the estimator: `cadjust = FALSE` drops the finite-sample factor, and HC3 uses a different leverage-based formula.\n\nANSWER: C",
+ "tokens": 433,
+ "seconds": 4.7
+}

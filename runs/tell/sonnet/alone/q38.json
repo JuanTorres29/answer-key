@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:12",
+ "id": "q38",
+ "input": "With the R package sandwich, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "```r\nlibrary(sandwich)\nlibrary(lmtest)\n\n# data frame `df` with columns y and x, sorted in time order\nfit <- lm(y ~ x, data = df)\n\n# Newey-West HAC covariance matrix with 3 lags\nvc <- NeweyWest(fit, lag = 3, prewhite = FALSE)\n\n# Coefficients with Newey-West standard errors, t-stats, p-values\ncoeftest(fit, vcov. = vc)\n\n# Just the standard errors\nsqrt(diag(vc))\n```\n\n- `lag = 3` sets the Bartlett kernel truncation at 3 lags.\n- `prewhite = FALSE` matters because `NeweyWest()` defaults to `prewhite = TRUE`, which applies a VAR(1) prewhitening step. Turn it off for the classic Newey-West estimator.\n- `adjust = TRUE` is optional. It applies a small-sample degrees-of-freedom correction of n/(n-k), which is what Stata's `newey` does. The default is `FALSE`.\n- The function assumes the rows are already in time order, as yours are.\n\nEquivalently, you can use `vcovHAC` directly:\n\n```r\nvc <- kernHAC(fit, kernel = \"Bartlett\", bw = 4, prewhite = FALSE, adjust = FALSE)\n```\n\nHere `bw = 4` is lag + 1. This is because `kernHAC` takes a bandwidth rather than a lag count, and the Bartlett weights reach zero at the bandwidth. `NeweyWest(lag = 3)` handles this conversion for you, so it is the simpler option.",
+ "tokens": 830,
+ "seconds": 8.0
+}

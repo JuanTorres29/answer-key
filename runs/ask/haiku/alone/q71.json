@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q71",
+ "input": "A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the Python package statsmodels, with `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})`. What do I have to add to get the same numbers?\n\nA) `cov_kwds={\"maxlags\": 3, \"use_correction\": True}`\nB) `use_t=True`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Stata's `newey` uses the Bartlett kernel with `lag(3)` (the same weights as `maxlags=3`), and it applies the small-sample correction, multiplying the covariance by N/(N−k). Statsmodels' `cov_hac` leaves that correction off by default, so you need `use_correction=True` to match. `use_t=True` only changes the p-value distribution, not the standard errors.\n\nANSWER: A",
+ "tokens": 756,
+ "seconds": 5.8
+}

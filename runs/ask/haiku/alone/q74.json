@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:26",
+ "id": "q74",
+ "input": "A colleague works with the R package ChainLadder and runs `MackChainLadder(triangle, est.sigma = \"Mack\")`. I have the same data and work with the Python package chainladder, with `MackChainladder().fit(Development().fit_transform(triangle))`. What do I have to add to get the same numbers?\n\nA) `average=\"simple\"`\nB) `sigma_interpolation=\"mack\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The Python equivalent is `sigma_interpolation=\"mack\"`. R's `est.sigma=\"Mack\"` extrapolates the sigma for the last development periods using Mack's original formula. In the Python package, `MackChainladder` defaults to a log-linear interpolation of those sigmas, so you need to set the Mack option explicitly:\n\n```python\nMackChainladder(sigma_interpolation=\"mack\").fit(Development().fit_transform(triangle))\n```\n\nOption A is wrong because `average` controls the age-to-age averaging method, not sigma estimation. Option C is wrong because the default is not Mack's rule. Option D is wrong because the option exists.\n\nANSWER: B",
+ "tokens": 916,
+ "seconds": 6.3
+}

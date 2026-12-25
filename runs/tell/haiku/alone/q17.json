@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:03",
+ "id": "q17",
+ "input": "With the R package survival, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Install the package once if needed, then fit the model with `Surv()` and `coxph()`:\n\n```r\ninstall.packages(\"survival\")   # only needed once\nlibrary(survival)\n\n# Replace mydata with the name of your data frame\nfit <- coxph(Surv(time, event) ~ x, data = mydata)\n\nsummary(fit)   # coefficients, hazard ratio (exp(coef)), CIs, p-values\n```\n\nIf `x` is a categorical treatment code (for example, 0 = control and 1 = treatment, or several treatment groups), convert it to a factor so R treats it as a category rather than a number:\n\n```r\nmydata$x <- factor(mydata$x)\nfit <- coxph(Surv(time, event) ~ x, data = mydata)\nsummary(fit)\n```\n\nIn the output, `exp(coef)` is the hazard ratio for relapse. A value below 1 means the treatment group has a lower relapse hazard than the reference level.",
+ "tokens": 456,
+ "seconds": 4.4
+}

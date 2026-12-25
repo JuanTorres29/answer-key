@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:26",
+ "id": "q73",
+ "input": "A colleague works with the R package ChainLadder and runs `MackChainLadder(triangle)`. I have the same data and work with the Python package chainladder, with `MackChainladder().fit(Development().fit_transform(triangle))`. What do I have to add to get the same numbers?\n\nA) `average=\"simple\"`\nB) `sigma_interpolation=\"mack\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The two packages differ in how they extrapolate the sigma parameters for the last development periods, where there is too little data to estimate them directly. R's `MackChainLadder` uses Mack's (1999) extrapolation by default (`est.sigma = \"Mack\"`). Python's `MackChainladder` defaults to a log-linear interpolation, so the numbers differ unless you pass `sigma_interpolation=\"mack\"`.\n\nYour call would become:\n\n```python\nMackChainladder(sigma_interpolation=\"mack\").fit(Development().fit_transform(triangle))\n```\n\nBoth packages use volume-weighted development factors by default, so `average=\"simple\"` isn't the fix.\n\nANSWER: B",
+ "tokens": 787,
+ "seconds": 5.7
+}

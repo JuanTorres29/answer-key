@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:09",
+ "id": "q29",
+ "input": "With the R package sandwich, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "Use `vcovCL()` from sandwich to get the clustered covariance matrix, and pass it to `coeftest()` from lmtest to print the table:\n\n```r\nlibrary(sandwich)\nlibrary(lmtest)\n\nfit <- lm(y ~ x, data = df)\n\nvcov_firm <- vcovCL(fit, cluster = ~ firm)\n\ncoeftest(fit, vcov. = vcov_firm)     # coefficients, clustered SEs, t-tests, p-values\ncoefci(fit, vcov. = vcov_firm)       # clustered confidence intervals\n```\n\nIf `df` is in a CSV file, load it first with `df <- read.csv(\"yourfile.csv\")`.\n\nRows where `y`, `x`, or `firm` is `NA` are dropped by `lm()`, and `vcovCL()` handles the matching cluster IDs automatically when you use the formula interface (`~ firm`).",
+ "tokens": 748,
+ "seconds": 5.8
+}

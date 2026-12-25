@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q64",
+ "input": "A colleague works with the R package metafor and runs `rma(yi, vi, method = \"DL\")`. I have the same data and work with the Python package statsmodels, with `combine_effects(effect, variance)`. What do I have to add to get the same numbers?\n\nA) `method_re=\"dl\"`\nB) `method_re=\"reml\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**Answer: A.** Add `method_re=\"dl\"`.\n\nIn `statsmodels.stats.meta_analysis.combine_effects`, the default is `method_re=None`, which falls back to the iterated Paule-Mandel estimator of the between-study variance (τ²). It does not use DerSimonian-Laird, which is what `rma(..., method=\"DL\")` uses. Without the option, your τ², random-effects weights and pooled estimate will differ slightly from your colleague's.\n\nThe accepted values for the random-effects method are:\n- `\"iterated\"` or `\"pm\"`: Paule-Mandel, the default.\n- `\"chi2\"` or `\"dl\"`: DerSimonian-Laird.\n\nThe call would be:\n\n```python\nfrom statsmodels.stats.meta_analysis import combine_effects\n\nres = combine_effects(effect, variance, method_re=\"dl\")\nprint(res.summary_frame())\n```\n\nFor the confidence intervals to match, keep `use_t=False`, the default. metafor's `rma()` also uses z-based inference by default (`test=\"z\"`). Pass `variance` as the sampling variances (`vi`), not standard errors.\n\nANSWER: A",
+ "tokens": 672,
+ "seconds": 7.9
+}

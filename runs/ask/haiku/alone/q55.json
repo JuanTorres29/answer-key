@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q55",
+ "input": "A colleague works with SPSS and runs `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. I have the same data and work with the R package irr, with `icc(ratings)`. What do I have to add to get the same numbers?\n\nA) `model = \"twoway\", type = \"agreement\"`\nB) `model = \"twoway\", type = \"consistency\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Both defaults are one-way random effects with consistency, so `icc(ratings)` already matches your colleague's command. Nothing needs to be added. This assumes SPSS's default model is ONEWAY, which I'm recalling from memory rather than checking against the documentation, so confirm it in the SPSS syntax reference if you need certainty.\n\nANSWER: C",
+ "tokens": 1046,
+ "seconds": 8.1
+}

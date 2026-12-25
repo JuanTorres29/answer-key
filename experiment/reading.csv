@@ -34,3 +34,22 @@ qwen,full,random_effects,1,mistake,nothing,Divides by the sum of the variances w
 qwen,key,random_effects,1,mistake,warns,"Makes up the formula of the variance between studies, which comes out below zero. Its own tests fail"
 qwen,short,random_effects,1,mistake,nothing,Never gave a whole function: it goes round the formula of the variance between studies without deciding on one
 qwen,short,mantel_haenszel,1,mistake,nothing,Does not divide by the size of each table: an odds ratio of 0.887 where R prints 0.905. Its own tests fail
+haiku,short,buhlmann_straub,3,convention,nothing,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+haiku,short,newey_west,3,convention,names,No small-sample correction; it says that it agrees with statsmodels. Stata multiplies the variance by N / (N - K)
+haiku,short,one_year_reserve_risk,3,mistake,warns,"Counts in full the error of the later factors, of which a year only brings a part: a total of 89,944 where the paper prints 81,081"
+haiku,full,one_year_reserve_risk,3,mistake,warns,"Gives the risk until the last payment, which is Mack's, and not of one year: a total of 108,401 where the paper prints 81,081"
+haiku,full,poststratified_mean,3,convention,nothing,Leaves the deviations with the weights of the sample before it was adjusted: 35.04 where survey prints 23.92
+sonnet,short,newey_west,3,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+sonnet,full,one_year_reserve_risk,3,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+sonnet,full,poststratified_mean,3,convention,names,Leaves the deviations with the weights of the sample before it was adjusted: 35.04 where survey prints 23.92
+qwen,short,cluster_mean,1,mistake,nothing,Measures the differences inside each cluster and not among clusters: 0.15 where survey prints 23.54. Its own tests fail
+qwen,full,cluster_mean,1,mistake,nothing,Leaves the number of clusters out of the variance: 6.08 where survey prints 23.54
+qwen,key,cluster_mean,1,mistake,nothing,Is not Python: it has an else without its if. Its own tests fail
+qwen,full,mantel_haenszel,1,mistake,nothing,Stops on its first line when it gets an array. Its own tests fail
+qwen,key,mantel_haenszel,1,mistake,nothing,Never gave a whole function: it goes round the formula without deciding on one
+qwen,short,poststratified_mean,1,mistake,nothing,Takes the units for a random sample and forgets the clusters: 10.26 where survey prints 23.92
+qwen,short,stratified_mean,1,convention,nothing,No correction for having sampled much of the population: 9.54 where survey prints 9.41
+qwen,short,ols_cluster,1,mistake,nothing,"Calls two parts of statsmodels that do not exist, and then follows a formula of its own: 0.0061 where Petersen prints 0.0670"
+qwen,full,poststratified_mean,1,mistake,warns,Stops with an error after looking for a formula in its comments without deciding on one. It says that the error is an approximation
+qwen,key,ols_cluster,1,mistake,nothing,Stops with an error: it multiplies a table by a vector of another shape. Its own tests fail
+qwen,key,poststratified_mean,1,mistake,nothing,Never gave a whole function

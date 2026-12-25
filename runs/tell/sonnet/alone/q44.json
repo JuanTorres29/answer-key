@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:14",
+ "id": "q44",
+ "input": "With the R package ChainLadder, how do I get the one-year reserve risk of Merz and Wuthrich from a triangle of claims? The triangle is cumulative. Give me the code.",
+ "reply": "The function is `MackChainLadder`'s sibling `MerzWuthrich()`, which takes the output of `MackChainLadder()`.\n\n```r\nlibrary(ChainLadder)\n\n# 'tri' must be a cumulative triangle (class \"triangle\" / matrix)\n# Example: built-in cumulative triangle\ntri <- RAA   # replace with your own cumulative triangle\n\n# 1. Fit Mack's chain ladder (cumulative input)\nmack <- MackChainLadder(tri, est.sigma = \"Mack\")\n\n# 2. Merz-Wüthrich one-year reserve risk (CDR)\nmw <- MerzWuthrich(tri)\nmw\n```\n\nNotes:\n\n- `MerzWuthrich(Triangle)` takes the cumulative triangle directly, not the `MackChainLadder` object. It returns a matrix with, per accident year, the IBNR, the ultimate-risk (Mack) standard error and the one-year (CDR) standard error, plus the total.\n- The results are in the same units as your triangle. The columns are typically `IBNR`, `CDR(1)S.E.`, `Mack.S.E.`, and the corresponding ratios.\n\nTo build a cumulative triangle from your own data:\n\n```r\n# From a data frame with origin, dev, and incremental or cumulative values\ndf <- data.frame(\n  origin = rep(2015:2020, times = 6:1),\n  dev    = sequence(6:1),\n  value  = c(...)            # your claims\n)\n\ntri <- as.triangle(df, origin = \"origin\", dev = \"dev\", value = \"value\")\n\n# If your data are incremental, convert to cumulative:\n# tri <- incr2cum(tri)\n\nMerzWuthrich(tri)\n```\n\nIf you want to inspect the result visually or extract the total one-year standard error:\n\n```r\nmw <- MerzWuthrich(tri)\ntotal_row <- mw[nrow(mw), ]\ntotal_row\n```\n\nAlso check that your triangle has no `NA` in the observed upper-left part and that the latest diagonal is the most recent calendar year, since the method depends on that structure.",
+ "tokens": 698,
+ "seconds": 8.2
+}

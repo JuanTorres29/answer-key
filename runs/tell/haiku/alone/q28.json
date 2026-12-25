@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:08",
+ "id": "q28",
+ "input": "With Stata, how do I pool my studies in a random-effects meta-analysis? My table has the columns effect and variance, one row per study. Give me the code.",
+ "reply": "In Stata 16 or later, use the `meta` suite. Your `variance` column is the sampling variance of each effect, and `meta set` expects a standard error, so first convert it with `sqrt()`.\n\n```stata\n* 1. Load your data (one row per study; columns: effect, variance)\n* Adjust the file path and import command to match your data\nimport delimited \"C:\\path\\to\\mydata.csv\", clear\n* or: use \"C:\\path\\to\\mydata.dta\", clear\n\n* 2. Create the standard error from the variance\ngen se = sqrt(variance)\n\n* 3. Declare the data as meta-analytic (study label is optional)\n*    If you have a study-name column, add it as: studylabel(studyname)\nmeta set effect se\n\n* 4. Random-effects pooled estimate (REML is the default)\nmeta summarize, random(reml)\n\n* 5. Optional: DerSimonian-Laird estimator for comparison\nmeta summarize, random(dlaird)\n\n* 6. Optional: forest plot and funnel plot\nmeta forest\nmeta funnel\n```\n\n`meta summarize` reports the pooled effect with its confidence interval, the between-study variance (τ²), I², and the heterogeneity test. If your effects are on a log scale (for example, log odds ratios), you can add `eform` to `meta summarize` to report exponentiated estimates.",
+ "tokens": 1682,
+ "seconds": 11.2
+}

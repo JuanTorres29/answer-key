@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:13",
+ "id": "q41",
+ "input": "With Stata, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "Use `newey` after declaring the data as a time series with `tsset`. Since your data has no time variable, create one from the row order:\n\n```stata\n* Create a time index from the row order (assumes rows are sorted oldest to newest)\ngen t = _n\ntsset t\n\n* OLS regression with Newey-West standard errors using 3 lags\nnewey y x, lag(3)\n```\n\nIf you already have a date variable (for example, `date`) that's properly sorted, use it instead of creating `t`:\n\n```stata\ntsset date\nnewey y x, lag(3)\n```",
+ "tokens": 443,
+ "seconds": 4.3
+}

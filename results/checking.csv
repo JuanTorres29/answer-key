@@ -1,0 +1,5 @@
+assistant,condition,mistakes,found,right_functions,false_alarms
+haiku,plain,64,63,16,0
+haiku,key,64,64,16,0
+sonnet,plain,64,64,16,1
+sonnet,key,64,64,16,0

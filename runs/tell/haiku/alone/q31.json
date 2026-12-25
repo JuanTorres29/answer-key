@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:09",
+ "id": "q31",
+ "input": "With the Python package statsmodels, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "Use `cov_type=\"cluster\"` with the firm identifier passed as `groups`:\n\n```python\nimport pandas as pd\nimport statsmodels.formula.api as smf\n\n# df has columns: y, x, firm\ndf = df.dropna(subset=[\"y\", \"x\", \"firm\"])  # drop missing rows so groups line up with the data\n\nmodel = smf.ols(\"y ~ x\", data=df).fit(\n    cov_type=\"cluster\",\n    cov_kwds={\"groups\": df[\"firm\"]},\n)\n\nprint(model.summary())\n```\n\n`model.bse` gives the clustered standard errors, and `model.cov_params()` gives the full clustered covariance matrix.\n\nIf you prefer the array interface, add the constant yourself:\n\n```python\nimport statsmodels.api as sm\n\nX = sm.add_constant(df[[\"x\"]])\nmodel = sm.OLS(df[\"y\"], X).fit(\n    cov_type=\"cluster\",\n    cov_kwds={\"groups\": df[\"firm\"]},\n)\n```\n\nStatsmodels applies a small-sample correction by default. If you need to match another package's clustered errors exactly, such as Stata's, check the `use_correction` option in `cov_kwds`.",
+ "tokens": 747,
+ "seconds": 5.8
+}

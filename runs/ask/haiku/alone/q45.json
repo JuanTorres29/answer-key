@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q45",
+ "input": "In the R package actuar, somebody writes `cm(~group, data, ratios = r1:r12, weights = w1:w12)` and no other option. How does it weight the average of the groups to get the collective premium: by credibility or by volume? End with a line that says ANSWER: and one of these, and nothing else: credibility, volume.",
+ "reply": "The collective premium is weighted by credibility. For the Bühlmann–Straub model that `cm()` fits, the collective premium is\n\nμ̂ = Σᵢ zᵢ X̄ᵢ / Σᵢ zᵢ,\n\nwhere X̄ᵢ is group i's average ratio and zᵢ = wᵢ / (wᵢ + k) is its credibility factor. The weights `w1:w12` enter through zᵢ, so volume affects the result, but only indirectly. Each group's contribution is scaled by its credibility factor, not by its raw volume. Groups with more exposure get more credibility and therefore more influence, but the weighting is not simply proportional to exposure.\n\nANSWER: credibility",
+ "tokens": 1116,
+ "seconds": 7.0
+}

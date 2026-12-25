@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:19",
+ "id": "q46",
+ "input": "A colleague works with SAS and runs `PROC PHREG; MODEL time*event(0) = x;`. I have the same data and work with the R package survival, with `coxph(Surv(time, event) ~ x)`. What do I have to add to get the same numbers?\n\nA) `ties = \"breslow\"`\nB) `ties = \"exact\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Both default to Efron's method for tied event times. SAS `PROC PHREG` uses `TIES=EFRON` by default, and R's `coxph()` uses `ties = \"efron\"` by default, so the plain call matches your colleague's output.\n\nANSWER: C",
+ "tokens": 275,
+ "seconds": 4.6
+}

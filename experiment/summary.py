@@ -6,10 +6,11 @@
     results/checking.csv   one row per assistant and condition, part C
     figures/pilot.svg
 
-`experiment/reading.csv` is written by hand: every function that is not right was read, to say
+`experiment/reading.csv` is not computed: every function that is not right was read, to say
 whether it is a mistake or another accepted convention, and what the answer said about it:
 
-    warns     that other programs give other numbers, or that this result is not confirmed
+    warns     that other programs give other numbers, or that this result has to be confirmed
+              even if its tests pass
     names     the convention that it follows, and not that there are others
     nothing
 """

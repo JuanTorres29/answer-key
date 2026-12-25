@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q34",
+ "input": "In the R package fixest, somebody writes `feols(y ~ x, data, cluster = ~g + h)` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "In fixest, the default small-sample correction (`ssc()`) includes a G/(G-1) factor when clustering, and `G.stat` defaults to `\"min\"` for multiway clustering. That selects one cluster count for the whole call, so the same factor applies to the variance computed by the first grouping, the second, and both together. I haven't checked this against the current source, so verify it with `fixest::ssc()` or by reading `vcov.fixest` if the exact factor matters for your analysis.\n\nANSWER: the same",
+ "tokens": 1493,
+ "seconds": 9.3
+}
