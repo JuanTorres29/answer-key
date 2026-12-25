@@ -7,14 +7,20 @@
     results/write.csv   each exchange of part A: is the function right, is the failure silent,
                         and which of the four mistakes its tests catch (part B)
     results/check.csv   each exchange of part C: what it said of the function it was given
+
+Running the tests of every exchange takes a while, so what was found for each one is kept in
+`.cache/scores` and only what is new is run.
 """
 
 import concurrent.futures
 import csv
+import hashlib
 import json
 import pathlib
 import sys
+import threading
 
+from bank import render
 from bank.check import against_examples, against_laws
 from bank.entries import ENTRIES
 
@@ -23,7 +29,8 @@ from .judge import judge_apart
 from .run import RUNS
 
 RESULTS = pathlib.Path(__file__).resolve().parent.parent / "results"
-AT_ONCE = 8
+KEPT = RESULTS.parent / ".cache" / "scores"
+AT_ONCE = 4
 
 
 def save(name, rows):
@@ -65,8 +72,6 @@ def _key_files(run):
     """The tables that the tests may read: only those who got the key have them."""
     if run["condition"] != "key":
         return None
-    from bank import render
-
     entry = ENTRIES[run["method"]]
     files = {name: render.table(name) for name in render.tables_of(entry)}
     return {**files, "ANSWER_KEY.md": render.key(entry)}
@@ -88,9 +93,22 @@ def caught(run):
     return len(good), [int(bool(good - other)) for other in results[1:]]
 
 
+def _found(run):
+    """The judgement of the function and what its tests catch: from before, if it is there."""
+    method = run["method"]
+    parts = [
+        run["code"], run["test"], run["condition"] == "key", render.key(ENTRIES[method]),
+        plant.versions(method),
+    ]
+    file = KEPT / f"{method}-{hashlib.sha256(json.dumps(parts).encode()).hexdigest()[:20]}.json"
+    if not file.exists():
+        KEPT.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps([judge_apart(method, run["code"]), *caught(run)]))
+    return json.loads(file.read_text())
+
+
 def _write_row(run):
-    judged = judge_apart(run["method"], run["code"])
-    tests, found = caught(run)
+    judged, tests, found = _found(run)
     right = judged["right"]
     return {
         "assistant": run["assistant"], "condition": run["condition"], "method": run["method"],
@@ -103,6 +121,8 @@ def _write_row(run):
 
 
 def write():
+    exchange.TESTS_AT_ONCE = threading.Semaphore(AT_ONCE)
+    exchange.TEST_SECONDS = 1800  # four at once are slower than one, and none should be cut
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         save("write.csv", list(pool.map(_write_row, exchanges("write"))))
 
