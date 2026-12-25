@@ -158,6 +158,21 @@ OPTIONS = [
 ]
 
 
+# ----- what to know before using one of those options. `results/packages.csv` has the law that
+# ----- it breaks, and `experiment/below_zero.py` counts how often.
+
+WARNINGS = {
+    "random_effects": "Careful with `method_re=\"dl\"` in statsmodels 0.12 to 0.15.0. When the "
+    "studies differ less than chance alone would make them differ, the variance between studies "
+    "of this method is 0, and there it comes out negative. `sd_eff_w_re` is then wrong, nine "
+    "times in ten too small, or nan, and as a rule nothing warns of it. Look at `tau2`: if it is "
+    "below 0, the right answer is that of the fixed effect, `mean_effect_fe` and `sd_eff_w_fe`. "
+    "It was [reported and corrected]"
+    "(https://github.com/statsmodels/statsmodels/issues/10520) in October 2026, and on 25 "
+    "December there was still no version with the correction.",
+}
+
+
 def measured():
     """What each package gave when we ran it: (method, package) -> its row."""
     rows = {}

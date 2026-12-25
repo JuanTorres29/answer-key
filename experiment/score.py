@@ -21,7 +21,7 @@ import sys
 import threading
 
 from bank import render
-from bank.check import against_examples, against_laws
+from bank.check import EXACT, against_examples, against_laws
 from bank.entries import ENTRIES
 
 from . import exchange, plant
@@ -50,7 +50,7 @@ def bank():
             rows.append({
                 "method": name, "mistake": number,
                 "examples": int(bool(against_examples(function, entry))),
-                "laws": int(bool(against_laws(function, entry))),
+                "laws": int(bool(against_laws(function, entry, close=EXACT))),
             })
     save("bank.csv", rows)
 

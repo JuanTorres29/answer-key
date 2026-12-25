@@ -13,7 +13,7 @@ import sys
 
 import numpy as np
 
-from bank.check import against_examples, against_laws
+from bank.check import EXACT, against_examples, against_laws
 from bank.entries import ENTRIES
 
 from . import plant
@@ -50,7 +50,7 @@ def judge(name, code):
         "right": not published and same == 1.0,
         "same": same,
         "published": published,
-        "laws": against_laws(other, entry),
+        "laws": against_laws(other, entry, close=EXACT),
     }
 
 

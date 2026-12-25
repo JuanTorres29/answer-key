@@ -208,6 +208,17 @@ run on those same functions. The published examples catch 60, the laws 55, and t
 the diagonal of a matrix instead of from its inverse. With one covariate that is right, and the
 published example has one.
 
+**The laws also caught an error that nobody planted.** I tried them on the packages of Python, each with
+the option that gives the printed number. In 22 of the 23 cases every law holds. The other one is
+statsmodels with `method_re="dl"`. It gives every number of the printed example, and yet, when the studies
+differ less than chance alone would make them differ, the variance between them comes out negative, where
+the method says 0. In 5,000 meta-analyses made up so that only chance is at work, the error of the mean
+was wrong in 2,288, nine times in ten too small, and in 2,170 of those nothing warned
+([how](experiment/below_zero.py), [the count](results/below_zero.csv)). I am not the first to see it:
+somebody [reported it in October](https://github.com/statsmodels/statsmodels/issues/10520) and it is
+corrected in the code, but not yet in the version that one installs. [The key](keys/random_effects/ANSWER_KEY.md)
+says what to do in the meantime.
+
 ## How the study was done
 
 The assistants wrote each function and its tests. They were asked in three ways: in a hurry, with

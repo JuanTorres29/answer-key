@@ -273,7 +273,8 @@ def _cox_derivatives(f, rng):
         mean = np.average(there, weights=weight)
         slope += own - mean
         curvature += np.average((there - mean) ** 2, weights=weight)
-    return [(1 + slope, 1.0), (got["std_err"][0], 1 / np.sqrt(curvature))]
+    error = got["std_err"][0]  # times it, the sum is how far the coefficient is, in errors
+    return [(1 + slope * error, 1.0), (error, 1 / np.sqrt(curvature))]
 
 
 COX = Entry(

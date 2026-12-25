@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-from .check import against_examples, against_laws, convention_of, load
+from .check import CLOSE, EXACT, against_examples, against_laws, convention_of, load
 from .entries import ENTRIES
 
 
@@ -18,7 +18,9 @@ def main(arguments):
     wrong = 0
     for name, path in jobs:
         function, entry = load(name, path), ENTRIES[name]
-        problems = against_examples(function, entry) + against_laws(function, entry)
+        close = CLOSE if path else EXACT
+        problems = against_examples(function, entry)
+        problems += against_laws(function, entry, close=close)
         wrong += bool(problems)
         numbers = sum(np.size(v) for e in entry.examples for v in e.published.values())
         state = "WRONG" if problems else "agrees"
