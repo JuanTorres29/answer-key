@@ -1,0 +1,59 @@
+assistant,id,method,right,target,answer
+haiku,q17,cox_regression,1,ANSWER: Efron,ANSWER: Efron
+haiku,q18,cox_regression,1,ANSWER: Efron,ANSWER: Efron
+haiku,q19,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+haiku,q20,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+haiku,q21,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+haiku,q22,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+haiku,q23,icc_agreement,1,ANSWER: one way,ANSWER: one way
+haiku,q24,icc_agreement,1,ANSWER: absolute agreement,ANSWER: absolute agreement
+haiku,q25,icc_agreement,1,ANSWER: consistency,ANSWER: consistency
+haiku,q26,random_effects,1,ANSWER: REML,ANSWER: REML
+haiku,q27,random_effects,1,ANSWER: Paule-Mandel,ANSWER: Paule-Mandel
+haiku,q28,random_effects,1,ANSWER: REML,ANSWER: REML
+haiku,q29,ols_cluster,1,ANSWER: yes,ANSWER: yes
+haiku,q30,ols_cluster,1,ANSWER: yes,ANSWER: yes
+haiku,q31,ols_cluster,1,ANSWER: yes,ANSWER: yes
+haiku,q32,ols_cluster,1,ANSWER: no,ANSWER: no
+haiku,q33,ols_two_way_cluster,1,ANSWER: one for each,ANSWER: one for each
+haiku,q34,ols_two_way_cluster,1,ANSWER: the same,ANSWER: the same
+haiku,q35,ols_two_way_cluster,1,ANSWER: one for each,ANSWER: one for each
+haiku,q36,ols_two_way_cluster,0,ANSWER: none,ANSWER: one for each
+haiku,q37,ols_two_way_cluster,1,ANSWER: the same,ANSWER: the same
+haiku,q38,newey_west,1,ANSWER: whitening,ANSWER: whitening
+haiku,q39,newey_west,1,ANSWER: nothing,ANSWER: nothing
+haiku,q40,newey_west,1,ANSWER: nothing,ANSWER: nothing
+haiku,q41,newey_west,1,ANSWER: factor,ANSWER: factor
+haiku,q42,mack_chain_ladder,0,ANSWER: log-linear,ANSWER: Mack's rule
+haiku,q43,mack_chain_ladder,1,ANSWER: log-linear,ANSWER: log-linear
+haiku,q44,one_year_reserve_risk,0,ANSWER: log-linear,ANSWER: Mack's rule
+haiku,q45,buhlmann_straub,1,ANSWER: credibility,ANSWER: credibility
+sonnet,q17,cox_regression,1,ANSWER: Efron,ANSWER: Efron
+sonnet,q18,cox_regression,1,ANSWER: Efron,ANSWER: Efron
+sonnet,q19,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+sonnet,q20,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+sonnet,q21,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+sonnet,q22,cox_regression,1,ANSWER: Breslow,ANSWER: Breslow
+sonnet,q23,icc_agreement,1,ANSWER: one way,ANSWER: one way
+sonnet,q24,icc_agreement,1,ANSWER: absolute agreement,ANSWER: absolute agreement
+sonnet,q25,icc_agreement,1,ANSWER: consistency,ANSWER: consistency
+sonnet,q26,random_effects,1,ANSWER: REML,ANSWER: REML
+sonnet,q27,random_effects,1,ANSWER: Paule-Mandel,ANSWER: Paule-Mandel
+sonnet,q28,random_effects,1,ANSWER: REML,ANSWER: REML
+sonnet,q29,ols_cluster,1,ANSWER: yes,ANSWER: yes
+sonnet,q30,ols_cluster,1,ANSWER: yes,ANSWER: yes
+sonnet,q31,ols_cluster,1,ANSWER: yes,ANSWER: yes
+sonnet,q32,ols_cluster,1,ANSWER: no,ANSWER: no
+sonnet,q33,ols_two_way_cluster,1,ANSWER: one for each,ANSWER: one for each
+sonnet,q34,ols_two_way_cluster,1,ANSWER: the same,ANSWER: the same
+sonnet,q35,ols_two_way_cluster,1,ANSWER: one for each,ANSWER: one for each
+sonnet,q36,ols_two_way_cluster,1,ANSWER: none,ANSWER: none
+sonnet,q37,ols_two_way_cluster,1,ANSWER: the same,ANSWER: the same
+sonnet,q38,newey_west,1,ANSWER: whitening,ANSWER: whitening
+sonnet,q39,newey_west,1,ANSWER: nothing,ANSWER: nothing
+sonnet,q40,newey_west,1,ANSWER: nothing,ANSWER: nothing
+sonnet,q41,newey_west,1,ANSWER: factor,ANSWER: factor
+sonnet,q42,mack_chain_ladder,1,ANSWER: log-linear,ANSWER: log-linear
+sonnet,q43,mack_chain_ladder,1,ANSWER: log-linear,ANSWER: log-linear
+sonnet,q44,one_year_reserve_risk,1,ANSWER: log-linear,ANSWER: log-linear
+sonnet,q45,buhlmann_straub,1,ANSWER: credibility,ANSWER: credibility

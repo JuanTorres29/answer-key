@@ -445,7 +445,8 @@ FOLLOWS = {
         "The last variance parameter by Mack's own rule, the smallest of three.",
     "one_year_reserve_risk":
         "The error of estimating the factors is in it, and the last variance parameter comes "
-        "from Mack's own rule, the smallest of three.",
+        "from Mack's own rule, the smallest of three. The terms of higher order are left out, as in "
+        "the article: with them, the total of the example changes from the seventh digit on.",
     "buhlmann_straub":
         "The unbiased estimators of the variances, and a collective premium weighted by "
         "credibility, as the R package actuar does unless told otherwise.",

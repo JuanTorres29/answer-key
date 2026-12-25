@@ -143,7 +143,8 @@ def index():
     text = """# The keys
 
 One per method. The table shows a published number and what another accepted way of doing the
-same gives on the same data.
+same gives on the same data. [questions.csv](questions.csv) asks about the same facts one by one, to
+test an assistant that answers instead of writing code.
 
 | Method | Output | Published | Another way gives | What the other way does |
 | --- | --- | ---: | ---: | --- |

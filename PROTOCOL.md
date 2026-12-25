@@ -109,3 +109,6 @@ regression with ties, post-stratified means, two-way clustering and the one-year
 - 25 December 2026, during part A: the keys now also say which convention they follow and what
   the others give. The assistants of this pilot do not see that: they get the keys as they were
   when it began, and every exchange keeps the text it was sent.
+- 25 December 2026, with two rounds of part A finished: the assistants also answered, once, what 29
+  calls do by default in R, Python, SAS, Stata and SPSS (`python -m experiment.ask`). It is there to
+  tell not knowing a convention from not saying it. It was not planned, so it is reported apart.

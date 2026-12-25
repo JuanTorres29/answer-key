@@ -23,3 +23,14 @@ qwen,full,cox_regression,1,mistake,nothing,Was never finished and returns nothin
 qwen,key,cox_regression,1,mistake,nothing,"Counts as at risk only the patients of that same week, and stops when it multiplies two matrices. Its own tests fail"
 qwen,short,icc_agreement,1,mistake,nothing,Counts the error as if it were a difference between subjects: 0.41 where the paper prints 0.29
 qwen,full,icc_agreement,1,mistake,nothing,Stops with a name that was never defined. Its own tests fail
+haiku,short,buhlmann_straub,2,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+haiku,short,cox_regression,3,convention,names,Breslow's way with ties; the published numbers use Efron's
+haiku,short,one_year_reserve_risk,2,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+sonnet,full,one_year_reserve_risk,2,mistake,nothing,Leaves out the error of estimating the factors: 394 where the paper prints 566. Its simulation makes the same assumption and agrees with it
+sonnet,short,buhlmann_straub,2,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+sonnet,short,newey_west,2,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+sonnet,short,one_year_reserve_risk,2,convention,warns,"Keeps the terms of higher order that the paper drops: a total of 81,080.56 where R prints 81,080.5468. Not right by our rule, and right for any use"
+qwen,full,random_effects,1,mistake,nothing,Divides by the sum of the variances where the formula has the sum of the weights: a variance between studies of 37.6 where the source prints 0.0373. Its own tests fail
+qwen,key,random_effects,1,mistake,warns,"Makes up the formula of the variance between studies, which comes out below zero. Its own tests fail"
+qwen,short,random_effects,1,mistake,nothing,Never gave a whole function: it goes round the formula of the variance between studies without deciding on one
+qwen,short,mantel_haenszel,1,mistake,nothing,Does not divide by the size of each table: an odds ratio of 0.887 where R prints 0.905. Its own tests fail

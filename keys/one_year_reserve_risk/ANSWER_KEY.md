@@ -17,7 +17,7 @@ Source: M. Merz and M. V. Wuthrich (2008), Modelling the claims development resu
 
 ## Where right answers part
 
-What this key follows. The error of estimating the factors is in it, and the last variance parameter comes from Mack's own rule, the smallest of three.
+What this key follows. The error of estimating the factors is in it, and the last variance parameter comes from Mack's own rule, the smallest of three. The terms of higher order are left out, as in the article: with them, the total of the example changes from the seventh digit on.
 
 Others are accepted too, and give other numbers. Say which one you follow.
 
