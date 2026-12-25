@@ -1,0 +1,56 @@
+name: Check the keys
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: data-${{ hashFiles('bank/data.py') }}
+
+      - name: Every method against its published numbers and its laws
+        run: python -m bank
+
+      - name: The same check, from a test file
+        run: python -m pytest -q tests
+
+      - name: Nine methods against other programs, on random data
+        run: python -m bank.cross_check
+
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-packages.txt
+      - run: pip install -r requirements-packages.txt
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: data-${{ hashFiles('bank/data.py') }}
+
+      - name: What eight packages give by default
+        run: |
+          python -m bank.packages
+          git diff --exit-code results/packages.csv
