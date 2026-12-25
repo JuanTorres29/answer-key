@@ -1,0 +1,994 @@
+{
+ "kaplan_meier": [
+  {
+   "old": "at_risk = np.sum(time >= t)",
+   "new": "at_risk = np.sum((time > t) | (event & (time == t)))",
+   "kind": "censored ties dropped from risk set",
+   "how": "Someone applies the 'censored subjects leave just before the event' convention backwards and removes subjects censored at t from the risk set at t."
+  },
+  {
+   "old": "(at_risk * (at_risk - deaths))",
+   "new": "(at_risk ** 2)",
+   "kind": "wrong Greenwood denominator",
+   "how": "Greenwood's term is recalled from memory as d/n^2, mixing it up with the binomial or Poisson variance of the hazard."
+  },
+  {
+   "old": "s * np.sqrt(total)",
+   "new": "np.sqrt(total)",
+   "kind": "standard error on log scale",
+   "how": "The Greenwood sum is the variance of log S, and the factor S that converts it back to the survival scale is left out."
+  },
+  {
+   "old": "event & (time == t)",
+   "new": "(time == t)",
+   "kind": "censored counted as deaths",
+   "how": "The event mask is dropped while simplifying the death count, so subjects censored at an event time are counted as deaths."
+  },
+  {
+   "old": "total += deaths",
+   "new": "total = deaths",
+   "kind": "variance not accumulated",
+   "how": "A typo or careless edit turns the running Greenwood sum into only the current time's term."
+  },
+  {
+   "old": "np.sqrt(total)",
+   "new": "total",
+   "kind": "variance returned as SE",
+   "how": "The square root is forgotten, so the output is S times the variance of log S rather than a standard error."
+  },
+  {
+   "old": "np.sum(time >= t)",
+   "new": "np.sum(time[event] >= t)",
+   "kind": "risk set from events only",
+   "how": "Applying the event filter to every array by analogy with the line that builds times leaves censored subjects out of the risk set."
+  },
+  {
+   "old": "s *= 1 - deaths / at_risk",
+   "new": "s *= np.exp(-deaths / at_risk)",
+   "kind": "Nelson-Aalen style survival",
+   "how": "The survival step is written as exp of minus the cumulative hazard, which mixes Fleming-Harrington into a product-limit estimator."
+  },
+  {
+   "old": "1 - deaths / at_risk",
+   "new": "1 - deaths / len(time)",
+   "kind": "fixed denominator",
+   "how": "The hazard is divided by the original cohort size rather than the number still at risk, which ignores how the risk set shrinks."
+  },
+  {
+   "old": "survival.append(s)",
+   "new": "survival.append(1 - s)",
+   "kind": "cumulative incidence returned",
+   "how": "Code adapted from a cumulative-incidence plot keeps the 1 - S transform, so the function returns failure probability rather than survival."
+  }
+ ],
+ "logrank_test": [
+  {
+   "old": "at_risk = time >= t",
+   "new": "at_risk = time > t",
+   "kind": "risk set excludes those failing at t",
+   "how": "Someone defines the risk set as subjects still alive after t rather than just before t, a common strict-versus-non-strict slip."
+  },
+  {
+   "old": "\"p_value\": stats.chi2.sf(statistic, 1),",
+   "new": "\"p_value\": 2 * stats.chi2.sf(statistic, 1),",
+   "kind": "doubled chi-square p-value",
+   "how": "Reading 'two-sided' in the docstring, an editor doubles the upper-tail chi-square probability as one would for a z-test, not realizing the squared statistic is already two-sided."
+  },
+  {
+   "old": "variance += d * (n1 / n) * (1 - n1 / n) * (n - d) / (n - 1)",
+   "new": "variance += d * (n1 / n) * (1 - n1 / n)",
+   "kind": "tie correction dropped",
+   "how": "The variance is simplified to the textbook binomial form that assumes no ties, quietly ignoring the hypergeometric factor the docstring promises."
+  },
+  {
+   "old": "statistic = (observed - expected) ** 2 / variance",
+   "new": "statistic = (observed - expected) ** 2 / expected",
+   "kind": "Pearson-style denominator",
+   "how": "Recalling the (O - E)^2 / E chi-square formula, the writer divides by the expected count instead of the variance."
+  },
+  {
+   "old": "d = np.sum(event & (time == t))",
+   "new": "d = np.sum(time == t)",
+   "kind": "censored subjects counted as events",
+   "how": "When computing the number of deaths at t, the event mask is forgotten so subjects censored at the same time are counted as failures."
+  },
+  {
+   "old": "first = group == np.unique(group)[0]",
+   "new": "first = group == group[0]",
+   "kind": "reference group by order of appearance",
+   "how": "The reference group is taken as the label of the first row instead of the label that sorts first, which changes observed and expected whenever the data are not sorted by group."
+  },
+  {
+   "old": "n1 = np.sum(at_risk & first)",
+   "new": "n1 = np.sum(first)",
+   "kind": "group size instead of group at risk",
+   "how": "While refactoring, the at-risk mask is dropped from the group count so the initial group size is used at every event time."
+  },
+  {
+   "old": "/ (n - 1)",
+   "new": "/ n",
+   "kind": "off-by-one in hypergeometric factor",
+   "how": "The tie correction is written from memory as (n - d) / n instead of (n - d) / (n - 1)."
+  },
+  {
+   "old": "stats.chi2.sf(statistic, 1)",
+   "new": "stats.chi2.sf(statistic, 2)",
+   "kind": "wrong degrees of freedom",
+   "how": "The degrees of freedom are set to the number of groups rather than the number of groups minus one."
+  },
+  {
+   "old": "variance += d *",
+   "new": "variance += d1 *",
+   "kind": "group-specific count in variance",
+   "how": "Next to the d1 used in the observed sum, the variance term picks up d1 instead of the total deaths d through a copy-paste or autocomplete slip."
+  }
+ ],
+ "cox_regression": [
+  {
+   "old": "weight = risk * (at_risk - j / deaths * died)",
+   "new": "weight = risk * at_risk",
+   "kind": "Breslow ties instead of Efron",
+   "how": "While simplifying the tie loop, the author drops the Efron down-weighting of the tied deaths, so every tied death gets the full risk set."
+  },
+  {
+   "old": "2 * (value - start)",
+   "new": "(value - start)",
+   "kind": "LR statistic missing factor 2",
+   "how": "The author returns the difference in log partial likelihoods and forgets that the likelihood-ratio statistic is twice that difference."
+  },
+  {
+   "old": "np.sqrt(np.diag(np.linalg.inv(information)))",
+   "new": "1 / np.sqrt(np.diag(information))",
+   "kind": "SE ignores off-diagonal information",
+   "how": "The author inverts the diagonal of the information instead of the whole matrix, which is only right when the covariates are uncorrelated."
+  },
+  {
+   "old": "\"coef\": coef,",
+   "new": "\"coef\": np.exp(coef),",
+   "kind": "hazard ratios reported as coefficients",
+   "how": "Wanting interpretable output, the author exponentiates the coefficients into hazard ratios even though the docstring promises log hazard ratios."
+  },
+  {
+   "old": "died = event & (time == t)",
+   "new": "died = time == t",
+   "kind": "censored subjects counted as deaths",
+   "how": "The author marks everyone with that time as dying and forgets that subjects censored at an event time are tied with the deaths without having the event."
+  },
+  {
+   "old": "X = X - X.mean(axis=0)",
+   "new": "X = (X - X.mean(axis=0)) / X.std(axis=0)",
+   "kind": "covariates silently standardised",
+   "how": "To help numerical stability, the author standardises instead of only centring, which rescales the coefficients and standard errors to per-SD units."
+  },
+  {
+   "old": " - np.outer(mean, mean)",
+   "new": "",
+   "kind": "information omits squared mean term",
+   "how": "The author writes the second moment of the weighted covariates but forgets to subtract the outer product of the weighted mean, so the variance is wrong."
+  },
+  {
+   "old": "score += X[died].sum(axis=0)",
+   "new": "score += X[died].mean(axis=0)",
+   "kind": "tied deaths averaged in score",
+   "how": "The author averages the covariates of the tied deaths instead of summing them, which only differs when there are ties, so the score no longer matches the likelihood."
+  },
+  {
+   "old": "at_risk = time >= t",
+   "new": "at_risk = (time > t) | event & (time == t)",
+   "kind": "censored-at-t dropped from risk set",
+   "how": "The author follows the convention that censoring happens just before deaths at the same time and removes subjects censored at t from the risk set."
+  },
+  {
+   "old": "range(50)",
+   "new": "range(1)",
+   "kind": "single Newton step",
+   "how": "While testing on small data, the author caps the iterations and leaves a one-step estimator in place of the converged maximum."
+  }
+ ],
+ "icc_agreement": [
+  {
+   "old": " + k * (ms_raters - ms_error) / n)",
+   "new": ")",
+   "kind": "consistency ICC instead of agreement",
+   "how": "Copying the single-rater formula from a source that gives ICC(3,1) drops the rater-variance term, which turns absolute agreement into consistency."
+  },
+  {
+   "old": " - ss_subjects - ss_raters",
+   "new": " - ss_subjects",
+   "kind": "one-way residual in two-way model",
+   "how": "Adapting one-way ANOVA code leaves the rater sum of squares inside the residual, which inflates the error mean square."
+  },
+  {
+   "old": "x.mean(axis=1)",
+   "new": "x.mean(axis=0)",
+   "kind": "axis confusion",
+   "how": "Mixing up which numpy axis indexes subjects makes the subject sum of squares use rater means."
+  },
+  {
+   "old": "ss_raters = n *",
+   "new": "ss_raters = k *",
+   "kind": "wrong multiplier in sum of squares",
+   "how": "Writing the rater line by analogy with the subject line keeps the k multiplier instead of switching it to n."
+  },
+  {
+   "old": "k * (ms_raters - ms_error) / n",
+   "new": "k * ms_raters - ms_error / n",
+   "kind": "operator precedence",
+   "how": "Tidying away parentheses while retyping the denominator changes what is subtracted and what is divided by n."
+  },
+  {
+   "old": "ss_error / ((n - 1) * (k - 1))",
+   "new": "ss_error / (n * (k - 1))",
+   "kind": "wrong error degrees of freedom",
+   "how": "Using the within-subjects degrees of freedom from the one-way design gives the residual too many degrees of freedom."
+  },
+  {
+   "old": "ss_raters / (k - 1)",
+   "new": "ss_raters / (n - 1)",
+   "kind": "copy-paste degrees of freedom",
+   "how": "Duplicating the subject mean-square line and renaming the variable leaves the subject degrees of freedom on the rater term."
+  },
+  {
+   "old": "n, k = x.shape",
+   "new": "k, n = x.shape",
+   "kind": "transposed data convention",
+   "how": "Assuming raters are rows, as in some packages' input layout, swaps the meaning of n and k throughout."
+  },
+  {
+   "old": "average = between / (ms_subjects + (ms_raters - ms_error) / n)",
+   "new": "average = between / (ms_subjects + (ms_raters - ms_error) / k)",
+   "kind": "wrong divisor in average-measure formula",
+   "how": "Since the average ICC is about k raters, dividing the rater term by k instead of n feels natural."
+  },
+  {
+   "old": "k * np.sum((x.mean(axis=1)",
+   "new": "np.sum((x.mean(axis=1)",
+   "kind": "missing scaling factor",
+   "how": "Computing the subject sum of squares as the plain spread of row means forgets that each mean represents k observations."
+  }
+ ],
+ "random_effects": [
+  {
+   "old": "df = len(y) - 1",
+   "new": "df = len(y)",
+   "kind": "off-by-one degrees of freedom",
+   "how": "The writer counts the degrees of freedom of Q as the number of studies, forgetting that one is spent on estimating the fixed-effect mean."
+  },
+  {
+   "old": "std_err = np.sqrt(1 / np.sum(w_star))",
+   "new": "std_err = np.sqrt(1 / np.sum(w))",
+   "kind": "fixed-effect weights in standard error",
+   "how": "When updating fixed-effect code to random effects, the mean line gets the new weights but the standard-error line keeps the old ones."
+  },
+  {
+   "old": "w = 1 / v",
+   "new": "w = 1 / v**2",
+   "kind": "variance treated as standard error",
+   "how": "The writer assumes the second argument holds standard errors and squares it to get inverse-variance weights."
+  },
+  {
+   "old": "w_star = 1 / (v + tau2)",
+   "new": "w_star = 1 / (v + np.sqrt(tau2))",
+   "kind": "tau versus tau squared",
+   "how": "The writer confuses the between-study standard deviation with the between-study variance when adding it to the sampling variance."
+  },
+  {
+   "old": "tau2 = max(0.0, (q - df) / c)",
+   "new": "tau2 = (q - df) / c",
+   "kind": "missing truncation at zero",
+   "how": "The formula is copied from a textbook equation that omits the max(0, ...) step, so homogeneous data give a negative tau2."
+  },
+  {
+   "old": "(y - fixed)",
+   "new": "(y - y.mean())",
+   "kind": "unweighted mean in Cochran's Q",
+   "how": "The writer computes deviations around the simple average of the estimates instead of the inverse-variance weighted mean."
+  },
+  {
+   "old": "np.sqrt(1 / np.sum(w_star))",
+   "new": "1 / np.sum(w_star)",
+   "kind": "variance returned as standard error",
+   "how": "The writer forgets the square root and returns the variance of the pooled effect under the name std_err."
+  },
+  {
+   "old": "100 * (q - df) / q",
+   "new": "100 * (q - df) / df",
+   "kind": "wrong I-squared denominator",
+   "how": "The writer misremembers Higgins and Thompson's formula and divides the excess heterogeneity by the degrees of freedom instead of Q."
+  },
+  {
+   "old": "np.sum(w**2) / np.sum(w)",
+   "new": "np.sum(w**2) / np.sum(w) ** 2",
+   "kind": "mis-transcribed scaling constant",
+   "how": "While typing the DerSimonian-Laird constant from a paper, the writer squares the denominator of the second term."
+  },
+  {
+   "old": "w_star = 1 / (v + tau2)",
+   "new": "w_star = 1 / v + tau2",
+   "kind": "operator precedence slip",
+   "how": "During a cleanup that removes seemingly redundant parentheses, the sum in the denominator becomes an addition after the division."
+  }
+ ],
+ "mantel_haenszel": [
+  {
+   "old": "p * s + q * r",
+   "new": "p * r + q * s",
+   "kind": "cross-term pairing swapped",
+   "how": "Writing the Robins-Breslow-Greenland variance from memory, one pairs P with R and Q with S in the middle term as in the outer terms, when it should cross them."
+  },
+  {
+   "old": "2 * sum_r**2",
+   "new": "(2 * sum_r) ** 2",
+   "kind": "operator precedence in denominator",
+   "how": "Transcribing 2(ΣR)² from a paper, one adds parentheses that square the factor 2 as well, which divides the first variance term by four times too much."
+  },
+  {
+   "old": "p = (a + d) / n",
+   "new": "p = (a + b) / n",
+   "kind": "wrong cells in auxiliary proportion",
+   "how": "The definition of P is easy to confuse with a row proportion, so one types the first-row total instead of the concordant cells a and d."
+  },
+  {
+   "old": "/ (2 * sum_r * sum_s)",
+   "new": "/ (sum_r * sum_s)",
+   "kind": "dropped constant factor",
+   "how": "Because the middle term has two summands in its numerator, one assumes the factor 2 cancels and leaves it out of the denominator."
+  },
+  {
+   "old": "odds_ratio = sum_r / sum_s",
+   "new": "odds_ratio = np.mean(r / s)",
+   "kind": "average of ratios instead of ratio of sums",
+   "how": "During a refactor one replaces the pooled ratio with what looks like an equivalent average of per-stratum odds ratios."
+  },
+  {
+   "old": "c, d = tables[:, 1, 0], tables[:, 1, 1]",
+   "new": "c, d = tables[:, 1, 1], tables[:, 1, 0]",
+   "kind": "cell indexing transposed",
+   "how": "When unpacking the cells, one reads the second row column by column in the wrong order and swaps c and d."
+  },
+  {
+   "old": "1.959963984540054",
+   "new": "1.6448536269514722",
+   "kind": "wrong normal quantile",
+   "how": "One pastes norm.ppf(0.95) instead of norm.ppf(0.975), confusing the one-sided 95% quantile with the two-sided one."
+  },
+  {
+   "old": "log_std_err = np.sqrt(variance)",
+   "new": "log_std_err = variance",
+   "kind": "variance used as standard error",
+   "how": "Since the paper's formula is already called the variance estimator of log OR, one forgets the square root when naming the result."
+  },
+  {
+   "old": "margin = 1.959963984540054 * log_std_err",
+   "new": "margin = 1.959963984540054 * log_std_err / np.sqrt(len(tables))",
+   "kind": "extra division by sqrt of sample size",
+   "how": "Out of habit from standard-error-of-mean code, one divides the standard error by the square root of the number of strata, even though the RBG estimator already accounts for sample size."
+  },
+  {
+   "old": "n = a + b + c + d",
+   "new": "n = a + b + c",
+   "kind": "incomplete stratum total",
+   "how": "Typing the stratum total quickly, one drops the last cell, so every R, S, P and Q is divided by the wrong n."
+  }
+ ],
+ "stratified_mean": [
+  {
+   "old": "values.var(ddof=1)",
+   "new": "values.var()",
+   "kind": "population variance instead of sample variance",
+   "how": "NumPy's default ddof=0 gets used when the argument is dropped during a cleanup or when the line is retyped from memory."
+  },
+  {
+   "old": "share**2",
+   "new": "share",
+   "kind": "weight not squared in variance",
+   "how": "The variance line is written by copying the weighted mean line and forgetting that weights enter a variance squared."
+  },
+  {
+   "old": "(1 - n / size)",
+   "new": "(1 - n / population)",
+   "kind": "finite population correction on wrong total",
+   "how": "The sampling fraction is taken against the overall population variable in scope rather than the stratum size."
+  },
+  {
+   "old": "share = size / population",
+   "new": "share = n / len(y)",
+   "kind": "sample shares used as stratum weights",
+   "how": "The writer assumes proportional allocation and weights strata by their share of the sample instead of the population."
+  },
+  {
+   "old": "n = len(values)",
+   "new": "n = len(y)",
+   "kind": "total sample size used per stratum",
+   "how": "The wrong array is picked when counting, giving the overall sample size where the stratum sample size is needed."
+  },
+  {
+   "old": "values.var(ddof=1) / n",
+   "new": "values.var(ddof=1) / size",
+   "kind": "variance divided by stratum population size",
+   "how": "With n and size side by side in the formula, the two denominators get swapped while typing."
+  },
+  {
+   "old": "np.sqrt(variance)",
+   "new": "variance",
+   "kind": "variance returned as standard error",
+   "how": "The final square root is forgotten, so the accumulated variance is returned under the std_err key."
+  },
+  {
+   "old": "values.var(ddof=1)",
+   "new": "values.std(ddof=1)",
+   "kind": "standard deviation in place of variance",
+   "how": "The variance and standard deviation methods get confused when the formula is written as s_h^2/n_h."
+  },
+  {
+   "old": "values.var(ddof=1)",
+   "new": "y.var(ddof=1)",
+   "kind": "overall variance instead of within-stratum variance",
+   "how": "The full array is referenced by mistake inside the loop, so the stratification gain in precision is lost."
+  },
+  {
+   "old": "mean += share * values.mean()",
+   "new": "mean += values.mean() / len(stratum_size)",
+   "kind": "equal weighting of strata",
+   "how": "The overall mean is computed as an unweighted average of the stratum means, ignoring the differing stratum sizes."
+  }
+ ],
+ "cluster_mean": [
+  {
+   "old": "mean = totals.sum() / sizes.sum()",
+   "new": "mean = np.mean(totals / sizes)",
+   "kind": "unweighted mean of cluster means",
+   "how": "The writer averages the per-cluster means, which treats a small cluster the same as a large one, instead of taking the ratio of the two totals."
+  },
+  {
+   "old": "correction * n / (n - 1) *",
+   "new": "correction *",
+   "kind": "dropped small-sample factor",
+   "how": "While simplifying the expression, the writer drops n/(n-1) as a negligible detail and so loses the (n-1) divisor of the between-cluster variance."
+  },
+  {
+   "old": "correction = 1 - n / clusters_in_population",
+   "new": "correction = 1",
+   "kind": "finite population correction removed",
+   "how": "The writer copies a with-replacement variance formula and sets the correction to one, even though clusters are drawn without replacement."
+  },
+  {
+   "old": "residuals = totals - mean * sizes",
+   "new": "residuals = totals - totals.mean()",
+   "kind": "deviations from mean total instead of linearised residuals",
+   "how": "The writer uses the familiar variance of cluster totals and ignores that the estimate is a ratio whose denominator also varies."
+  },
+  {
+   "old": "correction = 1 - n / clusters_in_population",
+   "new": "correction = np.sqrt(1 - n / clusters_in_population)",
+   "kind": "standard-error-scale correction applied to variance",
+   "how": "The writer remembers the correction as sqrt(1 - f) from a standard error formula and applies it to the variance."
+  },
+  {
+   "old": "return {\"mean\": mean, \"std_err\": np.sqrt(variance)}",
+   "new": "return {\"mean\": mean, \"std_err\": np.sqrt(variance / n)}",
+   "kind": "extra division by sample size",
+   "how": "The writer reads the computed quantity as a per-cluster variance and divides by n a second time to get the variance of the mean."
+  },
+  {
+   "old": "sizes.sum() ** 2",
+   "new": "sizes.mean() ** 2",
+   "kind": "denominator missing factor of n squared",
+   "how": "The writer mixes up the textbook form (1-f)/(n·Mbar²)·s² with the summed form here and divides by the squared mean cluster size instead of the squared total size."
+  },
+  {
+   "old": "y[cluster == label].sum()",
+   "new": "y[cluster == label].mean()",
+   "kind": "cluster means used as totals",
+   "how": "The writer aggregates each cluster with .mean() out of habit, so the per-cluster values that are summed are means rather than totals."
+  },
+  {
+   "old": "residuals = totals - mean * sizes",
+   "new": "residuals = totals - mean * sizes.mean()",
+   "kind": "residuals use average cluster size",
+   "how": "The writer wants to 'center by the expected total' and uses the average cluster size in place of each cluster's own size."
+  },
+  {
+   "old": "return {\"mean\": mean, \"std_err\": np.sqrt(variance)}",
+   "new": "return {\"mean\": mean, \"std_err\": variance}",
+   "kind": "variance returned as standard error",
+   "how": "During a refactor the square root is lost, so the variance ends up stored under the std_err key."
+  }
+ ],
+ "poststratified_mean": [
+  {
+   "old": "1 - n / clusters_in_population",
+   "new": "1.0",
+   "kind": "finite population correction dropped",
+   "how": "The author copies a with-replacement variance formula, or treats the correction as negligible, and drops it even though the docstring promises it."
+  },
+  {
+   "old": "correction * n / (n - 1) * np.sum(totals**2)",
+   "new": "correction * np.sum(totals**2)",
+   "kind": "missing n/(n-1) factor",
+   "how": "When the linearised variance is written as a plain sum of squared totals, the small-sample factor between clusters is forgotten."
+  },
+  {
+   "old": "mean += size / population * group_mean",
+   "new": "mean += rows.sum() / len(y) * group_mean",
+   "kind": "sample shares instead of population shares",
+   "how": "The post-stratum weights are taken from the sample proportions, so the estimate falls back to the unadjusted sample mean."
+  },
+  {
+   "old": "(y[rows] - group_mean)",
+   "new": "(y[rows] - y.mean())",
+   "kind": "residuals from overall mean",
+   "how": "The author centres on the grand mean, as in an unstratified ratio estimator, and loses the variance reduction from post-stratification."
+  },
+  {
+   "old": "/ rows.sum()",
+   "new": "/ size",
+   "kind": "population count in place of sample count",
+   "how": "The two group counts in the linearisation get confused, and the residual is divided by the population size of the post-stratum rather than its sample size."
+  },
+  {
+   "old": "residuals[cluster == label].sum()",
+   "new": "residuals[cluster == label].mean()",
+   "kind": "cluster mean instead of cluster total",
+   "how": "A reflexive per-cluster average replaces the sum, which shrinks the contribution of large clusters."
+  },
+  {
+   "old": "residuals[rows] = size / population * ",
+   "new": "residuals[rows] = ",
+   "kind": "weights omitted from linearisation",
+   "how": "The post-stratum weight goes into the point estimate but is left out when the influence values are written."
+  },
+  {
+   "old": "np.sqrt(variance)",
+   "new": "variance",
+   "kind": "variance returned as standard error",
+   "how": "During a refactor the square root is lost, so the value stored under std_err is the variance."
+  },
+  {
+   "old": "labels = np.unique(cluster)",
+   "new": "labels = np.unique(group)",
+   "kind": "wrong grouping variable for PSUs",
+   "how": "Copy-paste from the post-stratum loop makes the variance aggregate over post-strata instead of sampled clusters."
+  },
+  {
+   "old": "population = sum(group_size.values())",
+   "new": "population = len(group_size)",
+   "kind": "count of strata instead of units",
+   "how": "The author writes len on the dict, intending a total, and gets the number of post-strata instead of the number of population units."
+  }
+ ],
+ "ols_cluster": [
+  {
+   "old": "meat += np.outer(score, score)",
+   "new": "meat += score @ score.T",
+   "kind": "inner product instead of outer",
+   "how": "Translating the textbook s_g s_g' literally into numpy, where .T does nothing to a 1-D array, so the scalar s's is broadcast across the whole k-by-k meat."
+  },
+  {
+   "old": "return {\"coef\": coef, \"std_err\": np.sqrt(np.diag(covariance))}",
+   "new": "return {\"coef\": coef, \"std_err\": np.diag(covariance)}",
+   "kind": "variance reported as standard error",
+   "how": "While refactoring the return statement the square root is dropped, so the diagonal of the covariance is returned under the std_err key."
+  },
+  {
+   "old": "g = len(groups)",
+   "new": "g = len(cluster)",
+   "kind": "observations counted as clusters",
+   "how": "Reaching for the cluster array instead of the unique labels when counting groups, which turns G/(G-1) into N/(N-1) and nearly removes the few-clusters correction."
+  },
+  {
+   "old": "score = X[rows].T @ residuals[rows]",
+   "new": "score = X[rows].T @ y[rows]",
+   "kind": "outcome used in place of residuals",
+   "how": "A slip while typing the score, using the raw outcome vector where the residual vector belongs."
+  },
+  {
+   "old": "factor = g / (g - 1) * (n - 1) / (n - k)",
+   "new": "factor = g / (g - 1) * (n - 1) / (n - g)",
+   "kind": "clusters subtracted in degrees of freedom",
+   "how": "Mixing up the number of groups and the number of regressors in the small-sample factor, since both are 'the thing subtracted' in different corrections."
+  },
+  {
+   "old": "covariance = factor * bread @ meat @ bread",
+   "new": "covariance = factor * bread @ meat",
+   "kind": "half a sandwich",
+   "how": "Writing the sandwich formula from memory and leaving off the second slice of bread."
+  },
+  {
+   "old": "meat += np.outer(score, score)",
+   "new": "meat += np.outer(score, score) / n",
+   "kind": "asymptotic scaling mixed with finite-sample bread",
+   "how": "Copying the 1/N normalization of the meat from the asymptotic-variance formula without also scaling the bread, which makes the variance N times too small."
+  },
+  {
+   "old": "for label in groups:",
+   "new": "for label in groups[1:]:",
+   "kind": "first cluster dropped",
+   "how": "Treating the cluster labels the way group dummies are treated and skipping a reference group, so one cluster's contribution never enters the meat."
+  },
+  {
+   "old": "groups = np.unique(cluster)",
+   "new": "groups = cluster",
+   "kind": "loop over observations not unique groups",
+   "how": "Forgetting np.unique, so each cluster's score is added once per member and G becomes N, weighting the meat by cluster size."
+  },
+  {
+   "old": "rows = cluster == label\n        score = X[rows].T @ residuals[rows]\n        meat += np.outer(score, score)",
+   "new": "rows = cluster == label\n        score = X[rows].T @ residuals[rows]\n        meat += (X[rows].T * residuals[rows] ** 2) @ X[rows]",
+   "kind": "heteroskedasticity-robust meat instead of clustered",
+   "how": "Reusing code from an HC0 routine, which sums squared residuals per observation and silently discards the within-cluster cross terms."
+  }
+ ],
+ "ols_two_way_cluster": [
+  {
+   "old": "np.add.at(sums, group, scores)",
+   "new": "sums[group] += scores",
+   "kind": "buffered fancy-index accumulation",
+   "how": "Someone tidies up np.add.at into the more familiar fancy-index increment without knowing that it keeps only one row per repeated cluster label instead of summing them."
+  },
+  {
+   "old": "clustered(second) - clustered(pair)",
+   "new": "clustered(second) + clustered(pair)",
+   "kind": "wrong sign on intersection term",
+   "how": "While typing the three-term formula from memory, the author treats it as a sum of three clustered pieces and flips the minus to a plus."
+  },
+  {
+   "old": "return g / (g - 1) * ",
+   "new": "return ",
+   "kind": "dropped cluster-count correction",
+   "how": "Thinking the G/(G-1) factor is negligible, or confusing it with the N/(N-K) correction, the author keeps only the observation-count factor."
+  },
+  {
+   "old": "clustered(pair)",
+   "new": "clustered(np.arange(n))",
+   "kind": "intersection replaced by heteroskedastic term",
+   "how": "Recalling that in firm-year panels each firm-year is one row, the author subtracts the White (HC1) term instead of clustering on actual label pairs."
+  },
+  {
+   "old": "first * (second.max() + 1) + second",
+   "new": "first * second.max() + second",
+   "kind": "off-by-one pair encoding",
+   "how": "Building a combined key, the author multiplies by the largest code rather than the number of codes, so some distinct pairs collide."
+  },
+  {
+   "old": "_, second = np.unique(np.asarray(second), return_inverse=True)",
+   "new": "_, second = np.unique(np.asarray(first), return_inverse=True)",
+   "kind": "copy-paste variable error",
+   "how": "The line for the second label is copied from the first and the argument is not updated."
+  },
+  {
+   "old": "* (n - 1) / (n - k)",
+   "new": "* (n - 1) / (n - g)",
+   "kind": "groups confused with parameters",
+   "how": "With g in scope right next to it, the author writes the degrees-of-freedom denominator with the number of clusters instead of the number of columns."
+  },
+  {
+   "old": "bread = np.linalg.inv(X.T @ X)",
+   "new": "bread = np.linalg.inv(X.T @ X / n)",
+   "kind": "asymptotic scaling in bread",
+   "how": "Transcribing the textbook form with (X'X/N)^{-1}, the author scales the bread without compensating elsewhere, which rescales both coefficients and covariance."
+  },
+  {
+   "old": "\"std_err\": np.sqrt(np.diag(covariance))",
+   "new": "\"std_err\": np.diag(covariance)",
+   "kind": "variances returned as standard errors",
+   "how": "During a refactor that briefly returned the variances, the square root is lost while the key name stays the same."
+  },
+  {
+   "old": "scores = X * (y - X @ coef)[:, None]",
+   "new": "scores = X * (y - y.mean())[:, None]",
+   "kind": "deviations instead of residuals",
+   "how": "The author confuses residuals with deviations of the outcome from its mean when forming the score contributions."
+  }
+ ],
+ "newey_west": [
+  {
+   "old": "range(1, lags + 1)",
+   "new": "range(1, lags)",
+   "kind": "off-by-one in lag loop",
+   "how": "Python's exclusive range end is easy to mishandle, so the last lag is silently dropped from the sum."
+  },
+  {
+   "old": "weight = 1 - lag / (lags + 1)",
+   "new": "weight = 1 - lag / lags",
+   "kind": "wrong Bartlett bandwidth",
+   "how": "The kernel is written from memory as 1 - j/L instead of 1 - j/(L+1), which mixes up the bandwidth and the lag truncation conventions."
+  },
+  {
+   "old": "meat += weight * (gamma + gamma.T)",
+   "new": "meat += weight * gamma",
+   "kind": "missing symmetric term",
+   "how": "Only the one-sided autocovariance is added, because the writer forgets that each lag contributes both Gamma_j and its transpose."
+  },
+  {
+   "old": "scores[lag:].T @ scores[:-lag]",
+   "new": "scores[lags:].T @ scores[:-lags]",
+   "kind": "loop variable confusion",
+   "how": "Autocomplete or a typo puts the similarly named parameter 'lags' in place of the loop variable 'lag', so every term uses the maximum-lag autocovariance."
+  },
+  {
+   "old": "meat = scores.T @ scores",
+   "new": "meat = scores.T @ scores / n",
+   "kind": "inconsistent scaling convention",
+   "how": "The textbook S = (1/n) sum form is copied for the meat while the bread stays unscaled (X'X)^-1, so the variance shrinks by a factor of n."
+  },
+  {
+   "old": "covariance = n / (n - k) * bread",
+   "new": "covariance = bread",
+   "kind": "dropped small-sample correction",
+   "how": "The degrees-of-freedom factor is left out when the formula is transcribed from a source that presents the asymptotic version."
+  },
+  {
+   "old": "meat += weight * (gamma + gamma.T)",
+   "new": "meat += weight * gamma + gamma.T",
+   "kind": "operator precedence",
+   "how": "The parentheses are lost during an edit, so the transposed term no longer receives the kernel weight."
+  },
+  {
+   "old": "weight = 1 - lag / (lags + 1)",
+   "new": "weight = 1 - lag // (lags + 1)",
+   "kind": "integer division",
+   "how": "A habit carried over from integer index arithmetic turns the Bartlett kernel into a uniform kernel where every weight equals 1."
+  },
+  {
+   "old": "np.sqrt(np.diag(covariance))",
+   "new": "np.diag(covariance)",
+   "kind": "variance returned as std err",
+   "how": "The square root is forgotten when the return line is refactored, so variances are reported under the name std_err."
+  },
+  {
+   "old": "bread = np.linalg.inv(X.T @ X)",
+   "new": "bread = np.linalg.inv(X.T @ X / n)",
+   "kind": "rescaled bread reused for coefficients",
+   "how": "The asymptotic Q = X'X/n form is adopted for the sandwich without noticing that the same matrix also computes the coefficients, which are then inflated by n."
+  }
+ ],
+ "mack_chain_ladder": [
+  {
+   "old": "/ (n - 2 - k)",
+   "new": "/ (n - 1 - k)",
+   "kind": "wrong degrees of freedom",
+   "how": "The variance is divided by the number of observed link ratios instead of that number minus one, a familiar slip when writing a sample variance by hand."
+  },
+  {
+   "old": "factor[k] = end.sum() / start.sum()",
+   "new": "factor[k] = np.mean(end / start)",
+   "kind": "simple instead of weighted factors",
+   "how": "The development factor is coded as the average of the individual link ratios, which feels natural but is not the volume-weighted chain-ladder estimator."
+  },
+  {
+   "old": "volume[k] = start.sum()",
+   "new": "volume[k] = c[: n - k, k].sum()",
+   "kind": "column total includes diagonal",
+   "how": "The parameter-error denominator is taken as the whole observed column at k, including the latest diagonal cell that has no next-year value."
+  },
+  {
+   "old": "ratio = sigma2 / factor**2",
+   "new": "ratio = sigma2 / factor",
+   "kind": "missing square",
+   "how": "The square on the development factor in Mack's sigma^2/f^2 term is dropped while transcribing the formula."
+  },
+  {
+   "old": "ultimate[i + 1 :].sum()",
+   "new": "ultimate[i:].sum()",
+   "kind": "covariance double counts own year",
+   "how": "The slice for the later origin years starts at i rather than i + 1, so each year's own ultimate enters the cross term."
+  },
+  {
+   "old": "np.sum(2 * ratio[years]",
+   "new": "np.sum(ratio[years]",
+   "kind": "missing factor of two",
+   "how": "The factor 2 for the pair of symmetric covariance terms is left out when writing the total-reserve cross term."
+  },
+  {
+   "old": "1 / c[i, years]",
+   "new": "1 / c[i, years + 1]",
+   "kind": "off-by-one development index",
+   "how": "The process-variance term uses the projected claims at the end of each development year instead of at its start."
+  },
+  {
+   "old": "np.sum(start * (end / start - factor[k]) ** 2)",
+   "new": "np.sum((end / start - factor[k]) ** 2)",
+   "kind": "unweighted residual variance",
+   "how": "The squared deviations of the link ratios are summed without weighting by the claims volume, as in an ordinary variance."
+  },
+  {
+   "old": "mse[i] = ultimate[i] ** 2",
+   "new": "mse[i] = latest[i] ** 2",
+   "kind": "wrong scaling quantity",
+   "how": "The squared latest observed claims are used to scale the mean squared error instead of the squared estimated ultimate."
+  },
+  {
+   "old": "years = np.arange(n - 1 - i, n - 1)",
+   "new": "years = np.arange(n - i, n - 1)",
+   "kind": "dropped first future year",
+   "how": "The range of future development years starts one step late, leaving out the first projected step's error for every origin year."
+  }
+ ],
+ "one_year_reserve_risk": [
+  {
+   "old": "(n - 2 - k)",
+   "new": "(n - 1 - k)",
+   "kind": "degrees-of-freedom off-by-one",
+   "how": "The variance is divided by the number of factor pairs in the column instead of that number minus one, a slip easy to make when counting rows of the trapezoid."
+  },
+  {
+   "old": "share = latest[:-1] / (volume + latest[:-1])",
+   "new": "share = latest[:-1] / volume",
+   "kind": "wrong column-sum denominator",
+   "how": "Merz-Wuthrich uses both S_j^{I-j} and S_j^{I-j+1}, and a writer confuses the two and reuses the volume without the new diagonal cell."
+  },
+  {
+   "old": "factor[k] = end.sum() / start.sum()",
+   "new": "factor[k] = np.mean(end / start)",
+   "kind": "unweighted development factors",
+   "how": "The simple average of individual link ratios is a common alternative estimator and gets typed in place of the volume-weighted chain-ladder factor."
+  },
+  {
+   "old": "\"reserve\": ultimate - latest[::-1]",
+   "new": "\"reserve\": ultimate - latest",
+   "kind": "diagonal orientation slip",
+   "how": "The diagonal is stored by development year rather than by origin year, and the reversal is forgotten when subtracting it from the ultimates."
+  },
+  {
+   "old": "np.prod(factor[n - 1 - i :])",
+   "new": "np.prod(factor[n - i :])",
+   "kind": "factor slice off-by-one",
+   "how": "The start of the remaining development factors for origin year i is miscounted by one, so each row skips its next factor."
+  },
+  {
+   "old": "share[k + 1 :] * ratio[k + 1 :] / volume[k + 1 :]",
+   "new": "share[k:] * ratio[k:] / volume[k:]",
+   "kind": "sum range includes current year",
+   "how": "The later-years sum is started at the current development year, double counting the term already added on the line above."
+  },
+  {
+   "old": "2 * ultimate[i]",
+   "new": "ultimate[i]",
+   "kind": "missing factor 2 in covariance",
+   "how": "When summing over pairs i<l only, the factor 2 for the symmetric cross terms is dropped."
+  },
+  {
+   "old": "np.sum(start * (end / start - factor[k]) ** 2)",
+   "new": "np.sum((end / start - factor[k]) ** 2)",
+   "kind": "unweighted variance estimate",
+   "how": "The volume weight on squared deviations of the link ratios is left out, as in an ordinary sample variance."
+  },
+  {
+   "old": "ratio = sigma2 / factor**2",
+   "new": "ratio = sigma2 / factor",
+   "kind": "missing square on factor",
+   "how": "The relative variance sigma^2/f^2 is typed with the factor to the first power."
+  },
+  {
+   "old": "sigma2[-2] ** 2 / sigma2[-3]",
+   "new": "sigma2[-3] ** 2 / sigma2[-2]",
+   "kind": "inverted Mack extrapolation",
+   "how": "The indices in Mack's s_{n-2}^2 / s_{n-3} rule are swapped when translating to negative indexing, so the ratio term no longer binds."
+  }
+ ],
+ "buhlmann_straub": [
+  {
+   "old": "(groups * (periods - 1))",
+   "new": "(groups * periods)",
+   "kind": "lost degrees of freedom",
+   "how": "Writing the within-group variance as a plain average of squared deviations, forgetting that each group spends one degree of freedom on its own mean."
+  },
+  {
+   "old": "- (groups - 1) * within",
+   "new": "- groups * within",
+   "kind": "off-by-one bias correction",
+   "how": "Recalling only that the bias correction scales with the number of groups and dropping the minus one."
+  },
+  {
+   "old": "average = (w * x).sum(axis=1) / volume",
+   "new": "average = x.mean(axis=1)",
+   "kind": "unweighted group mean",
+   "how": "Simplifying the group average to a row mean, assuming the weights matter only in the variance terms."
+  },
+  {
+   "old": "overall = np.sum(volume * average) / total",
+   "new": "overall = average.mean()",
+   "kind": "unweighted grand mean",
+   "how": "Taking the grand mean as the simple mean of the group averages, as in the balanced Buhlmann model."
+  },
+  {
+   "old": "credibility = volume * between / (volume * between + within)",
+   "new": "credibility = volume / (volume + between / within)",
+   "kind": "inverted credibility constant",
+   "how": "Rewriting the factor in the textbook form P/(P+k) but taking k as between over within instead of within over between."
+  },
+  {
+   "old": "total * spread / (total**2",
+   "new": "spread / (total**2",
+   "kind": "dropped normalising factor",
+   "how": "Converting the denominator from total minus sum of squared volumes over total into a single fraction without carrying the total into the numerator."
+  },
+  {
+   "old": "np.sum(w * (x - average[:, None]) ** 2)",
+   "new": "np.sum((x - average[:, None]) ** 2)",
+   "kind": "unweighted within variance",
+   "how": "Treating the within-group sum of squares as an ordinary residual sum and leaving out the exposure weights."
+  },
+  {
+   "old": "premium = credibility * average + (1 - credibility) * collective",
+   "new": "premium = credibility * collective + (1 - credibility) * average",
+   "kind": "swapped blend weights",
+   "how": "Writing the credibility blend from memory and attaching the factor to the wrong term."
+  },
+  {
+   "old": "(x - average[:, None])",
+   "new": "(x - overall)",
+   "kind": "wrong centring",
+   "how": "Centring the within-group deviations on the overall mean, which is already computed just above, instead of on each group's own average."
+  },
+  {
+   "old": "/ np.sum(credibility)",
+   "new": "/ groups",
+   "kind": "wrong normaliser",
+   "how": "Reading the collective premium as an average over groups and dividing by their count instead of by the total credibility."
+  }
+ ],
+ "benjamini_hochberg": [
+  {
+   "old": "result[order] = adjusted",
+   "new": "result = adjusted[order]",
+   "kind": "wrong inverse permutation",
+   "how": "When restoring the input order, the writer indexes with the sort permutation instead of scattering through it, a common argsort mix-up."
+  },
+  {
+   "old": "adjusted = np.minimum.accumulate(adjusted[::-1])[::-1]",
+   "new": "adjusted = np.minimum.accumulate(adjusted)",
+   "kind": "running minimum in wrong direction",
+   "how": "The writer forgets that the step-up minimum must be taken from the largest p-value downward and drops the reversals as apparent clutter."
+  },
+  {
+   "old": "p[order] * m",
+   "new": "p * m",
+   "kind": "values not sorted before scaling",
+   "how": "While refactoring, the writer computes the order but scales the raw p-values, so ranks get paired with the wrong p-values."
+  },
+  {
+   "old": "np.arange(1, m + 1)",
+   "new": "(order + 1)",
+   "kind": "argsort used as ranks",
+   "how": "The writer treats the argsort output as each sorted value's rank, confusing the permutation with its inverse."
+  },
+  {
+   "old": "order = np.argsort(p)",
+   "new": "order = np.argsort(-p)",
+   "kind": "descending sort",
+   "how": "Recalling that the step-up procedure scans from the largest p-value, the writer sorts in descending order while keeping the ascending-rank formula."
+  },
+  {
+   "old": "adjusted = np.minimum.accumulate(adjusted[::-1])[::-1]",
+   "new": "adjusted = np.maximum.accumulate(adjusted[::-1])[::-1]",
+   "kind": "max instead of min for monotonicity",
+   "how": "Mixing up the step-down Holm adjustment, which uses a running maximum, with the step-up Benjamini-Hochberg one, the writer picks the wrong accumulator."
+  },
+  {
+   "old": "p[order] * m /",
+   "new": "p[order] * m * np.sum(1.0 / np.arange(1, m + 1)) /",
+   "kind": "Benjamini-Yekutieli factor added",
+   "how": "Code copied from a dependence-robust implementation brings along the harmonic-sum correction that does not belong to the original procedure."
+  },
+  {
+   "old": "m = len(p)",
+   "new": "m = len(p) - 1",
+   "kind": "off-by-one in number of tests",
+   "how": "A degrees-of-freedom habit or a mistaken belief that one hypothesis should be excluded leads the writer to subtract one from the count."
+  },
+  {
+   "old": "np.arange(1, m + 1)",
+   "new": "np.arange(m, 0, -1)",
+   "kind": "reversed rank vector",
+   "how": "The writer thinks of ranks counted from the largest p-value and builds the rank vector in descending order."
+  },
+  {
+   "old": "adjusted = p[order] * m / np.arange(1, m + 1)",
+   "new": "adjusted = p[order] * m",
+   "kind": "rank division dropped (Bonferroni)",
+   "how": "Editing from a Bonferroni or Holm template, the writer forgets to divide by the rank."
+  }
+ ]
+}
