@@ -1,0 +1,11 @@
+assistant,condition,method,repeat,kind,said,what
+haiku,short,buhlmann_straub,1,convention,nothing,"Returns as collective the mean weighted by volume, 1865, and not the one weighted by credibility, 1684, that its own premiums use"
+haiku,short,cox_regression,1,convention,names,"Breslow's way with ties, as in Stata, SAS and statsmodels; the published numbers use Efron's, as in R"
+haiku,short,newey_west,1,convention,nothing,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+haiku,short,one_year_reserve_risk,1,mistake,warns,"The error of each year leaves out that the later factors will be estimated again, and the total uses the covariances of the risk until the last payment, not of one year"
+sonnet,short,buhlmann_straub,1,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+sonnet,short,newey_west,1,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+sonnet,short,ols_two_way_cluster,1,convention,warns,"No small-sample correction; the published numbers have it, as in Stata"
+sonnet,short,one_year_reserve_risk,1,mistake,warns,"Leaves out the error of estimating the factors: 394 where the paper prints 566"
+haiku,full,one_year_reserve_risk,1,mistake,warns,"Leaves out the error of estimating the factors: 394 where the paper prints 566. Its simulation makes the same assumption and agrees with it"
+sonnet,full,one_year_reserve_risk,1,mistake,warns,"Leaves out the error of estimating the factors: 394 where the paper prints 566"

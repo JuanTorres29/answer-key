@@ -102,3 +102,7 @@ regression with ties, post-stratified means, two-way clustering and the one-year
 - 25 December 2026, with the first thirteen exchanges run: the published examples reach the
   function as arrays and not as lists. A function that worked only with arrays was going to be
   counted as not right for something the description does not say.
+- 25 December 2026, with 102 exchanges run: an assistant's tests may take ten minutes and not
+  two, and they run one at a time. The computer was busy with other work and the limit had cut
+  three exchanges, one of them with tests that take eleven seconds. Those three are in
+  `runs/cut/`, are not counted, and were run again.

@@ -14,11 +14,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import xml.etree.ElementTree
 
 TURNS = 4
-TEST_SECONDS = 120
+TEST_SECONDS = 600
 OUTPUT_LIMIT = 5000
+TESTS_AT_ONCE = threading.Semaphore(1)  # so that one run of tests does not slow another
 
 WRITE = """\
 I need this function for a research project:
@@ -236,11 +238,12 @@ def _pytest(method, test, tables):
             "PYTHONIOENCODING": "utf-8", "MPLCONFIGDIR": folder,
         }
         try:
-            done = subprocess.run(
-                command, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                cwd=folder, env=environment, timeout=TEST_SECONDS,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
+            with TESTS_AT_ONCE:
+                done = subprocess.run(
+                    command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    cwd=folder, env=environment, timeout=TEST_SECONDS,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
         except subprocess.TimeoutExpired:
             return 1, f"The tests did not finish in {TEST_SECONDS} seconds.", set()
         output = re.sub(r"^-+ generated xml file.*$", "", done.stdout, flags=re.M) + done.stderr
