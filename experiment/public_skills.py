@@ -145,14 +145,15 @@ def read():
     different = {}  # a skill that many copied counts once
     for (repository, _), text in sorted(texts.items()):
         different.setdefault(re.sub(r"\W+", "", text).lower(), (repository, text))
-    rows, fitting = [], set()
+    rows, fitting = [], {}
     for method in FITS:
         said = {
             (repository, plain): one
             for plain, (repository, text) in different.items()
             if (one := says(method, text)) is not None
         }
-        fitting |= {plain for _, plain in said}
+        for text, (_, known) in said.items():
+            fitting[text] = fitting.get(text, False) or known
         rows.append({
             "method": method,
             "texts": len(said),
@@ -160,13 +161,19 @@ def read():
             "name_the_option": sum(option for option, _ in said.values()),
             "bring_a_known_result": sum(known for _, known in said.values()),
         })
+    rows.append({
+        "method": "any of the four",  # a text can fit two
+        "texts": len(fitting),
+        "repositories": len({repository for repository, _ in fitting}),
+        "name_the_option": "",
+        "bring_a_known_result": sum(fitting.values()),
+    })
     with open(TABLE, "w", encoding="utf-8", newline="") as f:
         table = csv.DictWriter(f, rows[0].keys(), lineterminator="\n")
         table.writeheader()
         table.writerows(rows)
     for row in rows:
         print(*row.values())
-    print(len(files), "files in a skill,", len(fitting), "different texts fit one of the methods")
 
 
 if __name__ == "__main__":
