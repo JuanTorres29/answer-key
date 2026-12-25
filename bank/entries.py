@@ -285,7 +285,7 @@ COX = Entry(
             "6-MP: " + SIX_MP_TEXT + ". Placebo: " + ", ".join(map(str, data.PLACEBO)) + ". "
             "One covariate: 1 for 6-MP and 0 for placebo.",
             arguments=_gehan,
-            published={"coef": "-1.5721251", "std_err": "0.4124", "lr_statistic": "16.35"},
+            published={"coef": "-1.572125", "std_err": "0.4124", "lr_statistic": "16.35"},
             source="G. Rodriguez, Cox proportional hazards with two groups (stcox with the "
             "option efron, and coxph of R), https://grodri.github.io/survival/cox",
         )

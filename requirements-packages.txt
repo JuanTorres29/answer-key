@@ -1,0 +1,12 @@
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+statsmodels==0.15.0
+lifelines==0.30.0
+linearmodels==7.1
+pyfixest==0.70.1
+chainladder==0.10.1
+samplics==0.6.1
+# where there is no wheel for its solver ecos, install it with --no-deps: it is not needed here
+scikit-survival==0.28.0
+rdata==1.1.0

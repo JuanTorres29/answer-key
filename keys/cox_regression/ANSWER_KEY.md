@@ -9,7 +9,7 @@ Weeks in remission of 42 patients; `+` marks those still in remission. 6-MP: 6, 
 
 | Output | Published value |
 | --- | --- |
-| `coef` | -1.5721251 |
+| `coef` | -1.572125 |
 | `std_err` | 0.4124 |
 | `lr_statistic` | 16.35 |
 
