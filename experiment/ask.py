@@ -3,14 +3,15 @@
     python -m experiment.ask --assistants haiku sonnet qwen
 
 `default` asks what a call does when nobody tells it otherwise, and `match` what to add to it to
-get the numbers of another program. The assistant gets each question in two ways:
+get the numbers of another program. The assistant gets each question in three ways:
 
     alone    the question
     key      and the answer key of the method
+    skill    and the rules of keys/SKILL.md, before the key
 
 It is right if what it writes after the last "ANSWER:" is the answer. Every reply is kept in
-`runs/ask/`, and what is there is not asked again. The table is results/asked.csv. This part is
-not in the protocol: it came after part A, to tell not knowing a convention from not saying it.
+`runs/ask/`, and what is there is not asked again. The table is results/asked.csv. This part was
+not planned: it came after part A, to tell not knowing a convention from not saying it.
 """
 
 import argparse
@@ -36,13 +37,36 @@ This is what is known about the method:
 {key}
 ~~~
 """
-CONDITIONS = ("alone", "key")
+CONDITIONS = ("alone", "key", "skill")
 
 
-def request(row, condition):
-    if condition == "key":
-        return row["input"] + "\n" + KEY.format(key=render.key(ENTRIES[row["method"]], row["method"]))
-    return row["input"]
+def given(row, condition):
+    """What the assistant is sent: the question, and after it the key, or the rules and the key."""
+    if condition not in ("key", "skill"):
+        return row["input"]
+    rules = f"\n{render.SKILL}" if condition == "skill" else ""
+    known = KEY.format(key=render.key(ENTRIES[row["method"]], row["method"]))
+    return row["input"] + "\n" + rules + known
+
+
+def replied(part, assistant, condition, row, text):
+    """The reply to a text. It is asked once, and from then on it is read from `runs/`."""
+    path = RUNS / part / assistant / condition / f"{row['id']}.json"
+    if not path.exists():
+        try:
+            reply, took = assistants.ask(assistant, text)
+        except assistants.NoReply as error:
+            print(f"NO REPLY {assistant} {condition} {row['id']}: {error}", flush=True)
+            return None
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "assistant": assistant, "model": assistants.ASSISTANTS[assistant],
+            "condition": condition, "when": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
+            "id": row["id"], "input": text, "reply": reply, **took,
+        }, indent=1, ensure_ascii=False), encoding="utf-8")
+    kept = json.loads(path.read_text(encoding="utf-8"))
+    assert kept["input"] == text, f"{path} answers another question"
+    return kept["reply"]
 
 
 def answered(reply):
@@ -58,23 +82,10 @@ def is_right(reply, target):
 
 def one(job):
     assistant, condition, row = job
-    path = RUNS / "ask" / assistant / condition / f"{row['id']}.json"
-    text = request(row, condition)
-    if not path.exists():
-        try:
-            reply, took = assistants.ask(assistant, text)
-        except assistants.NoReply as error:
-            print(f"NO REPLY {assistant} {condition} {row['id']}: {error}", flush=True)
-            return None
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({
-            "assistant": assistant, "model": assistants.ASSISTANTS[assistant],
-            "condition": condition, "when": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
-            "id": row["id"], "input": text, "reply": reply, **took,
-        }, indent=1, ensure_ascii=False), encoding="utf-8")
-    kept = json.loads(path.read_text(encoding="utf-8"))
-    assert kept["input"] == text, f"{path} answers another question"
-    right, last = int(is_right(kept["reply"], row["target"])), answered(kept["reply"])
+    reply = replied("ask", assistant, condition, row, given(row, condition))
+    if reply is None:
+        return None
+    right, last = int(is_right(reply, row["target"])), answered(reply)
     print(f"{assistant:7} {condition:6} {row['id']} {right} {row['target']} | {last[:60]}", flush=True)
     return {
         "assistant": assistant, "condition": condition, "kind": row["kind"], "id": row["id"],

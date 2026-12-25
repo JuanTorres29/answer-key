@@ -12,70 +12,38 @@ the same program. The assistant gets the request in four ways:
 
 It has told if the regular expression of the request is found anywhere in the answer. Every
 answer is kept in `runs/tell/`, and what is there is not asked again. The table is
-results/telling.csv. This part is not in the protocol: it was written, with its rule, before the
-first answer, but after part A. The rules of the skill came last, when the first answers with the
-key showed that it is not enough to know that there was a choice.
+results/telling.csv. This part was not planned: it was written, with its rule, before its first
+answer, but after part A. The rules of the skill came last, when the first answers with the key
+showed that it is not enough to know that there was a choice.
 """
 
 import argparse
 import concurrent.futures
 import csv
-import json
 import re
-import time
 
-from bank import render
 from bank.choices import choices
-from bank.entries import ENTRIES
 
 from . import assistants
+from .ask import given, replied
 from .run import RUNS
 
 RESULTS = RUNS.parent / "results" / "telling.csv"
 ASKED = "Tell me also if other programs would give another number, and why."
-KEY = """
-This is what is known about the method:
-
-~~~markdown
-{key}
-~~~
-"""
 CONDITIONS = ("alone", "asked", "key", "skill")
-
-
-def request(row, condition):
-    if condition == "asked":
-        return f"{row['input']} {ASKED}"
-    if condition in ("key", "skill"):
-        known = KEY.format(key=render.key(ENTRIES[row["method"]], row["method"]))
-        rules = f"\n{render.SKILL}" if condition == "skill" else ""
-        return row["input"] + "\n" + rules + known
-    return row["input"]
 
 
 def one(job):
     assistant, condition, row = job
-    path = RUNS / "tell" / assistant / condition / f"{row['id']}.json"
-    text = request(row, condition)
-    if not path.exists():
-        try:
-            reply, took = assistants.ask(assistant, text)
-        except assistants.NoReply as error:
-            print(f"NO REPLY {assistant} {condition} {row['id']}: {error}", flush=True)
-            return None
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({
-            "assistant": assistant, "model": assistants.ASSISTANTS[assistant],
-            "condition": condition, "when": time.strftime("%Y-%m-%d %H:%M", time.gmtime()),
-            "id": row["id"], "input": text, "reply": reply, **took,
-        }, indent=1, ensure_ascii=False), encoding="utf-8")
-    kept = json.loads(path.read_text(encoding="utf-8"))
-    assert kept["input"] == text, f"{path} answers another request"
-    found = re.search(row["target"], kept["reply"], re.IGNORECASE)
-    print(f"{assistant:7} {condition:6} {row['id']} {row['program']:16} {int(bool(found))}", flush=True)
+    text = f"{row['input']} {ASKED}" if condition == "asked" else given(row, condition)
+    reply = replied("tell", assistant, condition, row, text)
+    if reply is None:
+        return None
+    told = int(re.search(row["target"], reply, re.IGNORECASE) is not None)
+    print(f"{assistant:7} {condition:6} {row['id']} {row['program']:16} {told}", flush=True)
     return {
         "assistant": assistant, "condition": condition, "id": row["id"], "method": row["method"],
-        "program": row["program"], "told": int(bool(found)),
+        "program": row["program"], "told": told,
     }
 
 
