@@ -206,8 +206,11 @@ def _cluster_no_fpc(y, cluster, clusters_in_population):
     return {"std_err": np.sqrt(_between_clusters((y - y.mean()) / len(y), np.asarray(cluster)))}
 
 
-def _post_strata(around_the_whole, fpc):
-    """The error of a post-stratified mean, from deviations around one mean or another."""
+def _post_strata(around_the_whole=False, fpc=True, adjusted=True):
+    """The error of a post-stratified mean, from deviations around one mean or another.
+
+    The deviations are weighted as the sample is after adjusting it, or as it was before.
+    """
 
     def error(y, cluster, group, clusters_in_population, group_size):
         y, cluster, group = np.asarray(y, float), np.asarray(cluster), np.asarray(group)
@@ -215,12 +218,15 @@ def _post_strata(around_the_whole, fpc):
         means = {k: y[group == k].mean() for k in group_size}
         whole = sum(share[k] * means[k] for k in means)
         score = np.zeros(len(y))
+        sampled = len(np.unique(cluster)) / clusters_in_population
+        before = 1 / sampled / sum(group_size.values())
         for k in group_size:
             mine = group == k
             center = whole if around_the_whole else means[k]
-            score[mine] = share[k] / mine.sum() * (y[mine] - center)
-        sampled = len(np.unique(cluster)) / clusters_in_population if fpc else 0
-        return {"std_err": np.sqrt((1 - sampled) * _between_clusters(score, cluster))}
+            weight = share[k] / mine.sum() if adjusted else before
+            score[mine] = weight * (y[mine] - center)
+        correction = 1 - sampled if fpc else 1
+        return {"std_err": np.sqrt(correction * _between_clusters(score, cluster))}
 
     return error
 
@@ -530,12 +536,18 @@ CONVENTIONS = {
         Convention(
             "The new weights taken for the weights of the design",
             "It happens when a program gets the weights and not the post-strata.",
-            _post_strata(around_the_whole=True, fpc=True),
+            _post_strata(around_the_whole=True),
         ),
         Convention(
             "No correction for having sampled much of the population",
             "Survey programs do it when nobody tells them how many clusters there are.",
-            _post_strata(around_the_whole=False, fpc=False),
+            _post_strata(fpc=False),
+        ),
+        Convention(
+            "The deviations keep the weights that the sample had before it was adjusted",
+            "It is in textbooks (Särndal, Swensson and Wretman, 1992, expression 7.9.9), and it "
+            "does worse when the sample came out uneven (Valliant, 2004).",
+            _post_strata(adjusted=False),
         ),
     ],
     "ols_cluster": [

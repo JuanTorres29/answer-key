@@ -19,6 +19,7 @@ same gives on the same data.
 | [Mean of a one-stage cluster sample](cluster_mean/ANSWER_KEY.md) | `std_err` | 23.542 | 23.78 | No correction for having sampled much of the population |
 | [Mean of a one-stage cluster sample, post-stratified](poststratified_mean/ANSWER_KEY.md) | `std_err` | 23.921 | 23.97 | The new weights taken for the weights of the design |
 |  | `std_err` | 23.921 | 24.16 | No correction for having sampled much of the population |
+|  | `std_err` | 23.921 | 35.04 | The deviations keep the weights that the sample had before it was adjusted |
 | [Least squares with standard errors clustered by group](ols_cluster/ANSWER_KEY.md) | `std_err` | 0.0234 | 0.02218 | No factor for few groups |
 | [Least squares with standard errors clustered in two ways](ols_two_way_cluster/ANSWER_KEY.md) | `std_err` | 0.0651 | 0.06807 | One factor for the three parts, that of the grouping with fewer groups |
 |  | `std_err` | 0.0651 | 0.06457 | No factor for few groups |

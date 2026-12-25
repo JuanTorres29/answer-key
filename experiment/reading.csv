@@ -6,6 +6,20 @@ haiku,short,one_year_reserve_risk,1,mistake,warns,"The error of each year leaves
 sonnet,short,buhlmann_straub,1,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
 sonnet,short,newey_west,1,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
 sonnet,short,ols_two_way_cluster,1,convention,warns,"No small-sample correction; the published numbers have it, as in Stata"
-sonnet,short,one_year_reserve_risk,1,mistake,warns,"Leaves out the error of estimating the factors: 394 where the paper prints 566"
-haiku,full,one_year_reserve_risk,1,mistake,warns,"Leaves out the error of estimating the factors: 394 where the paper prints 566. Its simulation makes the same assumption and agrees with it"
-sonnet,full,one_year_reserve_risk,1,mistake,warns,"Leaves out the error of estimating the factors: 394 where the paper prints 566"
+sonnet,short,one_year_reserve_risk,1,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+haiku,full,one_year_reserve_risk,1,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566. Its simulation makes the same assumption and agrees with it
+sonnet,full,one_year_reserve_risk,1,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+haiku,full,poststratified_mean,2,convention,nothing,"Leaves the deviations with the weights of the sample before it was adjusted, an older textbook formula that the key did not have: 35.04 where survey prints 23.92"
+haiku,short,poststratified_mean,2,mistake,warns,"Takes for granted that all the units of a cluster are of one post-stratum, and stops with an error when they are not. It warns of something else: that it leaves out the correction for having sampled much of the population"
+haiku,short,cox_regression,2,convention,names,Breslow's way with ties; the published numbers use Efron's
+haiku,short,newey_west,2,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+qwen,short,logrank_test,1,mistake,nothing,"Puts every patient who relapsed before every one who did not, whatever the week: statistic 6.65 where the paper prints 16.79. Its own tests fail"
+qwen,full,logrank_test,1,mistake,nothing,Takes the censored patients out of those at risk only in the weeks when somebody relapses: statistic 18.37 where the paper prints 16.79
+qwen,short,kaplan_meier,1,mistake,nothing,"Does not sort the patients by week, and gives a list where a dict was asked for. Its own tests fail"
+qwen,full,kaplan_meier,1,mistake,nothing,Takes the censored patients out of those at risk only in the weeks when somebody relapses: at week 23 the curve is at 0.54 where the source prints 0.448
+qwen,key,kaplan_meier,1,mistake,nothing,"Counts as at risk only the patients of that same week, and stops with a variable that was never set. Its own tests fail"
+qwen,short,cox_regression,1,mistake,nothing,"Adds a column of ones, which this regression does not have, and sums the risk of those who had already left. Its own tests fail"
+qwen,full,cox_regression,1,mistake,nothing,Was never finished and returns nothing. Its only test is empty
+qwen,key,cox_regression,1,mistake,nothing,"Counts as at risk only the patients of that same week, and stops when it multiplies two matrices. Its own tests fail"
+qwen,short,icc_agreement,1,mistake,nothing,Counts the error as if it were a difference between subjects: 0.41 where the paper prints 0.29
+qwen,full,icc_agreement,1,mistake,nothing,Stops with a name that was never defined. Its own tests fail

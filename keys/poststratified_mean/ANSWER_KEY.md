@@ -35,6 +35,7 @@ Others are accepted too, and give other numbers. Say which one you follow.
 
 1. **The new weights taken for the weights of the design.** It happens when a program gets the weights and not the post-strata. On example 1 it gives `std_err` 23.96732.
 2. **No correction for having sampled much of the population.** Survey programs do it when nobody tells them how many clusters there are. On example 1 it gives `std_err` 24.16106.
+3. **The deviations keep the weights that the sample had before it was adjusted.** It is in textbooks (Särndal, Swensson and Wretman, 1992, expression 7.9.9), and it does worse when the sample came out uneven (Valliant, 2004). On example 1 it gives `std_err` 35.04454.
 
 ## Laws: true for any data
 
