@@ -66,3 +66,6 @@ jobs:
           git diff --exit-code results/packages_r.csv
         env:
           CRAN: https://packagemanager.posit.co/cran/__linux__/noble/2026-12-24
+
+      - name: The keys that can be used from R
+        run: Rscript r/test_agrees.R
