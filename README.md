@@ -1,5 +1,11 @@
 # Who wrote the answer key?
 
+[![A test question with four answers, all of them marked and all of them right](docs/cover.png)](https://juantorres29.github.io/answer-key/)
+
+**[Take the exam](https://juantorres29.github.io/answer-key/):** nine questions on published data, with 23
+right answers. It says for whom each one is right and what to write in your program to get it, and it
+grades the number that yours gave.
+
 When a coding assistant writes a statistical function and also its tests, the tests agree with the
 function. They cannot say that your field expects another number, or that there was a choice to
 make.
@@ -257,6 +263,7 @@ python -m bank                    # the functions against the keys
 python -m pytest tests            # the same, from a test file
 python -m bank.cross_check        # nine methods against other programs, on random data
 python -m bank.options --run      # what to write in each package to get each number
+python -m bank.page --run         # the R and the Python that the page gives away
 python -m experiment.score        # judges the exchanges in runs/
 python -m experiment.summary      # the tables and the figure
 ```
@@ -275,6 +282,7 @@ the assistants: `python -m experiment.run --help`.
 | [bank/](bank) | The published numbers, the conventions and the laws, and the programs that check them |
 | [methods/](methods) | One function per method, which gives every number in its key |
 | [r/](r) | The keys from R, and what ten of its packages give by default |
+| [docs/](docs) | [The page](https://juantorres29.github.io/answer-key/), with the exam |
 | [experiment/](experiment) | The study: requests, planted mistakes, judge |
 | [runs/](runs), [results/](results) | Every exchange, and what was counted |
 | [CANDIDATES.md](CANDIDATES.md) | Fifty-two methods that could come next, each with a number its source prints |
