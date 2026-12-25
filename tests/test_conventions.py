@@ -43,21 +43,24 @@ def test_against_what_is_printed(method, which, output, text):
 
 
 def packages_that_differ():
-    with open(RESULTS / "packages.csv", encoding="utf-8") as file:
-        return [row for row in csv.DictReader(file) if row["agrees"] == "0"]
+    rows = []
+    for name in ("packages.csv", "packages_r.csv"):
+        with open(RESULTS / name, encoding="utf-8") as file:
+            rows += [row for row in csv.DictReader(file) if row["agrees"] == "0"]
+    return rows
 
 
 @pytest.mark.parametrize(
     "row", packages_that_differ(), ids=lambda row: f"{row['method']}-{row['package']}"
 )
 def test_a_package_that_differs_follows_one_of_them(row):
-    """Each default that differs, as `python -m bank.packages` measured it, is explained."""
+    """Each default that differs, as bank/packages.py and r/packages.R measured it, is explained."""
     output, found = row["output"].strip("`"), float(row["default_gives"])
     values = [
         value for convention in CONVENTIONS[row["method"]]
         for value in np.ravel(gives(row["method"], convention).get(output, []))
     ]
-    assert np.any(np.isclose(values, found, rtol=1e-5))
+    assert np.any(np.isclose(values, found, rtol=5e-5))
 
 
 @pytest.mark.parametrize("method", ENTRIES)

@@ -23,6 +23,7 @@ same gives on the same data.
 | [Least squares with standard errors clustered in two ways](ols_two_way_cluster/ANSWER_KEY.md) | `std_err` | 0.0651 | 0.06807 | One factor for the three parts, that of the grouping with fewer groups |
 |  | `std_err` | 0.0651 | 0.06457 | No factor for few groups |
 | [Least squares with Newey-West standard errors](newey_west/ANSWER_KEY.md) | `std_err` | 6.327031 | 6.112 | No factor N / (N - K) |
+|  | `std_err` | 6.327031 | 6.867 | What each period inherits from the one before is taken out first, and no factor |
 | [Chain-ladder reserves with Mack's standard errors](mack_chain_ladder/ANSWER_KEY.md) | `std_err` | 206 | 142.9 | The last variance parameter from a straight line through the logarithms of the others |
 | [One-year risk of the chain-ladder reserves (Merz and Wuthrich)](one_year_reserve_risk/ANSWER_KEY.md) | `std_err` | 566.1744 | 1578 | The last variance parameter from a straight line through the logarithms of the others |
 | [Buhlmann-Straub credibility premiums](buhlmann_straub/ANSWER_KEY.md) | `collective` | 1684 | 1865 | A collective premium weighted by volume, and not by credibility |

@@ -1,0 +1,20 @@
+method,package,version,agrees,output,default_gives,published,why,option
+kaplan_meier,survival,3.8.12,1,,,,,
+logrank_test,survival,3.8.12,1,,,,,
+cox_regression,survival,3.8.12,1,,,,,
+icc_agreement,irr,0.85,0,single,0.1657418,0.29,"one way, ICC(1,1), and not two ways with absolute agreement","model = ""twoway"", type = ""agreement"""
+random_effects,metafor,5.2.1,0,mean,0.360386,0.3582,"variance between studies by restricted maximum likelihood, not by DerSimonian and Laird","method = ""DL"""
+mantel_haenszel,stats,4.6.2,1,,,,,
+stratified_mean,survey,4.5,1,,,,,
+cluster_mean,survey,4.5,1,,,,,
+poststratified_mean,survey,4.5,1,,,,,
+ols_cluster,sandwich,3.1.3,1,,,,,
+ols_cluster,fixest,0.14.2,1,,,,,
+ols_cluster,estimatr,2.1.0,1,,,,,
+ols_two_way_cluster,sandwich,3.1.3,1,,,,,
+ols_two_way_cluster,fixest,0.14.2,0,std_err,0.06806695,0.0651,"one small-sample factor for the three parts, that of the grouping with fewer groups","ssc = ssc(G.df = ""conventional"")"
+newey_west,sandwich,3.1.3,0,std_err,6.86728,6.327031,"the series is whitened first, and no small-sample factor","prewhite = FALSE, adjust = TRUE"
+mack_chain_ladder,ChainLadder,0.2.21,0,std_err,142.9317,206,"last variance parameter extrapolated by log-linear regression, not by Mack's rule","est.sigma = ""Mack"""
+one_year_reserve_risk,ChainLadder,0.2.21,0,std_err,1577.582,566.1744,"last variance parameter extrapolated by log-linear regression, not by Mack's rule","est.sigma = ""Mack"""
+buhlmann_straub,actuar,3.3.7,1,,,,,
+benjamini_hochberg,stats,4.6.2,1,,,,,

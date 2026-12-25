@@ -262,13 +262,26 @@ def _two_way(factor):
     return error
 
 
-def _newey_plain(y, X, lags):
-    X, scores = _scores(y, X)
+def _bartlett(scores, lags):
     middle = scores.T @ scores
     for j in range(1, lags + 1):
         cross = scores[j:].T @ scores[:-j]
         middle = middle + (1 - j / (lags + 1)) * (cross + cross.T)
-    return {"std_err": _sandwich(X, middle)}
+    return middle
+
+
+def _newey_plain(y, X, lags):
+    X, scores = _scores(y, X)
+    return {"std_err": _sandwich(X, _bartlett(scores, lags))}
+
+
+def _newey_whitened(y, X, lags):
+    """What each period inherits from the one before is taken out first, and put back at the end."""
+    X, scores = _scores(y, X)
+    inherits = np.linalg.lstsq(scores[:-1], scores[1:], rcond=None)[0].T
+    middle = _bartlett(scores[1:] - scores[:-1] @ inherits.T, lags)
+    back = np.linalg.inv(np.eye(X.shape[1]) - inherits)
+    return {"std_err": _sandwich(X, back @ middle @ back.T)}
 
 
 # --------------------------------------------------------------------------- insurance
@@ -547,10 +560,14 @@ CONVENTIONS = {
     "newey_west": [
         Convention(
             "No factor N / (N - K)",
-            "statsmodels and linearmodels do it, unless told otherwise. `NeweyWest` of the R "
-            "package sandwich has no factor either and, unless told otherwise, it also picks the "
-            "lags and whitens the series first.",
+            "statsmodels and linearmodels do it, unless told otherwise.",
             _newey_plain,
+        ),
+        Convention(
+            "What each period inherits from the one before is taken out first, and no factor",
+            "`NeweyWest` of the R package sandwich does it, unless told otherwise. If nobody gives "
+            "it the lags, it also picks them.",
+            _newey_whitened,
         ),
     ],
     "mack_chain_ladder": [

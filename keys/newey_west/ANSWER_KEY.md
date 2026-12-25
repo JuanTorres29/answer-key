@@ -21,7 +21,8 @@ What this key follows. The weights of Bartlett, the lags that it is given and th
 
 Others are accepted too, and give other numbers. Say which one you follow.
 
-1. **No factor N / (N - K).** statsmodels and linearmodels do it, unless told otherwise. `NeweyWest` of the R package sandwich has no factor either and, unless told otherwise, it also picks the lags and whitens the series first. On example 1 it gives `std_err` 6.112493, 0.06674994.
+1. **No factor N / (N - K).** statsmodels and linearmodels do it, unless told otherwise. On example 1 it gives `std_err` 6.112493, 0.06674994.
+2. **What each period inherits from the one before is taken out first, and no factor.** `NeweyWest` of the R package sandwich does it, unless told otherwise. If nobody gives it the lags, it also picks them. On example 1 it gives `std_err` 6.86728, 0.07465578.
 
 ## Laws: true for any data
 
