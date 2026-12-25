@@ -98,8 +98,9 @@ function explain(i) {
     ${[["r", "R"], ["python", "Python"]].filter(([k]) => q[k]).map(([k, language]) => `
       <details><summary>Run it in ${language}</summary><pre id="code-${k}">${safe(q[k])}</pre>
       <button type="button" class="copy" data-copy="#code-${k}">Copy the ${language}</button></details>`).join("")}
-    <p class="note">The data, and one of these answers, as printed by <a href="${q.source[1]}">${safe(q.source[0])}</a>.
-      What else is known about this method is in <a href="${KEY}/blob/main/keys/${q.id}/ANSWER_KEY.md">its key</a>.</p>`;
+    <p class="note"><a href="${$(`.titles [data-id="${q.id}"]`).getAttribute("href")}">All of it on one sheet</a>, with which one
+      to use and how to say it in a paper. The data, and one of these answers, as printed by
+      <a href="${q.source[1]}">${safe(q.source[0])}</a>.</p>`;
 }
 
 function countLeft() {

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clustered standard errors: why R, Stata and Python give different numbers</title>
+<meta name="description" content="Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in R and Python to get each number.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Every answer is right">
+<meta property="og:title" content="Clustered by year: 0.0334 with the factor, 0.0317 without it">
+<meta property="og:description" content="Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in R and Python to get each number.">
+<meta property="og:url" content="https://juantorres29.github.io/answer-key/clustered-standard-errors/">
+<meta property="og:image" content="https://juantorres29.github.io/answer-key/cover.png">
+<meta property="og:image:alt" content="A test question with four answers, all of them marked and all of them right">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://juantorres29.github.io/answer-key/clustered-standard-errors/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='19' rx='13' ry='9' fill='%233e4045'/%3E%3Cpath d='M9 17l6 7L29 4' fill='none' stroke='%23c9181e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/schola-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/schola-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Clustered standard errors: why R, Stata and Python give different numbers", "description": "Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in R and Python to get each number.", "url": "https://juantorres29.github.io/answer-key/clustered-standard-errors/", "image": "https://juantorres29.github.io/answer-key/cover.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Torres", "url": "https://github.com/JuanTorres29"}, "isPartOf": {"@type": "WebSite", "name": "Every answer is right", "url": "https://juantorres29.github.io/answer-key/"}}</script>
+</head>
+<body>
+<main class="exam one">
+
+<article class="booklet">
+  <p class="exam-name"><a href="../">Every answer is right</a></p>
+  <h1>Clustered by year: 0.0334 with the factor, 0.0317 without it</h1>
+  <p class="lede">Same rows, same regression, ten years as groups. Most programs correct for having few groups. linearmodels, in Python, does not unless you ask.</p>
+
+  <p class="ask"><b>7.</b> Petersen’s test data: 5,000 rows, from 500 firms over ten years. Regress y on x and cluster the errors by year. What is the standard error of x?</p>
+  <ol class="answers">
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">A</text><path class="lead" pathLength="1" d="M3.2 15.6L9.1 6.1L8.7 20.3L14.1 3.4L13.5 21.6L19.3 3.3L18.7 21.5L25.0 1.9L24.5 20.7L29.9 4.2L28.6 18.6L34.9 8.8"/></svg><span class="value">0.0334</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if Stata, statsmodels, sandwich or fixest is grading.</p>
+      <div class="how">
+      <h3>With the factor for few groups, G / (G − 1) × (N − 1) / (N − K).</h3>
+      <table class="write">
+      <tr><th scope="row">R, sandwich</th><td><code>vcovCL(fit, cluster = g)</code></td></tr>
+      <tr><th scope="row">R, fixest</th><td><code>feols(y ~ x, data, cluster = ~g)</code></td></tr>
+      <tr><th scope="row">Python, statsmodels</th><td><code>OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g})</code></td></tr>
+      <tr><th scope="row">Python, linearmodels</th><td><code>IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g<mark>, debiased=True</mark>)</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>regress y x, vce(cluster g)</code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">B</text><path class="lead" pathLength="1" d="M3.3 15.8L9.1 5.5L8.2 20.0L14.0 3.5L13.3 20.6L19.4 2.2L18.5 21.4L24.6 3.3L24.4 19.9L29.8 3.7L29.1 18.6L34.5 8.8"/></svg><span class="value">0.0317</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if linearmodels is grading.</p>
+      <div class="how">
+      <h3>Without the factor.</h3>
+      <table class="write">
+      <tr><th scope="row">R, sandwich</th><td><code>vcovCL(fit, cluster = g<mark>, type = "HC0", cadjust = FALSE</mark>)</code></td></tr>
+      <tr><th scope="row">R, fixest</th><td><code>feols(y ~ x, data, cluster = ~g<mark>, ssc = ssc(K.adj = FALSE, G.adj = FALSE)</mark>)</code></td></tr>
+      <tr><th scope="row">Python, statsmodels</th><td><code>OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g<mark>, "use_correction": False</mark>})</code></td></tr>
+      <tr><th scope="row">Python, linearmodels</th><td><code>IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g)</code></td></tr>
+      </table>
+      </div>
+    </li>
+  </ol>
+  <p class="note">On green, what you have to add to the call.</p>
+
+  <h2>Why they part</h2>
+  <p>The formula adds up the errors of each group, and it is exact only with a great many groups. With few it comes out too small. The factor makes up for a part of that, and here there are ten years.</p>
+
+  <h2>Which one to use</h2>
+  <p>With the factor. Without it the errors come out too small, and more so with fewer groups. Here, with ten years, 5%. Clustered by firm, with 500 groups, 0.1%.</p>
+  <p>With few groups the factor is not enough. <a href="https://doi.org/10.1162/rest.90.3.414">Cameron, Gelbach and Miller</a> found that with five to thirty of them the usual tests find too many effects that are not there, and they propose a bootstrap.</p>
+
+  <h2>How to say it in a paper</h2>
+  <dl class="say-it">
+    <div><dt>0.0334</dt><dd>Standard errors are clustered by year, with the correction G / (G − 1) × (N − 1) / (N − K) for few clusters.</dd></div>
+    <div><dt>0.0317</dt><dd>Standard errors are clustered by year, without a correction for few clusters.</dd></div>
+  </dl>
+  <p class="note">Add the name and the version of your program.</p>
+
+  <h2>Run it</h2>
+  <h3>In R</h3>
+  <pre id="in-r">library(sandwich)
+data("PetersenCL")    # the package brings the data
+
+fit &lt;- lm(y ~ x, PetersenCL)
+
+sqrt(vcovCL(fit, cluster = ~year)[2, 2])                                   # 0.03338891
+sqrt(vcovCL(fit, cluster = ~year, type = "HC0", cadjust = FALSE)[2, 2])    # 0.03167234</pre>
+  <button type="button" class="copy" data-copy="#in-r">Copy the R</button>
+  <h3>In Python</h3>
+  <pre id="in-python">import pandas as pd
+import statsmodels.api as sm
+
+rows = pd.read_csv("https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/test_data.txt",
+                   sep=r"\s+", names=["firm", "year", "x", "y"])
+model = sm.OLS(rows.y, sm.add_constant(rows.x))
+
+by_year = {"groups": rows.year}
+print(model.fit(cov_type="cluster", cov_kwds=by_year).bse["x"])    # 0.03338891
+
+by_year = {"groups": rows.year, "use_correction": False}
+print(model.fit(cov_type="cluster", cov_kwds=by_year).bse["x"])    # 0.03167234</pre>
+  <button type="button" class="copy" data-copy="#in-python">Copy the Python</button>
+
+  <h2>Check your own function</h2>
+  <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="https://github.com/JuanTorres29/answer-key/blob/main/keys/ols_cluster/ANSWER_KEY.md">its answer key</a>. <a href="https://github.com/JuanTorres29/answer-key#use-it">One line in a test</a> compares your function with it.</p>
+
+  <p class="note">The data, and one of these answers, as printed by <a href="https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/test_data.htm">M. Petersen</a>. We ran the R and the Python of this page: sandwich 3.1.3, fixest 0.14.2, statsmodels 0.15.0, linearmodels 7.1. What it says of <a href="https://www.stata.com/manuals/rregress.pdf">Stata</a> comes from what they publish. If a number is wrong, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
+  <p class="note">Two programs in your study do not agree and you cannot find why? <a href="https://contra.com/s/ForeFQ2E-statistical-check-of-your-study-before-it-goes-out">I check studies before they go out</a>. Juan Torres, Bogotá.</p>
+</article>
+
+<nav class="sheet" aria-labelledby="sheet-title">
+  <div class="stay">
+  <header>
+    <h2 id="sheet-title">Twelve questions</h2>
+    <p>One sheet for each.</p>
+  </header>
+  <ol class="rows">
+      <li><span class="n">1</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../cox-regression-ties/">Cox regression</a></li>
+      <li><span class="n">2</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../kaplan-meier-standard-error/">Kaplan-Meier</a></li>
+      <li><span class="n">3</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../log-rank-test/">Log-rank test</a></li>
+      <li><span class="n">4</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../intraclass-correlation-icc/">Intraclass correlation</a></li>
+      <li><span class="n">5</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../random-effects-meta-analysis/">Random effects</a></li>
+      <li><span class="n">6</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mantel-haenszel-odds-ratio/">Mantel-Haenszel</a></li>
+      <li class=now><span class="n">7</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text><path class="lead" pathLength="1" d="M2.9 15.5L9.6 6.4L8.5 19.3L14.2 3.0L13.1 21.7L19.1 2.3L18.7 21.8L23.8 2.7L23.6 20.5L29.9 4.6L29.4 18.3L35.0 8.8"/></svg><span aria-current="page">Clustered errors</span></li>
+      <li><span class="n">8</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../two-way-clustered-standard-errors/">Two-way clustered errors</a></li>
+      <li><span class="n">9</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../newey-west-standard-errors/">Newey-West errors</a></li>
+      <li><span class="n">10</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mack-chain-ladder-standard-error/">Mack chain ladder</a></li>
+      <li><span class="n">11</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../merz-wuthrich-one-year-reserve-risk/">One-year reserve risk</a></li>
+      <li><span class="n">12</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../buhlmann-straub-credibility/">Bühlmann-Straub</a></li>
+  </ol>
+  <p class="sit"><a href="../">Take the exam</a></p>
+  </div>
+</nav>
+
+</main>
+<script>
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-copy]");
+  if (!button) return;
+  navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent).then(() => {
+    const before = button.textContent;
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = before; }, 1600);
+  });
+});
+</script>
+</body>
+</html>

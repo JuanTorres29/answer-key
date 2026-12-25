@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intraclass correlation (ICC): why SPSS, Stata and R give different results</title>
+<meta name="description" content="For the same scores, Stata gives an ICC of 0.290, SPSS 0.715 and irr in R 0.166. Which form each one starts with, and what to write to get the others.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Every answer is right">
+<meta property="og:title" content="One table of scores, and an ICC of 0.290, 0.715 or 0.166">
+<meta property="og:description" content="For the same scores, Stata gives an ICC of 0.290, SPSS 0.715 and irr in R 0.166. Which form each one starts with, and what to write to get the others.">
+<meta property="og:url" content="https://juantorres29.github.io/answer-key/intraclass-correlation-icc/">
+<meta property="og:image" content="https://juantorres29.github.io/answer-key/cover.png">
+<meta property="og:image:alt" content="A test question with four answers, all of them marked and all of them right">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://juantorres29.github.io/answer-key/intraclass-correlation-icc/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='19' rx='13' ry='9' fill='%233e4045'/%3E%3Cpath d='M9 17l6 7L29 4' fill='none' stroke='%23c9181e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/schola-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/schola-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intraclass correlation (ICC): why SPSS, Stata and R give different results", "description": "For the same scores, Stata gives an ICC of 0.290, SPSS 0.715 and irr in R 0.166. Which form each one starts with, and what to write to get the others.", "url": "https://juantorres29.github.io/answer-key/intraclass-correlation-icc/", "image": "https://juantorres29.github.io/answer-key/cover.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Torres", "url": "https://github.com/JuanTorres29"}, "isPartOf": {"@type": "WebSite", "name": "Every answer is right", "url": "https://juantorres29.github.io/answer-key/"}}</script>
+</head>
+<body>
+<main class="exam one">
+
+<article class="booklet">
+  <p class="exam-name"><a href="../">Every answer is right</a></p>
+  <h1>One table of scores, and an ICC of 0.290, 0.715 or 0.166</h1>
+  <p class="lede">Each program starts with another form of the coefficient. SPSS forgives a judge who always scores lower, Stata does not, and irr in R supposes that each subject had other judges.</p>
+
+  <p class="ask"><b>4.</b> Four judges score the same six subjects (Shrout and Fleiss, 1979). How far do they agree? Give the intraclass correlation of a single score.</p>
+  <ol class="answers">
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">A</text><path class="lead" pathLength="1" d="M3.2 15.6L9.1 6.1L8.7 20.3L14.1 3.4L13.5 21.6L19.3 3.3L18.7 21.5L25.0 1.9L24.5 20.7L29.9 4.2L28.6 18.6L34.9 8.8"/></svg><span class="value">0.290</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if Stata is grading.</p>
+      <div class="how">
+      <h3>Two ways and absolute agreement, ICC(2,1).</h3>
+      <table class="write">
+      <tr><th scope="row">R, irr</th><td><code>icc(ratings<mark>, model = "twoway", type = "agreement"</mark>)</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>icc score subject judge</code></td></tr>
+      <tr><th scope="row">SPSS</th><td><code>RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC<mark>=MODEL(RANDOM) TYPE(ABSOLUTE)</mark>.</code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">B</text><path class="lead" pathLength="1" d="M3.3 15.8L9.1 5.5L8.2 20.0L14.0 3.5L13.3 20.6L19.4 2.2L18.5 21.4L24.6 3.3L24.4 19.9L29.8 3.7L29.1 18.6L34.5 8.8"/></svg><span class="value">0.715</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if SPSS is grading.</p>
+      <div class="how">
+      <h3>Consistency, ICC(3,1). It forgives a judge who always scores higher.</h3>
+      <table class="write">
+      <tr><th scope="row">R, irr</th><td><code>icc(ratings<mark>, model = "twoway", type = "consistency"</mark>)</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>icc score subject judge<mark>, consistency</mark></code></td></tr>
+      <tr><th scope="row">SPSS</th><td><code>RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.</code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">C</text><path class="lead" pathLength="1" d="M3.1 15.4L9.0 5.8L7.7 19.2L14.6 3.2L13.8 21.0L19.5 2.7L19.0 21.4L24.2 2.1L23.8 20.4L29.7 4.1L28.9 17.9L35.1 8.6"/></svg><span class="value">0.166</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if the R package irr is grading.</p>
+      <div class="how">
+      <h3>One way, ICC(1,1). Each subject would have other judges.</h3>
+      <table class="write">
+      <tr><th scope="row">R, irr</th><td><code>icc(ratings)</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>icc score subject</code></td></tr>
+      <tr><th scope="row">SPSS</th><td><code>RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC<mark>=MODEL(ONEWAY)</mark>.</code></td></tr>
+      </table>
+      </div>
+    </li>
+  </ol>
+  <p class="note">On green, what you have to add to the call.</p>
+
+  <h2>Why they part</h2>
+  <p>One of the four scores much lower than the rest. Is that disagreement? And are these the only judges that matter, or a sample of all of them? Each form answers those two questions in its own way.</p>
+
+  <h2>Which one to use</h2>
+  <p>Two questions decide it. Did the same judges score every subject? If each one had other judges, it is the one-way form.</p>
+  <p>If they were the same, does it matter that one of them always scores lower? If somebody will use the score itself, as with a cut-off, it does: absolute agreement. If only the order of the subjects counts, it does not: consistency.</p>
+  <p>Then say whether the number is for one judge or for the average of several. For the average of these four, the same three forms give 0.620, 0.909 and 0.443.</p>
+  <p>Whether the judges are the only ones that matter, or a sample of many, changes what you can conclude from the number, and not the number.</p>
+
+  <h2>How to say it in a paper</h2>
+  <dl class="say-it">
+    <div><dt>0.290</dt><dd>Agreement was measured with the intraclass correlation for absolute agreement of a single judge, two-way, ICC(2,1).</dd></div>
+    <div><dt>0.715</dt><dd>Agreement was measured with the intraclass correlation for consistency of a single judge, two-way, ICC(3,1).</dd></div>
+    <div><dt>0.166</dt><dd>Agreement was measured with the one-way intraclass correlation of a single judge, ICC(1,1).</dd></div>
+  </dl>
+  <p class="note">Add the name and the version of your program.</p>
+
+  <h2>Run it</h2>
+  <h3>In R</h3>
+  <pre id="in-r">scores &lt;- rbind(c(9, 2, 5, 8), c(6, 1, 3, 2), c(8, 4, 6, 8),
+                c(7, 1, 2, 6), c(10, 5, 6, 9), c(6, 2, 4, 7))
+
+irr::icc(scores)$value                                            # 0.1657418
+irr::icc(scores, model = "twoway", type = "agreement")$value      # 0.2897638
+irr::icc(scores, model = "twoway", type = "consistency")$value    # 0.7148407</pre>
+  <button type="button" class="copy" data-copy="#in-r">Copy the R</button>
+
+  <h2>Check your own function</h2>
+  <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="https://github.com/JuanTorres29/answer-key/blob/main/keys/icc_agreement/ANSWER_KEY.md">its answer key</a>. <a href="https://github.com/JuanTorres29/answer-key#use-it">One line in a test</a> compares your function with it.</p>
+
+  <p class="note">The data, and one of these answers, as printed by <a href="https://www.uvm.edu/~statdhtx/StatPages/icc/icc-overall.html">D. Howell</a>. We ran the R of this page: irr 0.85. What it says of <a href="https://www.stata.com/manuals/ricc.pdf">Stata</a> and <a href="https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm">SPSS</a> comes from what they publish. If a number is wrong, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
+  <p class="note">Two programs in your study do not agree and you cannot find why? <a href="https://contra.com/s/ForeFQ2E-statistical-check-of-your-study-before-it-goes-out">I check studies before they go out</a>. Juan Torres, Bogotá.</p>
+</article>
+
+<nav class="sheet" aria-labelledby="sheet-title">
+  <div class="stay">
+  <header>
+    <h2 id="sheet-title">Twelve questions</h2>
+    <p>One sheet for each.</p>
+  </header>
+  <ol class="rows">
+      <li><span class="n">1</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../cox-regression-ties/">Cox regression</a></li>
+      <li><span class="n">2</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../kaplan-meier-standard-error/">Kaplan-Meier</a></li>
+      <li><span class="n">3</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../log-rank-test/">Log-rank test</a></li>
+      <li class=now><span class="n">4</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text><path class="lead" pathLength="1" d="M3.7 15.7L9.5 5.7L7.8 20.3L14.5 3.7L14.1 21.5L19.1 2.7L19.3 21.8L24.0 3.2L23.3 20.0L29.9 3.7L28.3 17.8L35.2 8.2"/></svg><span aria-current="page">Intraclass correlation</span></li>
+      <li><span class="n">5</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../random-effects-meta-analysis/">Random effects</a></li>
+      <li><span class="n">6</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mantel-haenszel-odds-ratio/">Mantel-Haenszel</a></li>
+      <li><span class="n">7</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../clustered-standard-errors/">Clustered errors</a></li>
+      <li><span class="n">8</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../two-way-clustered-standard-errors/">Two-way clustered errors</a></li>
+      <li><span class="n">9</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../newey-west-standard-errors/">Newey-West errors</a></li>
+      <li><span class="n">10</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mack-chain-ladder-standard-error/">Mack chain ladder</a></li>
+      <li><span class="n">11</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../merz-wuthrich-one-year-reserve-risk/">One-year reserve risk</a></li>
+      <li><span class="n">12</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../buhlmann-straub-credibility/">Bühlmann-Straub</a></li>
+  </ol>
+  <p class="sit"><a href="../">Take the exam</a></p>
+  </div>
+</nav>
+
+</main>
+<script>
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-copy]");
+  if (!button) return;
+  navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent).then(() => {
+    const before = button.textContent;
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = before; }, 1600);
+  });
+});
+</script>
+</body>
+</html>

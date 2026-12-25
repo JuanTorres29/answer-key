@@ -6,6 +6,16 @@
 right answers. It says for whom each one is right and what to write in your program to get it, and it
 grades the number that yours gave.
 
+**Or go straight to your two numbers.** Each question has a sheet with all its answers, which one to use and
+how to say it in a paper:
+
+| | |
+| --- | --- |
+| Survival | [Cox regression](https://juantorres29.github.io/answer-key/cox-regression-ties/) · [Kaplan-Meier](https://juantorres29.github.io/answer-key/kaplan-meier-standard-error/) · [Log-rank test](https://juantorres29.github.io/answer-key/log-rank-test/) |
+| Regression | [Clustered errors](https://juantorres29.github.io/answer-key/clustered-standard-errors/) · [Clustered in two ways](https://juantorres29.github.io/answer-key/two-way-clustered-standard-errors/) · [Newey-West](https://juantorres29.github.io/answer-key/newey-west-standard-errors/) |
+| Agreement and pooled studies | [Intraclass correlation](https://juantorres29.github.io/answer-key/intraclass-correlation-icc/) · [Random effects](https://juantorres29.github.io/answer-key/random-effects-meta-analysis/) · [Mantel-Haenszel](https://juantorres29.github.io/answer-key/mantel-haenszel-odds-ratio/) |
+| Insurance | [Mack chain ladder](https://juantorres29.github.io/answer-key/mack-chain-ladder-standard-error/) · [One-year reserve risk](https://juantorres29.github.io/answer-key/merz-wuthrich-one-year-reserve-risk/) · [Bühlmann-Straub](https://juantorres29.github.io/answer-key/buhlmann-straub-credibility/) |
+
 When a coding assistant writes a statistical function and also its tests, the tests agree with the
 function. They cannot say that your field expects another number, or that there was a choice to
 make.
@@ -263,7 +273,8 @@ python -m bank                    # the functions against the keys
 python -m pytest tests            # the same, from a test file
 python -m bank.cross_check        # nine methods against other programs, on random data
 python -m bank.options --run      # what to write in each package to get each number
-python -m bank.page --run         # the R and the Python that the page gives away
+python -m bank.page --run         # the R and the Python that the exam gives away
+python -m bank.sheets --run       # and those that are only on the sheets
 python -m experiment.score        # judges the exchanges in runs/
 python -m experiment.summary      # the tables and the figure
 ```
@@ -282,7 +293,7 @@ the assistants: `python -m experiment.run --help`.
 | [bank/](bank) | The published numbers, the conventions and the laws, and the programs that check them |
 | [methods/](methods) | One function per method, which gives every number in its key |
 | [r/](r) | The keys from R, and what ten of its packages give by default |
-| [docs/](docs) | [The page](https://juantorres29.github.io/answer-key/), with the exam |
+| [docs/](docs) | [The page](https://juantorres29.github.io/answer-key/), with the exam and a sheet for each question |
 | [experiment/](experiment) | The study: requests, planted mistakes, judge |
 | [runs/](runs), [results/](results) | Every exchange, and what was counted |
 | [CANDIDATES.md](CANDIDATES.md) | Fifty-two methods that could come next, each with a number its source prints |
