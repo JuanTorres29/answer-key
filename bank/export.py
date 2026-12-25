@@ -11,7 +11,7 @@ import pathlib
 
 import numpy as np
 
-from .__main__ import METHODS, load
+from .check import load
 from .entries import ENTRIES
 
 FILE = pathlib.Path(__file__).resolve().parent.parent / ".cache" / "examples.json"
@@ -30,7 +30,7 @@ def plain(value):
 def main():
     out = {}
     for name, entry in ENTRIES.items():
-        arguments = list(inspect.signature(load(name, METHODS / f"{name}.py")).parameters)
+        arguments = list(inspect.signature(load(name)).parameters)
         out[name] = [
             {
                 "name": example.name,

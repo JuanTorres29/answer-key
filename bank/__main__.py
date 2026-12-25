@@ -4,30 +4,16 @@
     python -m bank kaplan_meier f.py    the function `kaplan_meier` defined in f.py
 """
 
-import importlib.util
-import pathlib
 import sys
 
 import numpy as np
 
-from .check import against_examples, against_laws, convention_of
+from .check import against_examples, against_laws, convention_of, load
 from .entries import ENTRIES
-
-METHODS = pathlib.Path(__file__).resolve().parent.parent / "methods"
-
-
-def load(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return getattr(module, name)
 
 
 def main(arguments):
-    if arguments:
-        jobs = [(arguments[0], pathlib.Path(arguments[1]))]
-    else:
-        jobs = [(name, METHODS / f"{name}.py") for name in ENTRIES]
+    jobs = [tuple(arguments[:2])] if arguments else [(name, None) for name in ENTRIES]
 
     wrong = 0
     for name, path in jobs:

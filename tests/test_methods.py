@@ -1,21 +1,11 @@
-"""Every function in methods/ agrees with the bank, and a wrong one does not."""
-
-import importlib.util
-import pathlib
+"""Every function in methods/ agrees with the bank, and one that does something else does not."""
 
 import pytest
+from statsmodels.duration.hazard_regression import PHReg
 
 from bank import agrees
+from bank.check import load
 from bank.entries import ENTRIES
-
-METHODS = pathlib.Path(__file__).resolve().parent.parent / "methods"
-
-
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, METHODS / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return getattr(module, name)
 
 
 @pytest.mark.parametrize("name", ENTRIES)
@@ -23,16 +13,28 @@ def test_method_agrees_with_the_bank(name):
     agrees(load(name), name)
 
 
+def cox(ties):
+    """The Cox regression of statsmodels, which does not give the likelihood ratio."""
+
+    def fit(time, event, X):
+        result = PHReg(time, X, status=event, ties=ties).fit()
+        return {"coef": result.params, "std_err": result.bse}
+
+    return fit
+
+
+def test_a_package_with_the_right_option_agrees():
+    agrees(cox("efron"), "cox_regression", only=["coef", "std_err"])
+
+
 def test_another_convention_is_reported():
-    """Cox regression with Breslow's ties, the default of several programs."""
-    from statsmodels.duration.hazard_regression import PHReg
-
-    def breslow(time, event, X):
-        fit = PHReg(time, X, status=event, ties="breslow").fit()
-        null = PHReg(time, X, status=event, ties="breslow").loglike(0 * fit.params)
-        return {"coef": fit.params, "std_err": fit.bse, "lr_statistic": 2 * (fit.llf - null)}
-
+    """Breslow's way with ties is what several programs do by default."""
     with pytest.raises(AssertionError) as failure:
-        agrees(breslow, "cox_regression")
+        agrees(cox("breslow"), "cox_regression", only=["coef", "std_err"])
     assert "coef is -1.509191, published -1.572125" in str(failure.value)
     assert "It follows another convention. Breslow's way with ties." in str(failure.value)
+
+
+def test_a_missing_output_is_reported():
+    with pytest.raises(AssertionError, match="does not give lr_statistic"):
+        agrees(cox("efron"), "cox_regression")

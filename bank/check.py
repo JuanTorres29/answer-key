@@ -1,5 +1,7 @@
 """Compares a function with what the bank knows about its method."""
 
+import importlib.util
+import pathlib
 import warnings
 import zlib
 
@@ -7,8 +9,28 @@ import numpy as np
 
 from .conventions import CONVENTIONS
 
+METHODS = pathlib.Path(__file__).resolve().parent.parent / "methods"
 REPEATS = 50          # random data sets on which each law is tried
 CLOSE = 1e-7          # laws are exact, up to floating point
+
+
+def load(name, path=None):
+    """The function `name` of a file, or that of methods/."""
+    spec = importlib.util.spec_from_file_location(name, path or METHODS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return getattr(module, name)
+
+
+def completed(function, method, only):
+    """A function that gives some outputs of a method, with the others from methods/."""
+    ours = load(method)
+
+    def both(*arguments):
+        theirs = function(*arguments)
+        return {**ours(*arguments), **{name: theirs[name] for name in only}}
+
+    return both
 
 
 def printed(text):
@@ -37,6 +59,9 @@ def against_examples(function, entry):
             got = call(function, example.arguments())
             got = example.pick(got) if example.pick else got
             for name, text in example.published.items():
+                if name not in got:
+                    problems.append(f"{example.name}: the function does not give {name}")
+                    continue
                 values = np.ravel(np.asarray(got[name], dtype=float))
                 texts = [text] if isinstance(text, str) else text
                 if len(values) != len(texts):
@@ -74,7 +99,7 @@ def against_laws(function, entry, repeats=REPEATS):
     return problems
 
 
-def convention_of(function, name, entry):
+def convention_of(function, name, entry, only=None):
     """The other accepted convention that gives what the function gives, or None."""
     for other in CONVENTIONS.get(name, []):
         try:
@@ -82,6 +107,8 @@ def convention_of(function, name, entry):
                 got = call(function, example.arguments())
                 expected = call(other.function, example.arguments())
                 for output, values in expected.items():
+                    if only and output not in only:
+                        continue
                     values, mine = np.ravel(values), np.ravel(np.asarray(got[output], float))
                     np.testing.assert_allclose(mine, values, rtol=1e-4, atol=1e-9)
             return other

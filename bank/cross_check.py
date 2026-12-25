@@ -15,7 +15,7 @@ from statsmodels.api import OLS
 from statsmodels.stats.contingency_tables import StratifiedTable
 from statsmodels.stats.meta_analysis import combine_effects
 
-from .__main__ import METHODS, load
+from .check import load
 from .entries import ENTRIES
 
 
@@ -94,7 +94,7 @@ OTHERS = [
 def main(repeats=200):
     for other in OTHERS:
         name = other.__name__
-        ours, rng = load(name, METHODS / f"{name}.py"), np.random.default_rng(7)
+        ours, rng = load(name), np.random.default_rng(7)
         worst, left_out = 0.0, 0
         for _ in range(repeats):
             arguments = ENTRIES[name].sample(rng)
