@@ -22,7 +22,7 @@ from .page import QUESTIONS, ROOT, Answer, Question, each, end, of, one_question
 DOCS = ROOT / "docs"
 SITE = "https://juantorres29.github.io/answer-key/"
 CODE = "https://github.com/JuanTorres29/answer-key"
-CHECK = "https://contra.com/s/ForeFQ2E-statistical-check-of-your-study-before-it-goes-out"
+WHY = "https://contra.com/s/Eer3XBNF-r-sas-or-stata-give-different-results-i-find-out-why"
 LETTERS = "ABCD"
 
 # ----- three questions that are not in the exam, because their data do not fit in it
@@ -656,7 +656,7 @@ def one_sheet(method):
   <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="{CODE}/blob/main/keys/{method}/ANSWER_KEY.md">its answer key</a>. <a href="{CODE}#use-it">One line in a test</a> compares your function with it.</p>
 
   <p class="note">The data, and one of these answers, as printed by <a href="{known["source"][1]}">{safe(known["source"][0])}</a>. {where_from(method)}If a number is wrong, <a href="{CODE}/issues/new">tell me</a>.</p>
-  <p class="note">Two programs in your study do not agree and you cannot find why? <a href="{CHECK}">I check studies before they go out</a>. Juan Torres, Bogotá.</p>
+  <p class="note">Your two numbers are not here? <a href="{WHY}">Send them to me</a> and I find out why, in two days and for $75. Juan Torres, Bogotá.</p>
 </article>
 
 <nav class="sheet" aria-labelledby="sheet-title">
