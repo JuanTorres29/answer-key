@@ -96,3 +96,9 @@ regression with ties, post-stratified means, two-way clustering and the one-year
 - The functions in `methods/` and the bank come from the same hands. What backs them is their
   agreement with the published numbers and, for nine of them, with lifelines, statsmodels and
   scipy (`python -m bank.cross_check`).
+
+## Changes after this date
+
+- 25 December 2026, with the first thirteen exchanges run: the published examples reach the
+  function as arrays and not as lists. A function that worked only with arrays was going to be
+  counted as not right for something the description does not say.

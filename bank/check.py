@@ -20,6 +20,8 @@ def printed(text):
 
 
 def _call(function, arguments):
+    # what the function is asked for is the method: every list arrives as an array
+    arguments = [np.array(a) if isinstance(a, list) else a for a in arguments]
     with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
         return function(*arguments)
