@@ -80,3 +80,6 @@ jobs:
 
       - name: The keys that can be used from R
         run: Rscript r/test_agrees.R
+
+      - name: The R and the Python that the page gives away
+        run: python -m bank.page --run

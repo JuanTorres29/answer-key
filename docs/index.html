@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every answer is right</title>
+<meta name="description" content="Nine statistical questions on published data, and 23 right answers. See which one your program gives, and what to write in it to get the others.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Every answer is right">
+<meta property="og:description" content="Nine statistical questions on published data, and 23 right answers. See which one your program gives, and what to write in it to get the others.">
+<meta property="og:url" content="https://juantorres29.github.io/answer-key/">
+<meta property="og:image" content="https://juantorres29.github.io/answer-key/cover.png">
+<meta property="og:image:alt" content="A test question with four answers, all of them marked and all of them right">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://juantorres29.github.io/answer-key/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='19' rx='13' ry='9' fill='%233e4045'/%3E%3Cpath d='M9 17l6 7L29 4' fill='none' stroke='%23c9181e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/schola-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/schola-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+
+<section class="exam" aria-labelledby="title">
+  <div class="booklet">
+    <h1 id="title">Every answer is right</h1>
+    <p class="lede">Nine questions on published data, 23 answers, and none of them is wrong. Each one is what an accepted version of the method gives. What is wrong is not to say which one you used.</p>
+    <div id="question"><noscript><p>The questions need JavaScript. Without it, <a href="https://github.com/JuanTorres29/answer-key/tree/main/keys">the keys</a> say the same.</p></noscript></div>
+  </div>
+
+  <aside class="sheet" aria-labelledby="sheet-title">
+    <header>
+      <h2 id="sheet-title">Answer sheet</h2>
+      <p>Fill in as many as you like.</p>
+    </header>
+    <ol id="rows"></ol>
+    <div class="own">
+      <h3><label for="own">Your own number</label></h3>
+      <p id="own-help">What did your program give for question <span id="own-for">1</span>?</p>
+      <input id="own" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="10" aria-describedby="own-help own-says">
+      <p id="own-says" role="status"></p>
+      <div id="digits" aria-hidden="true"></div>
+      <button type="button" id="erase">Erase the sheet</button>
+    </div>
+  </aside>
+</section>
+
+<section class="study" aria-labelledby="study-title">
+  <div class="text">
+    <h2 id="study-title">Whoever writes the key always passes</h2>
+    <p>When a coding assistant writes a function and then its tests, it sits the exam and writes the answer key. The tests agree with the function. They cannot say that your field expects another number, or that there was a choice to make.</p>
+    <p>I asked Claude Haiku 5.5 and Claude Sonnet 5.5 for 16 statistical functions and their tests, three times each, and compared every function with what other people had published.</p>
+    <p>With a short request, 21 of the 96 did not give the published result, and 16 of those follow another accepted convention. Only two of the 16 say that other programs give other numbers, or that the result still has to be confirmed. Nine passed all their own tests and were handed in as right.</p>
+    <p>With the key in hand, all 96 are right.</p>
+  </div>
+  <figure>
+    <table id="marks">
+      <caption>Each oval is one function</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">A short request</th><th scope="col">Every convention spelled out</th><th scope="col">The short request and the key</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row">Right</th><td>75 of 96</td><td>88 of 96</td><td>96 of 96</td></tr></tfoot>
+    </table>
+    <figcaption id="legend"></figcaption>
+  </figure>
+</section>
+
+<section class="say" aria-labelledby="say-title">
+  <h2 id="say-title">It knows, and it does not tell you</h2>
+  <p class="wide">I asked the same two about 29 calls of R, Python, SAS, Stata and SPSS. Haiku knew what 26 of them do by default. But when a colleague only asks how to do it, this is how often each one says that there was a choice:</p>
+  <div id="told"></div>
+  <div class="sentence">
+    <p>One more sentence in the request is enough:</p>
+    <blockquote id="sentence">Tell me also if other programs would give another number, and why.</blockquote>
+    <button type="button" class="copy" data-copy="#sentence">Copy the sentence</button>
+  </div>
+  <p class="wide">With it, they tell you that other numbers exist. To get the one you need, give them the key: asked what to add to match another program, Haiku went from 17 right answers to 29, and Sonnet from 27 to 29.</p>
+</section>
+
+<section class="use" aria-labelledby="use-title">
+  <h2 id="use-title">Put the key in your tests</h2>
+  <div class="ways">
+    <article>
+      <h3>In Python</h3>
+      <p>One line runs the published examples and the laws of a method on your function. If it follows another convention, it says which.</p>
+      <pre id="in-python">from bank import agrees
+
+def test_cox():
+    agrees(my_cox, "cox_regression")</pre>
+      <button type="button" class="copy" data-copy="#in-python">Copy it</button>
+    </article>
+    <article>
+      <h3>In R</h3>
+      <p>The published examples of nine methods, in one file and with nothing to install.</p>
+      <pre id="in-r">source("https://raw.githubusercontent.com/JuanTorres29/answer-key/main/r/agrees.R")
+
+agrees(my_cox, "cox_regression")</pre>
+      <button type="button" class="copy" data-copy="#in-r">Copy it</button>
+    </article>
+    <article>
+      <h3>With an assistant</h3>
+      <p>The folder of the keys is a skill. Copy it where your assistant keeps them, or paste the key of one method in any chat before you ask for the tests.</p>
+      <p><a href="https://github.com/JuanTorres29/answer-key/tree/main/keys">The 16 keys</a></p>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>The code, every exchange of the study and what it cannot say are <a href="https://github.com/JuanTorres29/answer-key">on GitHub</a>. If a number is wrong, or your program gives one that is not here, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
+  <p>We ran the R and the Python of this page. What it says of Stata, SAS and SPSS comes from their manuals.</p>
+  <p>Juan Torres, Bogotá. I also <a href="https://contra.com/s/ForeFQ2E-statistical-check-of-your-study-before-it-goes-out">check studies before they go out</a>.</p>
+</footer>
+
+<script src="keys.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
