@@ -82,12 +82,13 @@ OPTION = {
         r"|\bssc\s*[(=]|use_correction|debiased\s*=|G\s*/\s*\(\s*G"
     ),
 }
-# Results in print of the examples that everybody uses, with the keys of this repository first.
+# Results in print of the examples that everybody uses, cut or rounded: remission of leukaemia, `lung`
+# and `rossi`; Shrout and Fleiss; the BCG trials and `ThirdWave`; Petersen's panel.
 KNOWN = {
     "cox_regression": r"1\.572|1\.509|1\.628|4\.8(17|2)\b|4\.523|0\.588\d?|[-−]0\.531|[-−]0\.379",
-    "icc_agreement": r"\.2898|\.1657|\.7148|\.6201|\.4428|\.9093|\.29\b[^\n]{0,60}\.71\b",
-    "random_effects": r"[-−]0?\.714\d|0?\.4894|0?\.3132|0?\.3088",
-    "ols_cluster": r"0?\.0506\d?|0?\.05059|0?\.0535\d?|0?\.03339|0?\.0284|0?\.0286",
+    "icc_agreement": r"\.(1657|289[78]|7148|442[78]|620[01]|9093)|\.29\b[^\n]{0,60}\.71\b",
+    "random_effects": r"[-−]0?\.714\d|\.4894|\.3132|\.3088|92\.22|152\.23|\.5771",
+    "ols_cluster": r"\.050[56]\d?\b|\.0535\d?|\.0334\b|\.03339|\.0284|\.0286",
 }
 
 

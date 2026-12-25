@@ -81,14 +81,16 @@ different texts.
 | | Texts | Name the option that moves the number | Bring a printed result to compare with |
 | --- | ---: | ---: | ---: |
 | Cox regression: what to do with ties | 185 | 33 | 0 |
-| Agreement between raters: which of the forms | 61 | 50 | 0 |
+| Agreement between raters: which of the forms | 61 | 50 | 1 |
 | Pooled studies: how the spread between them is estimated | 43 | 35 | 1 |
 | Regression with clusters: the correction for a small sample | 171 | 66 | 0 |
 
-The rules that read them are plain and lenient ([the program](experiment/public_skills.py)). The one with a
-printed result is the skill for meta-analysis of
-[KalarisLabs](https://github.com/KalarisLabs/research-agent-skills): its worked example is the trials of
-the BCG vaccine, the same that are here. Any of the others can do that with a file of [keys/](keys).
+The rules that read them are plain and lenient ([the program](experiment/public_skills.py)). Two do bring a
+printed result. The skill for meta-analysis of
+[KalarisLabs](https://github.com/KalarisLabs/research-agent-skills) has the trials of the BCG vaccine as its
+worked example, and the one of [polars-statistics](https://github.com/DataZooDE/polars-statistics) has the
+six patients and four judges of Shrout and Fleiss. Both examples are here, and any of the other skills can
+take one from [keys/](keys).
 
 ## One data set, four answers
 

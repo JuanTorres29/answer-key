@@ -1,6 +1,6 @@
 method,texts,repositories,name_the_option,bring_a_known_result
 cox_regression,185,117,33,0
-icc_agreement,61,40,50,0
+icc_agreement,61,40,50,1
 random_effects,43,33,35,1
 ols_cluster,171,81,66,0
-any of the four,424,207,,1
+any of the four,424,207,,2
