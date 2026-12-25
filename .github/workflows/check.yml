@@ -53,10 +53,15 @@ jobs:
           path: .cache
           key: data-${{ hashFiles('bank/data.py') }}
 
-      - name: What eight packages give by default
+      - name: What eight packages give by default, and whether they follow the laws
         run: |
           python -m bank.packages
           git diff --exit-code results/packages.csv
+
+      - name: How often one of them goes below zero
+        run: |
+          python -m experiment.below_zero
+          git diff --exit-code results/below_zero.csv
 
       - name: What to write in them to get the other numbers
         run: python -m bank.options --run

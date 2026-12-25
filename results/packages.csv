@@ -1,24 +1,24 @@
-method,package,version,agrees,example,output,default_gives,published,why,option
-kaplan_meier,statsmodels,0.15.0,1,,,,,,
-kaplan_meier,lifelines,0.30.0,1,,,,,,
-logrank_test,statsmodels,0.15.0,1,,,,,,
-logrank_test,lifelines,0.30.0,1,,,,,,
-logrank_test,scikit-survival,0.28.0,1,,,,,,
-cox_regression,statsmodels,0.15.0,0,"Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",coef,-1.509191,-1.572125,"ties handled by Breslow's method, not by Efron's",ties='efron'
-cox_regression,lifelines,0.30.0,1,,,,,,
-cox_regression,scikit-survival,0.28.0,0,"Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",coef,-1.509191,-1.572125,"ties handled by Breslow's method, not by Efron's",ties='efron'
-random_effects,statsmodels,0.15.0,0,"Six studies of Borenstein et al. (2009), chapter 14",tau2,0.0227129,0.0373,"variance between studies by Paule and Mandel, not by DerSimonian and Laird",method_re='dl'
-mantel_haenszel,statsmodels,0.15.0,1,,,,,,
-stratified_mean,samplics,0.6.1,1,,,,,,
-cluster_mean,samplics,0.6.1,1,,,,,,
-ols_cluster,statsmodels,0.15.0,1,,,,,,
-ols_cluster,linearmodels,7.1,0,"Petersen's test data, clustered by year",std_err,0.02218437,0.0234,no small-sample factor,debiased=True
-ols_cluster,pyfixest,0.70.1,1,,,,,,
-ols_two_way_cluster,statsmodels,0.15.0,1,,,,,,
-ols_two_way_cluster,linearmodels,7.1,0,"Petersen's test data, clustered by firm and by year",std_err,0.05245446,0.0536,no small-sample factor,debiased=True
-ols_two_way_cluster,pyfixest,0.70.1,0,"Petersen's test data, clustered by firm and by year",std_err,0.06806695,0.0651,"one small-sample factor for the three parts, that of the grouping with fewer groups",ssc={'G_df': 'conventional'}
-newey_west,statsmodels,0.15.0,0,"Computer usage (Stata's idle2), 3 lags",std_err,6.112493,6.327031,no small-sample factor,use_correction=True
-newey_west,linearmodels,7.1,0,"Computer usage (Stata's idle2), 3 lags",std_err,6.112493,6.327031,no small-sample factor,debiased=True
-mack_chain_ladder,chainladder,0.10.1,0,Triangle of the Reinsurance Association of America,`std_err`,142.9317,206,"last variance parameter extrapolated by log-linear regression, not by Mack's rule",sigma_interpolation='mack'
-benjamini_hochberg,scipy,1.18.1,1,,,,,,
-benjamini_hochberg,statsmodels,0.15.0,1,,,,,,
+method,package,version,agrees,example,output,default_gives,published,why,option,breaks
+kaplan_meier,statsmodels,0.15.0,1,,,,,,,
+kaplan_meier,lifelines,0.30.0,1,,,,,,,
+logrank_test,statsmodels,0.15.0,1,,,,,,,
+logrank_test,lifelines,0.30.0,1,,,,,,,
+logrank_test,scikit-survival,0.28.0,1,,,,,,,
+cox_regression,statsmodels,0.15.0,0,"Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",coef,-1.509191,-1.572125,"ties handled by Breslow's method, not by Efron's",ties='efron',
+cox_regression,lifelines,0.30.0,1,,,,,,,
+cox_regression,scikit-survival,0.28.0,0,"Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",coef,-1.509191,-1.572125,"ties handled by Breslow's method, not by Efron's",ties='efron',
+random_effects,statsmodels,0.15.0,0,"Six studies of Borenstein et al. (2009), chapter 14",tau2,0.0227129,0.0373,"variance between studies by Paule and Mandel, not by DerSimonian and Laird",method_re='dl',"If every study reports the same effect, `mean` is that effect, `tau2` and `q` are 0 and `std_err` is 1 / sqrt(sum(1 / v))."
+mantel_haenszel,statsmodels,0.15.0,1,,,,,,,
+stratified_mean,samplics,0.6.1,1,,,,,,,
+cluster_mean,samplics,0.6.1,1,,,,,,,
+ols_cluster,statsmodels,0.15.0,1,,,,,,,
+ols_cluster,linearmodels,7.1,0,"Petersen's test data, clustered by year",std_err,0.02218437,0.0234,no small-sample factor,debiased=True,
+ols_cluster,pyfixest,0.70.1,1,,,,,,,
+ols_two_way_cluster,statsmodels,0.15.0,1,,,,,,,
+ols_two_way_cluster,linearmodels,7.1,0,"Petersen's test data, clustered by firm and by year",std_err,0.05245446,0.0536,no small-sample factor,debiased=True,
+ols_two_way_cluster,pyfixest,0.70.1,0,"Petersen's test data, clustered by firm and by year",std_err,0.06806695,0.0651,"one small-sample factor for the three parts, that of the grouping with fewer groups",ssc={'G_df': 'conventional'},
+newey_west,statsmodels,0.15.0,0,"Computer usage (Stata's idle2), 3 lags",std_err,6.112493,6.327031,no small-sample factor,use_correction=True,
+newey_west,linearmodels,7.1,0,"Computer usage (Stata's idle2), 3 lags",std_err,6.112493,6.327031,no small-sample factor,debiased=True,
+mack_chain_ladder,chainladder,0.10.1,0,Triangle of the Reinsurance Association of America,`std_err`,142.9317,206,"last variance parameter extrapolated by log-linear regression, not by Mack's rule",sigma_interpolation='mack',
+benjamini_hochberg,scipy,1.18.1,1,,,,,,,
+benjamini_hochberg,statsmodels,0.15.0,1,,,,,,,

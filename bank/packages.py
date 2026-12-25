@@ -7,6 +7,9 @@ A number that differs is not an error of the package: it follows another convent
 same method. It is here because the name of the method does not say which one, and a test
 written from memory does not either. For each package that differs we also give the option
 that brings back the published number, and check that it does.
+
+With that option a package follows the convention of the key, so the laws of the method have to
+hold too. If one of them does not, the package has an error, and not another convention.
 """
 
 import csv
@@ -17,7 +20,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .check import printed
+from .check import against_laws, completed, load, printed
 from .entries import ENTRIES
 
 REPORT = pathlib.Path(__file__).resolve().parent.parent / "results" / "packages.csv"
@@ -150,8 +153,9 @@ def _ols_pyfixest(y, X, groups, ssc=None, **options):
 
     if ssc:
         options["ssc"] = pyfixest.ssc(**ssc)
-    table = pd.DataFrame({"y": y, "x": X[:, 1], **groups})
-    fit = pyfixest.feols("y ~ x", table, **options)
+    covariates = {f"x{i}": X[:, i] for i in range(1, X.shape[1])}
+    table = pd.DataFrame({"y": y, **covariates, **groups})
+    fit = pyfixest.feols(f"y ~ {' + '.join(covariates) or 1}", table, **options)
     return {"coef": fit.coef().to_numpy(), "std_err": fit.se().to_numpy()}
 
 
@@ -262,6 +266,23 @@ CALLS = [
 ]
 
 
+# The packages that break a law, and where it is told.
+BROKEN = {
+    ("random_effects", "statsmodels"): "https://github.com/statsmodels/statsmodels/issues/10520",
+}
+
+
+def broken(method, call, **options):
+    """The laws that a package does not follow. Our function fills in what it does not give."""
+    entry = ENTRIES[method]
+
+    def theirs(*arguments):
+        return call(*arguments, **options)
+
+    outputs = theirs(*entry.examples[0].arguments())
+    return against_laws(completed(theirs, load(method), outputs), entry)
+
+
 def compare(method, call, **options):
     """The published number that the package is farthest from, or None if it gives them all.
 
@@ -288,14 +309,19 @@ def compare(method, call, **options):
 def main():
     rows = []
     for method, package, call, *known in CALLS:
+        version = importlib.metadata.version(package)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             worst = compare(method, call)
             if bool(worst) != bool(known):
                 raise SystemExit(f"{method}, {package}: this file says otherwise")
-            if known and compare(method, call, **known[1]):
+            options = known[1] if known else {}
+            if known and compare(method, call, **options):
                 raise SystemExit(f"{method}, {package}: that option is not enough")
-        version = importlib.metadata.version(package)
+            laws = broken(method, call, **options)
+            if bool(laws) != ((method, package) in BROKEN):
+                now = f"it breaks this: {' '.join(laws)}" if laws else "it no longer breaks a law"
+                raise SystemExit(f"{method}, {package} {version}: {now}. BROKEN says otherwise")
         row = {"method": method, "package": package, "version": version, "agrees": int(not worst)}
         for name in ("example", "output", "default_gives", "published", "why", "option"):
             row[name] = ""
@@ -303,11 +329,14 @@ def main():
             _, row["example"], row["output"], value, row["published"] = worst
             row["default_gives"] = f"{value:.7g}"
             row["why"] = known[0]
-            row["option"] = ", ".join(f"{k}={v!r}" for k, v in known[1].items())
+            row["option"] = ", ".join(f"{k}={v!r}" for k, v in options.items())
+        row["breaks"] = " ".join(laws)
         rows.append(row)
         said = "agrees"
         if worst:
             said = f"{row['output']} {row['default_gives']}, published {row['published']}"
+        if laws:
+            said += f". It breaks a law: {row['breaks']}"
         print(f"{method:20} {package:16} {version:8} {said}")
     REPORT.parent.mkdir(exist_ok=True)
     with open(REPORT, "w", newline="", encoding="utf-8") as file:

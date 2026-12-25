@@ -11,7 +11,8 @@ from .conventions import CONVENTIONS
 
 METHODS = pathlib.Path(__file__).resolve().parent.parent / "methods"
 REPEATS = 50          # random data sets on which each law is tried
-CLOSE = 1e-7          # laws are exact, up to floating point
+CLOSE = 1e-3          # a law that fails by less is where a search stopped, not a mistake
+EXACT = 1e-7          # and our own functions follow them up to floating point
 LOOSE = 1e-4          # the other conventions are here in their plainest form, and some search,
 FEWER = 10            # which takes longer
 

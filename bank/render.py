@@ -16,6 +16,7 @@ from . import data
 from .check import call, printed
 from .conventions import CONVENTIONS, FOLLOWS
 from .entries import ENTRIES
+from .options import WARNINGS
 from .options import rows as options
 
 KEYS = pathlib.Path(__file__).resolve().parent.parent / "keys"
@@ -122,7 +123,7 @@ def programs(name):
         if missing := [label[place] for place in label if place not in known]:
             others.append(f"{_listed(missing)}: no option")
         text += f"| {where} | `{code}` | {label[plain['place']]} | {'. '.join(others)} |\n"
-    return text
+    return text + (f"\n{WARNINGS[name]}\n" if name in WARNINGS else "")
 
 
 def conventions(name):

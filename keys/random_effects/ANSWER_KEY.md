@@ -36,6 +36,8 @@ We ran the calls of R and Python on the published examples. What is said of Stat
 | Python, statsmodels | `combine_effects(effect, variance)` | 2 | This key: `method_re="dl"`. 1: no option |
 | Stata | `meta summarize` | 1 | This key: `random(dlaird)`. 2: `random(ebayes)` |
 
+Careful with `method_re="dl"` in statsmodels 0.12 to 0.15.0. When the studies differ less than chance alone would make them differ, the variance between studies of this method is 0, and there it comes out negative. `sd_eff_w_re` is then wrong, nine times in ten too small, or nan, and as a rule nothing warns of it. Look at `tau2`: if it is below 0, the right answer is that of the fixed effect, `mean_effect_fe` and `sd_eff_w_fe`. It was [reported and corrected](https://github.com/statsmodels/statsmodels/issues/10520) in October 2026, and on 25 December there was still no version with the correction.
+
 ## Laws: true for any data
 
 1. If every study reports the same effect, `mean` is that effect, `tau2` and `q` are 0 and `std_err` is 1 / sqrt(sum(1 / v)).
