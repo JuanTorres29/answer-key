@@ -105,7 +105,7 @@ LAST = "The last variance {}."
 
 QUESTIONS = {
     "cox_regression": Question(
-        ask="In 1972 David Cox presented his regression with 42 patients who had leukaemia. Half "
+        ask="In 1972, David Cox presented his regression with 42 patients who had leukemia. Half "
             "of them took the drug 6-MP, and several relapsed in the same week. What is the "
             "coefficient of the drug?",
         output="the coefficient", decimals=3,

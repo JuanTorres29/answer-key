@@ -4,7 +4,7 @@
   "follows": "The error is that of the curve itself, by Greenwood's formula, as Stata and the `summary` of R print it.",
   "examples": [
    {
-    "name": "Remission of leukaemia on 6-MP (Freireich et al., 1963)",
+    "name": "Remission of leukemia on 6-MP (Freireich et al., 1963)",
     "arguments": {
      "time": [
       6,
@@ -280,7 +280,7 @@
   "follows": "Efron's way with ties, as R and lifelines do unless told otherwise.",
   "examples": [
    {
-    "name": "Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",
+    "name": "Remission of leukemia (Freireich et al., 1963; analyzed in Cox, 1972)",
     "arguments": {
      "time": [
       6,

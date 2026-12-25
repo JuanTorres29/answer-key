@@ -3,7 +3,7 @@ const KEYS = {
   {
    "id": "cox_regression",
    "name": "Cox regression",
-   "ask": "In 1972 David Cox presented his regression with 42 patients who had leukaemia. Half of them took the drug 6-MP, and several relapsed in the same week. What is the coefficient of the drug?",
+   "ask": "In 1972, David Cox presented his regression with 42 patients who had leukemia. Half of them took the drug 6-MP, and several relapsed in the same week. What is the coefficient of the drug?",
    "why": "Patients who relapse in the same week are tied, and the method needs to know who went first. Nobody does, so each way fills the gap with a rule of its own. With no ties, the four answers are the same.",
    "source": [
     "G. Rodríguez",

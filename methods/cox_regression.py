@@ -11,7 +11,7 @@ def cox_regression(time, event, X):
     X      covariates, one row per subject and one column per covariate (no column of ones)
 
     A subject censored at time t is still at risk at t. The partial likelihood is
-    maximised with Newton's method.
+    maximized with Newton's method.
 
     Returns a dict with
       coef          the coefficients (logarithms of the hazard ratios)

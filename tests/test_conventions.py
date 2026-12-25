@@ -66,7 +66,7 @@ def test_a_package_that_differs_follows_one_of_them(row):
 
 @pytest.mark.parametrize("method", ENTRIES)
 def test_each_one_is_told_from_the_others(method):
-    """A function that follows a convention is recognised, and no two are the same."""
+    """A function that follows a convention is recognized, and no two are the same."""
     for convention in CONVENTIONS[method]:
         assert convention_of(convention.function, method, ENTRIES[method]) is convention
 

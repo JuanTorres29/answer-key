@@ -110,7 +110,7 @@ take one from [keys/](keys).
 
 ## One data set, four answers
 
-In 1972 David Cox presented the regression that carries his name with a trial on leukaemia. Fitted
+In 1972, David Cox presented the regression that carries his name with a trial on leukemia. Fitted
 today, the same 42 patients give this:
 
 | Patients who relapsed in the same week | Coefficient | Who does it, unless told otherwise |
@@ -152,8 +152,8 @@ def test_cox():
 This one fails, and says why:
 
 ```
-- Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972): coef is -1.509191, published -1.572125
-- Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972): std_err is 0.4095644, published 0.4124
+- Remission of leukemia (Freireich et al., 1963; analyzed in Cox, 1972): coef is -1.509191, published -1.572125
+- Remission of leukemia (Freireich et al., 1963; analyzed in Cox, 1972): std_err is 0.4095644, published 0.4124
 - It follows another convention. Breslow's way with ties. Stata, SAS, statsmodels and scikit-survival do it, unless told otherwise.
 - If that is the one you want, write it down: convention="Breslow's way with ties"
 ```
@@ -298,7 +298,7 @@ the assistants: `python -m experiment.run --help`.
 | [runs/](runs), [results/](results) | Every exchange, and what was counted |
 | [CANDIDATES.md](CANDIDATES.md) | Fifty-two methods that could come next, each with a number its source prints |
 
-The code is under the [MIT licence](LICENSE), and the keys are in the public domain
+The code is under the [MIT license](LICENSE), and the keys are in the public domain
 ([CC0](keys/LICENSE)). Found a number that is wrong, or a method that should be here?
 [Open an issue](https://github.com/JuanTorres29/answer-key/issues).
 

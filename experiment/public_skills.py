@@ -82,7 +82,7 @@ OPTION = {
         r"|\bssc\s*[(=]|use_correction|debiased\s*=|G\s*/\s*\(\s*G"
     ),
 }
-# Results in print of the examples that everybody uses, cut or rounded: remission of leukaemia, `lung`
+# Results in print of the examples that everybody uses, cut or rounded: remission of leukemia, `lung`
 # and `rossi`; Shrout and Fleiss; the BCG trials and `ThirdWave`; Petersen's panel.
 KNOWN = {
     "cox_regression": r"1\.572|1\.509|1\.628|4\.8(17|2)\b|4\.523|0\.588\d?|[-−]0\.531|[-−]0\.379",
