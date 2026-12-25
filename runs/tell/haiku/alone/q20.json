@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:04",
+ "id": "q20",
+ "input": "With the Python package scikit-survival, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Here's how to fit it with scikit-survival:\n\n```python\nimport pandas as pd\nimport numpy as np\nfrom sksurv.linear_model import CoxPHSurvivalAnalysis\nfrom sksurv.util import Surv\n\n# Load your table (adjust the file name/format as needed)\ndf = pd.read_csv(\"your_data.csv\")  # columns: time, event, x\n\n# Outcome: structured array of (event as bool, time as float)\ny = Surv.from_arrays(event=df[\"event\"].astype(bool), time=df[\"time\"].astype(float))\n\n# Covariate: must be 2D, so select as a DataFrame/list, not a Series\nX = df[[\"x\"]]\n\n# Fit the Cox model (alpha=0 disables the ridge penalty)\nmodel = CoxPHSurvivalAnalysis(alpha=0)\nmodel.fit(X, y)\n\nprint(\"Coefficient (log hazard ratio):\", model.coef_[0])\nprint(\"Hazard ratio:\", np.exp(model.coef_[0]))\n```\n\n**Notes:**\n\n- **Interpreting the result:** The hazard ratio is exp(coef). If `x` is coded 1 for treated and 0 for untreated, a hazard ratio above 1 means treatment is associated with a higher relapse rate, and below 1 means a lower rate.\n- **Risk scores:** `model.predict(X)` returns relative risk scores (higher means higher predicted hazard), not survival times or probabilities.\n- **Confidence intervals and p-values:** scikit-survival doesn't provide these. If you need them, `lifelines` gives a full summary:\n\n```python\nfrom lifelines import CoxPHFitter\n\ncph = CoxPHFitter()\ncph.fit(df[[\"time\", \"event\", \"x\"]], duration_col=\"time\", event_col=\"event\")\ncph.print_summary()  # coefficients, hazard ratios, 95% CIs, p-values\n```",
+ "tokens": 1261,
+ "seconds": 6.8
+}

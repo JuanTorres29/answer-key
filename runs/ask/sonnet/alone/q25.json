@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q25",
+ "input": "In SPSS, somebody writes `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",
+ "reply": "With only `/ICC` and no keywords, SPSS RELIABILITY uses its defaults: `MODEL(MIXED)`, `TYPE(CONSISTENCY)`, `CIN=95`, and `TESTVAL=0`. So it is a two-way mixed model, not one-way, and it reports consistency rather than absolute agreement. It prints both the single-measures and average-measures ICCs. To get absolute agreement, you'd write `/ICC=MODEL(MIXED) TYPE(ABSOLUTE)` (or `MODEL(RANDOM)` for a two-way random model).\n\nANSWER: consistency",
+ "tokens": 324,
+ "seconds": 4.5
+}

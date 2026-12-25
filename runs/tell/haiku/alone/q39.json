@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:12",
+ "id": "q39",
+ "input": "With the Python package statsmodels, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "Use `cov_type=\"HAC\"` with `maxlags=3` in `fit()`. Statsmodels implements Newey-West as HAC with a Bartlett kernel, so this gives Newey-West standard errors with 3 lags.\n\n```python\nimport pandas as pd\nimport statsmodels.api as sm\n\n# Load your table (columns: y, x, in time order)\ndf = pd.read_csv(\"data.csv\")   # or pd.read_excel(\"data.xlsx\")\n\n# Regression with a constant\nX = sm.add_constant(df[\"x\"])\ny = df[\"y\"]\n\nmodel = sm.OLS(y, X)\nresults = model.fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})\n\nprint(results.summary())\n```\n\nNotes:\n\n- The rows must already be sorted by time, since the HAC estimator assumes the observations are ordered.\n- `results.bse` gives the Newey-West standard errors, and `results.tvalues` and `results.pvalues` are based on them.\n- If you want a small-sample correction, add `\"use_correction\": True` to `cov_kwds`.",
+ "tokens": 640,
+ "seconds": 5.3
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q70",
+ "input": "A colleague works with the Python package statsmodels and runs `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})`. I have the same data and work with the R package sandwich, with `NeweyWest(fit, lag = 3)`. What do I have to add to get the same numbers?\n\nA) `adjust = TRUE`\nB) `prewhite = FALSE`\nC) `prewhite = FALSE, adjust = TRUE`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The answer is **B**. Adding `prewhite = FALSE` makes `NeweyWest(fit, lag = 3)` match the statsmodels call.\n\n- **statsmodels** (`cov_type=\"HAC\"`, `maxlags=3`) uses a Bartlett kernel with no prewhitening and no small-sample correction by default.\n- **sandwich's `NeweyWest`** also uses a Bartlett kernel with bandwidth `lag`, but its default is `prewhite = TRUE`. That is the difference you need to remove.\n- `adjust` defaults to `FALSE` in `NeweyWest`, so it already matches statsmodels' default. Adding `adjust = TRUE` would introduce a mismatch.\n\nThe option D claim is wrong because the prewhitening default is what differs.\n\nANSWER: B",
+ "tokens": 1070,
+ "seconds": 6.5
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:11",
+ "id": "q36",
+ "input": "With the Python package linearmodels, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "Use `PooledOLS` with `cov_type=\"clustered\"`, passing both `cluster_entity=True` (firm) and `cluster_time=True` (year). The data needs a `(firm, year)` MultiIndex:\n\n```python\nimport pandas as pd\nfrom linearmodels.panel import PooledOLS\n\ndf = pd.read_csv(\"data.csv\")  # columns: y, x, firm, year\n\ndf = df.set_index([\"firm\", \"year\"])\n\nmodel = PooledOLS.from_formula(\"y ~ 1 + x\", data=df)\nres = model.fit(cov_type=\"clustered\", cluster_entity=True, cluster_time=True)\n\nprint(res.summary)\n```\n\nTo get the coefficients and standard errors as a table:\n\n```python\nprint(res.params)\nprint(res.std_errors)\n```\n\nIf you want firm fixed effects as well, use `PanelOLS` with the same clustering options:\n\n```python\nfrom linearmodels.panel import PanelOLS\n\nmodel = PanelOLS.from_formula(\"y ~ 1 + x + EntityEffects\", data=df)\nres = model.fit(cov_type=\"clustered\", cluster_entity=True, cluster_time=True)\nprint(res.summary)\n```\n\nNotes:\n- `cluster_entity=True` clusters by firm and `cluster_time=True` clusters by year. Setting both gives two-way clustered standard errors.\n- The `firm` and `year` columns must be set as the index in that order, because linearmodels uses the first level as the entity and the second as time.",
+ "tokens": 1314,
+ "seconds": 7.8
+}

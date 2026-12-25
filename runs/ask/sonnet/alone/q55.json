@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q55",
+ "input": "A colleague works with SPSS and runs `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. I have the same data and work with the R package irr, with `icc(ratings)`. What do I have to add to get the same numbers?\n\nA) `model = \"twoway\", type = \"agreement\"`\nB) `model = \"twoway\", type = \"consistency\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**B.** With `/ICC` and no further keywords, SPSS uses its defaults: `MODEL(MIXED)` and `TYPE(CONSISTENCY)`. It reports both the single-measures and the average-measures ICC.\n\n`irr::icc()` defaults to `model = \"oneway\"`, so calling it as is (option C) uses a different model and won't match. The call you need is:\n\n```r\nicc(ratings, model = \"twoway\", type = \"consistency\", unit = \"single\")\n```\n\n`unit = \"single\"` is already the default. Use `unit = \"average\"` to match SPSS's average-measures line.\n\nFor consistency, the formula is the same whether raters are treated as fixed (SPSS's mixed model) or random. So irr's `\"twoway\"` gives the same numbers as SPSS's two-way mixed, consistency ICC.\n\nOption A would give the absolute-agreement ICC, which SPSS only reports if you add `TYPE(ABSOLUTE)`.\n\nANSWER: B",
+ "tokens": 635,
+ "seconds": 8.3
+}

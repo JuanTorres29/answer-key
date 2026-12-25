@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:08",
+ "id": "q27",
+ "input": "With the Python package statsmodels, how do I pool my studies in a random-effects meta-analysis? My table has the columns effect and variance, one row per study. Give me the code.",
+ "reply": "Use `statsmodels.stats.meta_analysis.combine_effects`. It computes both fixed-effect and random-effects pooled estimates.\n\n```python\nimport pandas as pd\nfrom statsmodels.stats.meta_analysis import combine_effects\n\n# df has one row per study, with columns \"effect\" and \"variance\"\n# df = pd.read_csv(\"studies.csv\")\n\nres = combine_effects(\n    df[\"effect\"],\n    df[\"variance\"],\n    method_re=\"iterated\",   # Paule-Mandel; use \"dl\" (or \"chi2\") for DerSimonian-Laird\n    row_names=df.index.astype(str),  # or a study-name column, e.g. df[\"study\"]\n    use_t=False,            # set True for t-based CIs\n    alpha=0.05,\n)\n\n# Table with per-study results plus the pooled rows\n# (fixed effect and random effect, with CIs and weights)\nprint(res.summary_frame())\n\n# Key random-effects quantities\nprint(\"Pooled RE effect:\", res.mean_effect_re)\nprint(\"SE of pooled RE: \", res.sd_eff_w_re)\nprint(\"tau^2:           \", res.tau2)\nprint(\"Q:\", res.q, \" I^2:\", res.i2, \" H^2:\", res.h2)\n\n# Forest plot\nfig = res.plot_forest()\n```\n\n- `variance` must be the squared standard error of each study's effect, not the SD. If you only have SEs, use `df[\"se\"]**2`.\n- `method_re` picks the between-study variance (tau²) estimator. `\"iterated\"` or `\"pm\"` gives Paule-Mandel, and `\"chi2\"` or `\"dl\"` gives DerSimonian-Laird.\n- The summary frame includes `\"fixed effect\"` and `\"random effect\"` rows, so you can take the pooled random-effects CI from there:\n\n```python\nsf = res.summary_frame()\nprint(sf.loc[\"random effect\"])\n```\n\n- By default the CIs use normal quantiles. With few studies, `use_t=True` is more conservative.\n- The function doesn't apply the Hartung-Knapp adjustment. If you need it, you'll have to compute it manually or use another package.",
+ "tokens": 1109,
+ "seconds": 10.0
+}

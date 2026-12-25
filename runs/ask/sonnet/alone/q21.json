@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q21",
+ "input": "In SAS, somebody writes `PROC PHREG; MODEL time*event(0) = x;` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "In SAS PROC PHREG, the default `TIES=` option is `BRESLOW`. With no `TIES=` specified in the MODEL statement, subjects who have the event at the same time (tied event times) are handled using Breslow's approximation to the partial likelihood. In this method, every tied event at a given time uses the full risk set at that time, without adjusting for the other tied events being removed, so the denominator is the same for all tied events at that time.\n\nEfron's method (`TIES=EFRON`) and the exact methods (`TIES=EXACT` or `TIES=DISCRETE`) must be requested explicitly.\n\nANSWER: Breslow",
+ "tokens": 214,
+ "seconds": 3.8
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:13",
+ "id": "q40",
+ "input": "With the Python package linearmodels, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "```python\nimport pandas as pd\nimport statsmodels.api as sm\nfrom linearmodels import OLS\n\n# df has columns y and x, sorted by time\nexog = sm.add_constant(df[\"x\"])          # adds the intercept column \"const\"\n\nres = OLS(df[\"y\"], exog).fit(\n    cov_type=\"kernel\",    # HAC covariance\n    kernel=\"bartlett\",    # Newey-West uses the Bartlett kernel\n    bandwidth=3,          # 3 lags\n)\n\nprint(res.summary)\n```\n\nOr with a formula:\n\n```python\nfrom linearmodels.iv import IV2SLS\n\nres = IV2SLS.from_formula(\"y ~ 1 + x\", data=df).fit(\n    cov_type=\"kernel\", kernel=\"bartlett\", bandwidth=3\n)\nprint(res.summary)\n```\n\nNotes:\n\n- **Bandwidth:** In linearmodels, `bandwidth=3` with the Bartlett kernel includes lags 0 through 3, with weights 1 − j/4. This matches Newey-West with 3 lags (the same as `maxlags=3` in statsmodels). If you omit `bandwidth`, linearmodels picks one automatically from the sample size.\n- **Ordering:** The HAC estimator assumes the rows are in time order, which you said they are. If the index isn't already sorted, run `df = df.sort_index()` (or sort by your date column) first.\n- **Small-sample correction:** By default linearmodels does not apply a degrees-of-freedom adjustment (`debiased=False`) and reports z-statistics. For a small-sample correction with t-statistics, pass `debiased=True` to `.fit(...)`. That will differ slightly from statsmodels' `cov_type=\"HAC\"` output, which uses a similar small-sample option (`use_correction`).\n- **Results:** Use `res.std_errors` for the standard errors, `res.tstats` for the t-statistics, and `res.params` for the coefficients.",
+ "tokens": 1353,
+ "seconds": 12.3
+}

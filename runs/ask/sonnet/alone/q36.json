@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q36",
+ "input": "In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=\"clustered\", clusters=g_and_h)` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "With `debiased` left at its default (`False`), the clustered covariance in linearmodels applies no few-groups (G/(G−1)) correction to any of the three parts. I'm answering from my memory of `ClusteredCovariance` in `linearmodels/iv/covariance.py`, not from running the code or reading the source here.\n\nThe covariance is built from the three meat terms: the first grouping, the second grouping, and their intersection. These are combined as first + second − both. Each term is a plain sum of cluster-level score outer products. Nothing in that step multiplies a term by a factor based on its own number of groups.\n\nThe only small-sample option is `debiased`, which is `False` unless you set it. Even when it is on, I recall it as a degrees-of-freedom adjustment, not a separate few-groups factor for each term.\n\nANSWER: none",
+ "tokens": 994,
+ "seconds": 10.3
+}

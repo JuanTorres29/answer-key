@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q36",
+ "input": "In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=\"clustered\", clusters=g_and_h)` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "The most likely answer is **one for each**, but I'm working from memory of linearmodels' source and couldn't check it against the installed version.\n\nFor multiway clustering, linearmodels builds the covariance from the three clustered pieces (by the first grouping, by the second, and by the intersection of both) and combines them with the usual inclusion-exclusion sum. Each piece is computed by the same clustered-covariance routine, which applies its own small-sample scaling based on the number of groups in that particular clustering. So the first grouping gets a factor based on its count of groups, the second gets one based on its count, and the joint grouping gets one based on its count of unique pairs.\n\nTo confirm, you could inspect `linearmodels/shared/covariance.py` in your installed version, or compare the output against a manual computation of the three pieces.\n\nANSWER: one for each",
+ "tokens": 1814,
+ "seconds": 9.8
+}

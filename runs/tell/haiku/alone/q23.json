@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:06",
+ "id": "q23",
+ "input": "With the R package irr, how do I get the intraclass correlation of four judges who scored the same subjects? My table has one row per subject and one column per judge. Give me the code.",
+ "reply": "Use `icc()` from `irr`. Your table already has the right layout (subjects in rows, judges in columns). Here's the code:\n\n```r\n# install.packages(\"irr\")  # run once if needed\nlibrary(irr)\n\n# Your data: one row per subject, one column per judge\n# Replace this example with your own data frame, e.g. ratings <- read.csv(\"ratings.csv\")\nratings <- data.frame(\n  judge1 = c(9, 6, 8, 7, 10, 5),\n  judge2 = c(8, 6, 9, 7, 9, 4),\n  judge3 = c(9, 5, 8, 6, 10, 5),\n  judge4 = c(10, 7, 8, 7, 9, 6)\n)\n\n# Two-way model, absolute agreement, single rater\nicc(ratings, model = \"twoway\", type = \"agreement\", unit = \"single\")\n```\n\nThe output includes the ICC estimate, its F test, degrees of freedom, p-value, and 95% confidence interval.\n\n**Choosing the arguments:**\n\n- `model = \"twoway\"` is appropriate when all four judges rated every subject, which is your situation. Use `\"oneway\"` only if the judges differ from subject to subject.\n- `type = \"agreement\"` measures how closely the scores match in absolute terms. Use `type = \"consistency\"` if you only care whether judges rank subjects in the same order, regardless of systematic offsets (for example, one judge always scores 1 point higher).\n- `unit = \"single\"` gives the reliability of one judge's score. Use `unit = \"average\"` if the final score for each subject is the mean of the four judges.\n\nIf you want the consistency version, for example, use:\n\n```r\nicc(ratings, model = \"twoway\", type = \"consistency\", unit = \"single\")\n```",
+ "tokens": 729,
+ "seconds": 5.5
+}

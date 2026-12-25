@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:03",
+ "id": "q17",
+ "input": "With the R package survival, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "```r\nlibrary(survival)\n\n# df: data frame with columns time (weeks), event (1 = relapse, 0 = censored), x (treatment)\nfit <- coxph(Surv(time, event) ~ x, data = df)\n\nsummary(fit)\n```\n\n**Notes**\n\n- `Surv(time, event)` encodes follow-up time in weeks and the relapse indicator (1 = relapse, 0 = censored).\n- If `x` is a group label (e.g., \"control\"/\"treated\"), make it a factor and set the reference level explicitly:\n  ```r\n  df$x <- factor(df$x, levels = c(\"control\", \"treated\"))\n  ```\n  If it's coded 0/1 numerically, it works as is.\n- In the output, `exp(coef)` is the hazard ratio for treatment vs. reference, with its 95% CI and p-value. The summary also reports the likelihood ratio, Wald, and score tests.\n- To get the hazard ratio and CI directly:\n  ```r\n  exp(cbind(HR = coef(fit), confint(fit)))\n  ```\n- To check the proportional hazards assumption:\n  ```r\n  cox.zph(fit)\n  ```\n- To plot Kaplan–Meier curves by treatment:\n  ```r\n  plot(survfit(Surv(time, event) ~ x, data = df), col = 1:2,\n       xlab = \"Weeks\", ylab = \"Relapse-free probability\")\n  ```",
+ "tokens": 475,
+ "seconds": 5.5
+}

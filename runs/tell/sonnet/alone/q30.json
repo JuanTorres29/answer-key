@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:09",
+ "id": "q30",
+ "input": "With the R package fixest, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "```r\nlibrary(fixest)\n\n# Assuming your data frame is called `df`\nm <- feols(y ~ x, data = df, cluster = ~firm)\n\nsummary(m)\n```\n\nA few notes:\n\n- `cluster = ~firm` clusters the standard errors by firm at estimation time. You can also write `cluster = \"firm\"` or `cluster = df$firm`.\n- You can set or change the clustering after estimation without refitting:\n\n  ```r\n  summary(m, cluster = ~firm)\n  # or\n  summary(m, vcov = ~firm)\n  ```\n\n- Equivalent with the `vcov` argument (recommended in recent fixest versions):\n\n  ```r\n  m <- feols(y ~ x, data = df, vcov = ~firm)\n  ```\n\n- If you also want firm fixed effects (which by default also clusters by the first fixed effect), use:\n\n  ```r\n  m_fe <- feols(y ~ x | firm, data = df)              # clustered by firm automatically\n  m_fe <- feols(y ~ x | firm, data = df, vcov = \"iid\") # if you want non-clustered SEs\n  ```\n\n- To display the table:\n\n  ```r\n  etable(m)\n  ```",
+ "tokens": 394,
+ "seconds": 4.9
+}

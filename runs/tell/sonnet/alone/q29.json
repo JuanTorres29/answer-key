@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:09",
+ "id": "q29",
+ "input": "With the R package sandwich, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "```r\nlibrary(sandwich)\nlibrary(lmtest)\n\n# df has columns: y, x, firm\nfit <- lm(y ~ x, data = df)\n\n# Cluster-robust variance-covariance matrix, clustered by firm\nvc <- vcovCL(fit, cluster = ~ firm, type = \"HC1\")\n\n# Coefficient table with clustered standard errors\ncoeftest(fit, vcov = vc)\n\n# Just the standard errors\nsqrt(diag(vc))\n```\n\nNotes:\n\n- `vcovCL()` is the sandwich function for clustered covariance. `cluster = ~ firm` looks up `firm` in the data used for the model. You can also pass a vector: `cluster = df$firm`, which works as long as there are no rows dropped due to missing values in `y` or `x`.\n- `type = \"HC1\"` applies a finite-sample correction similar to Stata's `, cluster()` (it also uses `cadjust = TRUE` by default, which gives the G/(G-1) factor). If you want to match Stata exactly, this is the setting to use. The default for `vcovCL` is `\"HC0\"`, so specify the type explicitly.\n- `lmtest::coeftest()` is what applies the clustered vcov to produce t-tests and p-values. Plain `summary(fit)` will still show the non-clustered standard errors.\n- For confidence intervals: `coefci(fit, vcov = vc)`.\n\nIf you also want to cluster by time (two-way clustering), use `cluster = ~ firm + year` in `vcovCL()`, assuming you have a `year` column.",
+ "tokens": 525,
+ "seconds": 6.4
+}

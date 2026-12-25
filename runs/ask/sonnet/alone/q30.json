@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q30",
+ "input": "In the R package fixest, somebody writes `feols(y ~ x, data, cluster = ~g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "Yes. With `cluster = ~g` and no other options, fixest uses its default small-sample correction, `ssc(adj = TRUE, cluster.adj = TRUE, cluster.df = \"min\", fixef.K = \"nested\")`. For a single clustering variable, this gives:\n\n- `adj = TRUE` applies the factor (N-1)/(N-K).\n- `cluster.adj = TRUE` applies the factor G/(G-1).\n\nSo the clustered variance is multiplied by G/(G-1) · (N-1)/(N-K). The correction is applied for any number of groups, not only few. The `cluster.df = \"min\"` setting only matters with multi-way clustering, and `fixef.K` only matters when the model has fixed effects, which this one doesn't. Here K is the number of regressors, including the intercept.\n\nANSWER: yes",
+ "tokens": 482,
+ "seconds": 5.7
+}

@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q39",
+ "input": "In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "With only `maxlags=3` specified, statsmodels applies the Bartlett kernel weights and nothing else. It does not apply the N/(N-K) small-sample factor, because `use_correction` defaults to False for HAC. It also does not prewhiten the series, since prewhitening is not enabled by default. I haven't run this against the installed version, so you can confirm by checking `use_correction` in the HAC branch of `get_robustcov_results` in `statsmodels/regression/linear_model.py`.\n\nANSWER: nothing",
+ "tokens": 1101,
+ "seconds": 6.8
+}

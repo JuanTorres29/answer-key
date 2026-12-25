@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:05",
+ "id": "q21",
+ "input": "With SAS, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Use `PROC PHREG`. Here, `event=0` means the observation is censored, so the model statement is `model time*event(0) = x;`.\n\n```sas\nproc phreg data=mydata;\n    model time*event(0) = x / risklimits;   /* risklimits adds 95% CIs for the hazard ratio */\n    hazardratio x / units=1;                /* hazard ratio for a one-unit change in x */\nrun;\n```\n\nIf `x` is a categorical treatment variable (for example, 0 = control and 1 = treated), declare it as a CLASS variable so SAS handles the coding:\n\n```sas\nproc phreg data=mydata;\n    class x (param=ref ref='0');            /* '0' is the reference group */\n    model time*event(0) = x / risklimits;\n    hazardratio x / units=1;\nrun;\n```\n\nReplace `mydata` with your dataset name. The `hazardratio` statement is optional, but it reports the hazard ratio directly. Without it, you get the coefficient estimate, and `exp(estimate)` is the hazard ratio.",
+ "tokens": 715,
+ "seconds": 6.0
+}

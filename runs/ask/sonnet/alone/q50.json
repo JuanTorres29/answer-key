@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:20",
+ "id": "q50",
+ "input": "A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x, ties = \"exact\")`. I have the same data and work with Stata, with `stcox x`. What do I have to add to get the same numbers?\n\nA) `efron`\nB) `exactm`\nC) `exactp`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add `exactp`: `stcox x, exactp`.\n\nR's `ties = \"exact\"` is the exact partial likelihood. The R documentation says it is equivalent to a conditional logistic model, which is the same as clogit, since `clogit` is implemented as `coxph` with exact ties. In Stata, `exactp` is the exact partial likelihood option. `exactm` is different: it uses the exact marginal likelihood, which is the continuous-time version over orderings of the tied events. It would give different numbers when there are ties.\n\nThe default `stcox` uses Breslow, so it doesn't match either. `efron` corresponds to R's `ties = \"efron\"`, not `\"exact\"`.\n\nIf there are no tied event times, all of these methods give identical results.\n\nANSWER: C",
+ "tokens": 722,
+ "seconds": 8.3
+}

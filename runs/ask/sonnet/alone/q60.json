@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:23",
+ "id": "q60",
+ "input": "A colleague works with the Python package statsmodels and runs `combine_effects(effect, variance)`. I have the same data and work with the R package metafor, with `rma(yi, vi)`. What do I have to add to get the same numbers?\n\nA) `method = \"DL\"`\nB) `method = \"HE\"`\nC) `method = \"PM\"`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add `method = \"PM\"`. The default random-effects estimator in `combine_effects` is `method_re=\"iterated\"`, which is the iterated Paule-Mandel estimator, not DerSimonian-Laird. `rma()` in metafor defaults to REML, so its default tau² differs. Setting `method = \"PM\"` makes metafor use the same tau² estimator.\n\nThe remaining defaults already agree. statsmodels uses `use_t=False`, so it gives z-based confidence intervals, and metafor's default `test = \"z\"` does the same. The fixed-effect rows in the statsmodels output correspond to `rma(yi, vi, method = \"FE\")`.\n\nANSWER: C",
+ "tokens": 692,
+ "seconds": 8.9
+}

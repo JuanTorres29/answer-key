@@ -1,0 +1,6 @@
+.venv*/
+.cache/
+.rlib/
+__pycache__/
+# the tables behind the larger examples belong to their authors: `python -m bank.render --data`
+keys/*/*.csv

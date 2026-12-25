@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:09",
+ "id": "q31",
+ "input": "With the Python package statsmodels, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "```python\nimport pandas as pd\nimport statsmodels.formula.api as smf\n\n# df has columns: y, x, firm\nmodel = smf.ols(\"y ~ x\", data=df).fit(\n    cov_type=\"cluster\",\n    cov_kwds={\"groups\": df[\"firm\"]},\n)\n\nprint(model.summary())\n```\n\nNotes:\n\n- **Missing values:** If `y`, `x`, or `firm` has NaNs, the formula interface drops rows with missing `y`/`x`, but `groups` is passed as a separate array and can end up misaligned in length. Drop NaNs first to be safe:\n  ```python\n  df = df.dropna(subset=[\"y\", \"x\", \"firm\"])\n  ```\n- **Non-numeric firm IDs:** If `firm` is a string or categorical, factorize it:\n  ```python\n  groups = pd.factorize(df[\"firm\"])[0]\n  ```\n  and pass `cov_kwds={\"groups\": groups}`.\n- **Small number of clusters:** Cluster-robust standard errors are only reliable with a reasonably large number of clusters (roughly 30–50+). By default statsmodels applies a small-sample correction (`use_correction=True`). With few clusters, consider alternatives such as the wild cluster bootstrap.\n- **Array interface alternative:**\n  ```python\n  import statsmodels.api as sm\n  X = sm.add_constant(df[\"x\"])\n  model = sm.OLS(df[\"y\"], X).fit(cov_type=\"cluster\", cov_kwds={\"groups\": df[\"firm\"]})\n  ```\n- **Reading results:** Clustered standard errors are in `model.bse`, and the p-values and confidence intervals in `model.pvalues` and `model.conf_int()` use the clustered covariance.",
+ "tokens": 582,
+ "seconds": 5.9
+}

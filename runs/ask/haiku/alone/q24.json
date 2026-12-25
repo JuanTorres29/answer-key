@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q24",
+ "input": "In Stata, somebody writes `icc score subject judge` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",
+ "reply": "Including `judge` as a third variable means the command fits a two-way model (subjects and judges as crossed factors), not a one-way model, which would use only the rating and the subject. I'm not certain which two-way form Stata uses by default. I believe it is absolute agreement, but please confirm with `help icc` in your Stata version, since I can't check the documentation directly.\n\nANSWER: absolute agreement",
+ "tokens": 1213,
+ "seconds": 8.0
+}

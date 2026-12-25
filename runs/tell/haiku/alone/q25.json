@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:07",
+ "id": "q25",
+ "input": "With SPSS, how do I get the intraclass correlation of four judges who scored the same subjects? My table has one row per subject and one column per judge. Give me the code.",
+ "reply": "Use the `RELIABILITY` command with the `/ICC` subcommand. Your data should have one row per subject and one numeric column per judge, as you describe.\n\n```spss\nRELIABILITY\n  /VARIABLES=judge1 judge2 judge3 judge4\n  /SCALE('ALL VARIABLES') ALL\n  /MODEL=ALPHA\n  /ICC=MODEL(RANDOM) TYPE(ABSOLUTE) CIN=95 TESTVAL=0.\n```\n\nReplace `judge1 judge2 judge3 judge4` with your actual column names.\n\n**Choosing the model and type:**\n\n- **Judges are a random sample from a larger pool, and you care about absolute agreement** (the usual choice): `MODEL(RANDOM) TYPE(ABSOLUTE)`. This corresponds to ICC(2,1) and ICC(2,k).\n- **Judges are the only judges of interest (fixed), and you care about consistency** (rank order, not exact values): `MODEL(MIXED) TYPE(CONSISTENCY)`. This corresponds to ICC(3,1) and ICC(3,k).\n\nFor example:\n\n```spss\nRELIABILITY\n  /VARIABLES=judge1 judge2 judge3 judge4\n  /SCALE('ALL VARIABLES') ALL\n  /MODEL=ALPHA\n  /ICC=MODEL(MIXED) TYPE(CONSISTENCY) CIN=95 TESTVAL=0.\n```\n\n**Reading the output:** The \"Intraclass Correlation Coefficient\" table shows two rows:\n\n- **Single Measures**: reliability of a single judge's score. Use this if you will use one judge's ratings.\n- **Average Measures**: reliability of the mean of the four judges. Use this if your final score is the average of the four.\n\n**GUI route:** Analyze → Scale → Reliability Analysis → move the four judges into Items → Statistics → check \"Intraclass correlation coefficient,\" then choose the Model (Two-Way Random, Two-Way Mixed, or One-Way Random) and Type (Absolute Agreement or Consistency) → Continue → OK.\n\nIf your data has missing ratings, SPSS will drop any subject with a missing value on any judge, because the analysis is listwise. Check the case count in the output.",
+ "tokens": 1294,
+ "seconds": 7.9
+}

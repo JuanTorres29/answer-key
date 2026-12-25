@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q29",
+ "input": "In the R package sandwich, somebody writes `vcovCL(fit, cluster = g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "Yes. In `sandwich`, `vcovCL()` has `type = NULL`, which defaults to `\"HC1\"`. That gives the small-sample correction G/(G−1) · (N−1)/(N−K), where G is the number of clusters, N the number of observations, and K the number of estimated parameters. The correction is applied to every call, not only when G is small. You can pass another `type` (such as `\"HC0\"`, which applies no small-sample factor) to change it.\n\nI haven't run this in R here, so you may want to confirm it with `?sandwich::vcovCL` or by comparing against `vcovCL(fit, cluster = g, type = \"HC0\")`.\n\nANSWER: yes",
+ "tokens": 1140,
+ "seconds": 7.0
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q56",
+ "input": "A colleague works with Stata and runs `icc score subject judge`. I have the same data and work with the R package irr, with `icc(ratings)`. What do I have to add to get the same numbers?\n\nA) `model = \"twoway\", type = \"agreement\"`\nB) `model = \"twoway\", type = \"consistency\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**A.** The defaults differ, so `icc(ratings)` as it stands won't match Stata.\n\n- In Stata, `icc score subject judge` fits a two-way random-effects model and measures absolute agreement by default. Stata reports both the individual and the average ICC. The consistency version is only used if you add the `consistency` option.\n- In R, `irr::icc()` defaults to `model = \"oneway\"`, `type = \"consistency\"` and `unit = \"single\"`.\n\nUse this call:\n\n```r\nicc(ratings, model = \"twoway\", type = \"agreement\", unit = \"single\")\n```\n\n`unit = \"single\"` is already the default. It corresponds to Stata's individual ICC (ICC(2,1)). Use `unit = \"average\"` to match Stata's average-measures line (ICC(2,k)).\n\nStata will also have dropped any subject with a missing rating. `irr::icc()` does the same, so the two should agree if the data are identical.\n\nANSWER: A",
+ "tokens": 613,
+ "seconds": 7.8
+}

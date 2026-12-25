@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q17",
+ "input": "In the R package survival, somebody writes `coxph(Surv(time, event) ~ x)` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "In the R survival package, `coxph()` defaults to `ties = \"efron\"`. So with `coxph(Surv(time, event) ~ x)` and no other options, tied event times are handled with the Efron approximation. It gives a more accurate partial likelihood than Breslow when ties are present, and it is cheaper to compute than the exact method.\n\nANSWER: Efron",
+ "tokens": 122,
+ "seconds": 3.2
+}

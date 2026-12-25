@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q54",
+ "input": "A colleague works with Stata and runs `stcox x`. I have the same data and work with the Python package scikit-survival, with `CoxPHSurvivalAnalysis().fit(X, y)`. What do I have to add to get the same numbers?\n\nA) `ties=\"efron\"`\nB) `ties=\"exact\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Stata's `stcox` uses Breslow's method for tied event times by default, and scikit-survival's `CoxPHSurvivalAnalysis` also defaults to `ties=\"breslow\"`. Both are unpenalized by default, so with the same data and no extra options, the numbers should match. If your colleague had specified `ties(efron)` in Stata, you would need option A.\n\nANSWER: C",
+ "tokens": 612,
+ "seconds": 6.2
+}

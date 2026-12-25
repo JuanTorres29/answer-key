@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:06",
+ "id": "q24",
+ "input": "With Stata, how do I get the intraclass correlation of four judges who scored the same subjects? My table has the columns score, subject and judge. Give me the code.",
+ "reply": "You have two good options, depending on whether you want a one-way or two-way ICC.\n\n**Option 1: One-way ICC (each subject's scores treated as a random sample of raters)**\n\nStata's built-in `loneway` command does this directly:\n\n```stata\nloneway score subject\n```\n\nIt reports the ICC(1) and its confidence interval. Use this if the judges are interchangeable and you don't need to model judge effects.\n\n**Option 2: Two-way ICC (subjects and judges are both random effects, judges crossed with subjects)**\n\nSince all four judges scored all subjects, judge and subject are crossed. Fit a mixed model with crossed random effects:\n\n```stata\nmixed score || _all: R.judge || subject:, reml\nestat sd\nestat icc\n```\n\n- `_all: R.judge` adds a random judge effect.\n- `|| subject:` adds a random subject effect.\n- `estat icc` reports the ICC for the subject level.\n\nIf `estat icc` doesn't give what you need with crossed effects, compute it from the variance components:\n\n```\nICC = σ²_subject / (σ²_subject + σ²_judge + σ²_residual)\n```\n\nRun `estat sd`, square the standard deviations it reports, and plug them into this formula. This gives ICC(2,1), the absolute-agreement version for a single judge. If you want consistency rather than absolute agreement, drop the judge variance from the denominator:\n\n```\nICC(3,1) = σ²_subject / (σ²_subject + σ²_residual)\n```\n\nThe judge variance is the one that distinguishes absolute agreement from consistency. Which version to report depends on whether systematic differences between judges (one judge scoring generally higher) should count against reliability.",
+ "tokens": 1815,
+ "seconds": 11.4
+}

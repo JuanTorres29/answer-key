@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:26",
+ "id": "q72",
+ "input": "A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the Python package linearmodels, with `IV2SLS(y, X, None, None).fit(cov_type=\"kernel\", bandwidth=3)`. What do I have to add to get the same numbers?\n\nA) `debiased=True`\nB) `kernel=\"bartlett\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add **`debiased=True`**.\n\n- **Kernel and lag:** Stata's `newey, lag(3)` uses Bartlett weights 1 − j/(L+1) for j = 0..3. In linearmodels, `kernel=\"bartlett\"` is already the default, and `bandwidth=3` gives the same weights 1 − j/(bw+1). So option B is unnecessary.\n- **Small-sample adjustment:** Stata's `newey` scales the covariance by n/(n−k) and reports t-statistics and an F test using n−k degrees of freedom. linearmodels defaults to `debiased=False`, which uses no scaling and gives z/χ² statistics. Setting `debiased=True` applies the n/(n−k) factor and switches to t/F, so the standard errors match.\n\n```python\nIV2SLS(y, X, None, None).fit(cov_type=\"kernel\", bandwidth=3, debiased=True)\n```\n\nI haven't run this against data, so this comes from my knowledge of both packages' formulas, not from a numerical comparison.\n\nANSWER: A",
+ "tokens": 1266,
+ "seconds": 11.1
+}

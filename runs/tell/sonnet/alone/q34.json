@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:10",
+ "id": "q34",
+ "input": "With the R package fixest, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "```r\nlibrary(fixest)\n\n# Two-way clustered SEs (firm and year)\nm <- feols(y ~ x, data = df, cluster = ~ firm + year)\nsummary(m)\n```\n\nNotes:\n\n- Replace `df` with your data frame name.\n- Alternatively, you can set the clustering after estimation:\n  ```r\n  m <- feols(y ~ x, data = df)\n  summary(m, cluster = ~ firm + year)\n  # or\n  summary(m, vcov = ~ firm + year)\n  ```\n- If you also want firm and year fixed effects (common in panel settings), use:\n  ```r\n  m_fe <- feols(y ~ x | firm + year, data = df, cluster = ~ firm + year)\n  ```\n- With few clusters in one dimension (e.g., fewer than ~30 years), two-way clustered SEs can be unreliable. Check `length(unique(df$year))`.\n- For a quick table: `etable(m)`.",
+ "tokens": 320,
+ "seconds": 4.3
+}

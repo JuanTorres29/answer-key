@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q68",
+ "input": "A colleague works with the R package fixest and runs `feols(y ~ x, data, cluster = ~g + h)`. I have the same data and work with the Python package pyfixest, with `feols(\"y ~ x\", data, vcov={\"CRV1\": \"g + h\"})`. What do I have to add to get the same numbers?\n\nA) `ssc=ssc(G_df=\"conventional\")`\nB) `ssc=ssc(k_adj=False, G_adj=False)`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The default already matches. pyfixest's `ssc()` defaults (`k_adj=True`, `G_adj=True`, `G_df=\"min\"`) mirror fixest's defaults, and the `\"min\"` small-sample rule for multiway clustering is the same in both. Your model has no fixed effects, so the fixed-effects adjustment setting doesn't come into play. Option A would switch to the conventional df and move you away from fixest's default, and B would turn off the corrections fixest applies.\n\nANSWER: C",
+ "tokens": 653,
+ "seconds": 6.3
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:05",
+ "id": "q22",
+ "input": "With Stata, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "```stata\n* Declare the survival-time data: time = weeks, failure = event (1 = relapse)\nstset time, failure(event == 1)\n\n* Cox proportional hazards regression of relapse on treatment x\nstcox x\n```\n\nStata reports hazard ratios by default. Use `nohr` to show raw coefficients instead.\n\nOptional extras:\n\n```stata\n* Efron tie handling (Breslow is the default)\nstcox x, efron\n\n* Check the proportional hazards assumption\nestat phtest, detail\n```",
+ "tokens": 435,
+ "seconds": 4.8
+}

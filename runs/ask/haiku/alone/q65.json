@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q65",
+ "input": "A colleague works with the R package fixest and runs `feols(y ~ x, data, cluster = ~g)`. I have the same data and work with the Python package linearmodels, with `IV2SLS(y, X, None, None).fit(cov_type=\"clustered\", clusters=g)`. What do I have to add to get the same numbers?\n\nA) `cov_type=\"robust\"`\nB) `debiased=True`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The fixest default for clustered standard errors includes small-sample corrections: a degrees-of-freedom adjustment for the coefficients and a cluster-count adjustment, G/(G-1). linearmodels leaves these off by default. Setting `debiased=True` turns on the equivalent corrections, so the clustered standard errors should match. Option A is wrong because `\"robust\"` is heteroskedasticity-robust without clustering. Option C is wrong because the default doesn't apply the corrections. Option D is wrong because the `debiased` option exists.\n\nANSWER: B",
+ "tokens": 593,
+ "seconds": 6.3
+}

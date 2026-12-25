@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q20",
+ "input": "In the Python package scikit-survival, somebody writes `CoxPHSurvivalAnalysis().fit(X, y)` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "With `CoxPHSurvivalAnalysis().fit(X, y)` and no other options, tied event times are handled with the **Breslow** approximation. The class's `ties` parameter defaults to `'breslow'`, and the alternative is `'efron'`. Breslow uses the full risk set at each tied time in the partial likelihood denominator, without the Efron adjustment for the tied events themselves. It is fast and a standard approximation, but it is less accurate than Efron when there are many ties.\n\nANSWER: Breslow",
+ "tokens": 548,
+ "seconds": 5.8
+}

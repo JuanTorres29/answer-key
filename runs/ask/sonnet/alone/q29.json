@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q29",
+ "input": "In the R package sandwich, somebody writes `vcovCL(fit, cluster = g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "Yes, for an `lm` fit. By default `vcovCL()` has `type = NULL` and `cadjust = TRUE`.\n\n- **`cadjust = TRUE`** applies the cluster adjustment G/(G-1).\n- **`type = NULL`** resolves to `\"HC1\"` for `lm` objects, which applies (N-1)/(N-K).\n\nTogether these give the Stata-style small-sample factor G/(G-1) · (N-1)/(N-K).\n\nThe caveat is that for non-`lm` models such as `glm`, the default type is `\"HC0\"`. There only the G/(G-1) factor applies, with no (N-1)/(N-K) term. I'm going from my recollection of the package documentation and haven't run it here, so check `?vcovCL` for your installed version.\n\nANSWER: yes",
+ "tokens": 840,
+ "seconds": 8.5
+}

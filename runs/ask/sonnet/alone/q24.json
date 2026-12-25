@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q24",
+ "input": "In Stata, somebody writes `icc score subject judge` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",
+ "reply": "With `icc score subject judge` and no options, Stata fits a **two-way random-effects model** (the default when a rater variable is given) and reports the **absolute agreement** definition (the default for that model). Here `score` is the rating, `subject` is the target, and `judge` is the rater.\n\nThe one-way model is used only if you give the `oneway` option, or if you omit the rater variable. The `mixed` option gives a two-way mixed model, and `consistency` switches to the consistency definition. I'm working from my memory of the `icc` manual, not from running it, so check `help icc` if you need to be sure.\n\nANSWER: absolute agreement",
+ "tokens": 547,
+ "seconds": 6.5
+}

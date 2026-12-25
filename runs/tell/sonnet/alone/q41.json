@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:13",
+ "id": "q41",
+ "input": "With Stata, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "Since your data are in time order, declare them as a time series first, then use `newey`:\n\n```stata\n* Create a time index (data already sorted in time order)\ngen t = _n\ntsset t\n\n* OLS with Newey-West standard errors, 3 lags\nnewey y x, lag(3)\n```\n\nNotes:\n\n- `newey` reports OLS coefficients with heteroskedasticity- and autocorrelation-consistent (HAC) standard errors, using a Bartlett kernel with the lag truncation you give in `lag(3)`.\n- `tsset t` is required because `newey` needs to know the time ordering. If you already have a date variable, use that instead of `t`.\n- Alternative using `ivreg2` (from SSC, `ssc install ivreg2 ranktest`):\n\n  ```stata\n  ivreg2 y x, robust bw(4)\n  ```\n\n  Note that `ivreg2` defines bandwidth differently: `bw(4)` corresponds to `lag(3)` in `newey`, since `bw` equals lags + 1.\n\n- `newey2` (SSC) is also available, but the built-in `newey` is enough for this case.",
+ "tokens": 373,
+ "seconds": 5.4
+}

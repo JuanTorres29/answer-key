@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q71",
+ "input": "A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the Python package statsmodels, with `OLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3})`. What do I have to add to get the same numbers?\n\nA) `cov_kwds={\"maxlags\": 3, \"use_correction\": True}`\nB) `use_t=True`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**A.** Add `\"use_correction\": True`.\n\n- **Kernel and lags:** Stata's `newey, lag(3)` uses a Bartlett kernel with weights 1 − j/(L+1) for j = 1..3. Statsmodels' `maxlags=3` uses the same weights, so the kernel already matches.\n- **Small-sample correction:** Stata multiplies the covariance matrix by n/(n−k). Statsmodels does not do this by default (`use_correction=False`), so the standard errors differ slightly until you turn it on.\n- **p-values and CIs:** Stata reports t statistics with n−k degrees of freedom. The coefficients and standard errors are unaffected by `use_t`, but if you also want the p-values and confidence intervals to match, add `use_t=True` to `.fit()` as well.\n\n```python\nOLS(y, X).fit(cov_type=\"HAC\", cov_kwds={\"maxlags\": 3, \"use_correction\": True}, use_t=True)\n```\n\nANSWER: A",
+ "tokens": 730,
+ "seconds": 7.2
+}

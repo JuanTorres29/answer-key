@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:04",
+ "id": "q19",
+ "input": "With the Python package statsmodels, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Use `PHReg` from `statsmodels.duration.hazard_regression`. Its `status` argument takes the event indicator (1 = event, 0 = censored).\n\n```python\nimport pandas as pd\nfrom statsmodels.duration.hazard_regression import PHReg\n\n# df has columns: time (weeks), event (1 = relapse, 0 = none), x (treatment)\n# df = pd.read_csv(\"your_data.csv\")\n\n# Formula interface\nmodel = PHReg.from_formula(\"time ~ x\", data=df, status=df[\"event\"])\nresult = model.fit()\nprint(result.summary())\n```\n\nEquivalent version with arrays:\n\n```python\nmodel = PHReg(df[\"time\"], df[[\"x\"]], status=df[\"event\"])\nresult = model.fit()\nprint(result.summary())\n```\n\n**Reading the output**\n\n- `result.params` gives the log hazard ratio for `x`.\n- Hazard ratio and confidence interval:\n\n```python\nimport numpy as np\n\nhr = np.exp(result.params)\nci = np.exp(result.conf_int())\nprint(hr, ci)\n```\n\n- `result.pvalues` and `result.bse` give the p-value and standard error.\n\n**Notes**\n\n- If `x` is categorical (e.g., string labels for treatment arms), use `time ~ C(x)` in the formula so it is dummy-coded.\n- If you have tied event times, PHReg uses Breslow's method by default. For Efron, pass `ties=\"efron\"`: `PHReg.from_formula(\"time ~ x\", data=df, status=df[\"event\"], ties=\"efron\")`.\n- Unlike some other libraries, PHReg does not include an intercept, which is correct for a Cox model.\n- To check proportional hazards or get baseline survival curves, use `result.baseline_cumulative_hazard` for the baseline hazard. For more extensive diagnostics, the `lifelines` package (`CoxPHFitter`) offers more built-in tools.",
+ "tokens": 634,
+ "seconds": 6.6
+}

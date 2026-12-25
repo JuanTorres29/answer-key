@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:03",
+ "id": "q18",
+ "input": "With the Python package lifelines, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "```python\nimport pandas as pd\nfrom lifelines import CoxPHFitter\n\n# df has columns: time (weeks until relapse or censoring),\n# event (1 = relapse, 0 = no relapse/censored), x (treatment)\ndf = pd.read_csv(\"your_data.csv\")  # or however you load your table\n\ncph = CoxPHFitter()\ncph.fit(df[[\"time\", \"event\", \"x\"]], duration_col=\"time\", event_col=\"event\")\n\ncph.print_summary()   # coef, exp(coef) = hazard ratio, CI, p-value\n```\n\nNotes:\n\n- **Hazard ratio**: `exp(coef)` for `x` is the hazard ratio. If `x` is coded 0/1 (e.g., 0 = control, 1 = treatment), an HR below 1 means treatment lowers the relapse hazard.\n- **Accessing results directly**: `cph.summary` returns a DataFrame; `cph.hazard_ratios_` gives the HRs as a Series.\n- **Categorical treatment**: if `x` has more than two groups, encode it first, e.g. `df = pd.get_dummies(df, columns=[\"x\"], drop_first=True)`, and then fit using all the resulting columns.\n- **Proportional hazards check**: \n  ```python\n  cph.check_assumptions(df[[\"time\", \"event\", \"x\"]], show_plots=True)\n  ```\n- **Plot the effect**: `cph.plot()` shows the coefficient with its CI, and `cph.plot_partial_effects_on_outcome(covariates=\"x\", values=[0, 1])` shows the predicted survival curves for each treatment value.",
+ "tokens": 541,
+ "seconds": 5.6
+}

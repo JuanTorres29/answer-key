@@ -1,0 +1,318 @@
+id,method,kind,input,target,instead,source
+q01,kaplan_meier,number,"Weeks in remission of 21 patients; `+` marks those still in remission: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+.
+
+Estimate the survival curve by the method of Kaplan and Meier. What share is still in remission after week 23? End with a line that says ANSWER: and the number with 4 decimals, and nothing else.",ANSWER: 0.4482,,"G. Rodriguez, Kaplan-Meier (output of Stata), https://grodri.github.io/demography/kaplanmeier. N. Reid prints the same numbers from R, https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf"
+q02,kaplan_meier,number,"Weeks in remission of 21 patients; `+` marks those still in remission: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+.
+
+Estimate the survival curve by the method of Kaplan and Meier. What is the standard error of the curve itself, by Greenwood's formula, after week 23? End with a line that says ANSWER: and the number with 4 decimals, and nothing else.",ANSWER: 0.1346,"0.3003: The error of the logarithm of the curve, and not of the curve","G. Rodriguez, Kaplan-Meier (output of Stata), https://grodri.github.io/demography/kaplanmeier. N. Reid prints the same numbers from R, https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf"
+q03,logrank_test,number,"Weeks in remission; `+` marks those still in remission. 6-MP: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+. Placebo, all relapsed: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23. The label `6-MP` sorts first.
+
+Compare the two groups with the log-rank test, with the hypergeometric variance. What is the chi-squared statistic? End with a line that says ANSWER: and the number with 2 decimals, and nothing else.",ANSWER: 16.79,"15.23: The short form for hand calculation, the sum of (observed - expected)**2 / expected over the groups","Statistic: T. O'Brien, First survival analysis handout (output of SAS), https://webpages.math.luc.edu/~tobrien/courses/newab/SurviveHO1.pdf. The rest: N. Reid, STA 410 (output of R), https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf"
+q04,cox_regression,number,"Weeks in remission of 42 patients; `+` marks those still in remission. 6-MP: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+. Placebo: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23. One covariate: 1 for 6-MP and 0 for placebo.
+
+Fit a Cox regression, with Efron's way for those who relapsed in the same week. What is the coefficient? End with a line that says ANSWER: and the number with 3 decimals, and nothing else.",ANSWER: -1.572,"-1.509: Breslow's way with ties | -1.628: Cox's own way with ties, for time that comes in steps | -1.598: Every order of those who are tied counts","G. Rodriguez, Cox proportional hazards with two groups (stcox with the option efron, and coxph of R), https://grodri.github.io/survival/cox"
+q05,cox_regression,number,"Weeks in remission of 42 patients; `+` marks those still in remission. 6-MP: 6, 6, 6, 6+, 7, 9+, 10, 10+, 11+, 13, 16, 17+, 19+, 20+, 22, 23, 25+, 32+, 32+, 34+, 35+. Placebo: 1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23. One covariate: 1 for 6-MP and 0 for placebo.
+
+Fit a Cox regression, with Efron's way for those who relapsed in the same week. What is the statistic of the likelihood ratio test? End with a line that says ANSWER: and the number with 2 decimals, and nothing else.",ANSWER: 16.35,"15.21: Breslow's way with ties | 16.25: Cox's own way with ties, for time that comes in steps | 16.51: Every order of those who are tied counts","G. Rodriguez, Cox proportional hazards with two groups (stcox with the option efron, and coxph of R), https://grodri.github.io/survival/cox"
+q06,icc_agreement,number,"One line per subject: 9 2 5 8 | 6 1 3 2 | 8 4 6 8 | 7 1 2 6 | 10 5 6 9 | 6 2 4 7.
+
+What is the intraclass correlation of a single judge, two ways, with judges at random and absolute agreement, which is ICC(2,1) of Shrout and Fleiss? End with a line that says ANSWER: and the number with 2 decimals, and nothing else.",ANSWER: 0.29,"0.71: Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher | 0.17: One way, ICC(1,1) and ICC(1,k): each subject has other raters","D. Howell, Intraclass correlation (output of the R package psych), https://www.uvm.edu/~statdhtx/StatPages/icc/icc-overall.html"
+q07,icc_agreement,number,"One line per subject: 9 2 5 8 | 6 1 3 2 | 8 4 6 8 | 7 1 2 6 | 10 5 6 9 | 6 2 4 7.
+
+What is the intraclass correlation of the average of the four judges, two ways, with judges at random and absolute agreement, which is ICC(2,k) of Shrout and Fleiss? End with a line that says ANSWER: and the number with 2 decimals, and nothing else.",ANSWER: 0.62,"0.91: Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher | 0.44: One way, ICC(1,1) and ICC(1,k): each subject has other raters","D. Howell, Intraclass correlation (output of the R package psych), https://www.uvm.edu/~statdhtx/StatPages/icc/icc-overall.html"
+q08,random_effects,number,"Effects 0.09452437, 0.27735640, 0.36654635, 0.66438510, 0.46180798, 0.18516464. Variances 0.03294729, 0.03070488, 0.04987975, 0.01051408, 0.04266460, 0.02342033.
+
+Pool the studies with random effects, with the variance between studies of DerSimonian and Laird. What is the pooled effect? End with a line that says ANSWER: and the number with 4 decimals, and nothing else.",ANSWER: 0.3582,0.3604: Restricted maximum likelihood for the variance between studies | 0.3660: The variance between studies of Paule and Mandel,"W. Viechtbauer, Introduction to Meta-Analysis with metafor (output of R), https://wviechtb.github.io/meta_analysis_books/borenstein2009.html"
+q09,random_effects,number,"Effects 0.09452437, 0.27735640, 0.36654635, 0.66438510, 0.46180798, 0.18516464. Variances 0.03294729, 0.03070488, 0.04987975, 0.01051408, 0.04266460, 0.02342033.
+
+What is the variance between studies, by the formula of DerSimonian and Laird? End with a line that says ANSWER: and the number with 4 decimals, and nothing else.",ANSWER: 0.0373,0.0321: Restricted maximum likelihood for the variance between studies | 0.0227: The variance between studies of Paule and Mandel,"W. Viechtbauer, Introduction to Meta-Analysis with metafor (output of R), https://wviechtb.github.io/meta_analysis_books/borenstein2009.html"
+q10,mantel_haenszel,number,"One table per department, [[men admitted, women admitted], [men rejected, women rejected]]: [[[512, 89], [313, 19]], [[353, 17], [207, 8]], [[120, 202], [205, 391]], [[138, 131], [279, 244]], [[53, 94], [138, 299]], [[22, 24], [351, 317]]].
+
+What is the odds ratio of Mantel and Haenszel over the departments? Above one, men are admitted more. End with a line that says ANSWER: and the number with 4 decimals, and nothing else.",ANSWER: 0.9047,1.1053: The groups compared the other way round,"Output of R's mantelhaen.test(UCBAdmissions), printed in https://www.datanovia.com/learn/biostatistics/categorical/cochran-mantel-haenszel-test-in-r"
+q11,mack_chain_ladder,number,"Cumulative claims, one line per origin year: 5012 8269 10907 11805 13539 16181 18009 18608 18662 18834 | 106 4285 5396 10666 13782 15599 15496 16169 16704 | 3410 8992 13873 16141 18735 22214 22863 23466 | 5655 11555 15766 21266 23425 26083 27067 | 1092 9565 15836 22169 25955 26180 | 1513 6445 11702 12935 15852 | 557 4020 10946 12314 | 1351 6947 13112 | 3133 5395 | 2063.
+
+What is the sum of the chain ladder reserves of all the origin years, with factors weighted by volume and no tail? End with a line that says ANSWER: and the number with no decimals, and nothing else.",ANSWER: 52135,,"Guide of the R package ChainLadder, output of MackChainLadder(RAA, est.sigma = ""Mack""), https://cran.r-project.org/web/packages/ChainLadder/vignettes/ChainLadder.html"
+q12,mack_chain_ladder,number,"Cumulative claims, one line per origin year: 5012 8269 10907 11805 13539 16181 18009 18608 18662 18834 | 106 4285 5396 10666 13782 15599 15496 16169 16704 | 3410 8992 13873 16141 18735 22214 22863 23466 | 5655 11555 15766 21266 23425 26083 27067 | 1092 9565 15836 22169 25955 26180 | 1513 6445 11702 12935 15852 | 557 4020 10946 12314 | 1351 6947 13112 | 3133 5395 | 2063.
+
+What is the standard error of the total chain ladder reserve by Mack's formula, with no tail and with the last variance parameter by Mack's own rule, the smallest of three? End with a line that says ANSWER: and the number with no decimals, and nothing else.",ANSWER: 26909,26881: The last variance parameter from a straight line through the logarithms of the others,"Guide of the R package ChainLadder, output of MackChainLadder(RAA, est.sigma = ""Mack""), https://cran.r-project.org/web/packages/ChainLadder/vignettes/ChainLadder.html"
+q13,one_year_reserve_risk,number,"Cumulative claims, one line per origin year: 2202584 3210449 3468122 3545070 3621627 3644636 3669012 3674511 3678633 | 2350650 3553023 3783846 3840067 3865187 3878744 3898281 3902425 | 2321885 3424190 3700876 3798198 3854755 3878993 3898825 | 2171487 3165274 3395841 3466453 3515703 3548422 | 2140328 3157079 3399262 3500520 3585812 | 2290664 3338197 3550332 3641036 | 2148216 3219775 3428335 | 2143728 3158581 | 2144738.
+
+What is the standard error of the claims development result of the next year, for all the origin years together, by the formula of Merz and Wuthrich? Take the last variance parameter by Mack's own rule, the smallest of three. End with a line that says ANSWER: and the number with no decimals, and nothing else.",ANSWER: 81081,81337: The last variance parameter from a straight line through the logarithms of the others,"M. Merz and M. V. Wuthrich (2008), Modelling the claims development result for solvency purposes, CAS E-Forum, Fall 2008, table 4, https://www.casact.org/pubs/forum/08fforum/21merz_wuetrich.pdf. The decimals are those of the R package ChainLadder, https://mages.github.io/ChainLadder/reference/CDR.html"
+q14,buhlmann_straub,number,"Average claim, one line per state: 1738 1642 1794 2051 2079 2234 2032 2035 2115 2262 2267 2517 | 1364 1408 1597 1444 1342 1675 1470 1448 1464 1831 1612 1471 | 1759 1685 1479 1763 1674 2103 1502 1622 1828 2155 2233 2059 | 1223 1146 1010 1257 1426 1532 1953 1123 1343 1243 1762 1306 | 1456 1499 1609 1741 1482 1572 1606 1735 1607 1573 1613 1690. Number of claims, one line per state: 7861 9251 8706 8575 7917 8263 9456 8003 7365 7832 7849 9077 | 1622 1742 1523 1515 1622 1602 1964 1515 1527 1748 1654 1861 | 1147 1357 1329 1204 998 1077 1277 1218 896 1003 1108 1121 | 407 396 348 341 315 328 352 331 287 384 321 342 | 2902 3172 3046 3068 2693 2910 3275 2697 2663 3017 3242 3425.
+
+Fit the credibility model of Buhlmann and Straub, with the unbiased estimators of the variances. What is the collective premium, weighted by credibility? End with a line that says ANSWER: and the number with no decimals, and nothing else.",ANSWER: 1684,"1865: A collective premium weighted by volume, and not by credibility | 1689: The variance between groups by iteration (Bichsel and Straub)","V. Goulet, Credibility theory features of actuar, section 4 (output of R), https://cran.r-project.org/web/packages/actuar/vignettes/credibility.pdf"
+q15,buhlmann_straub,number,"Average claim, one line per state: 1738 1642 1794 2051 2079 2234 2032 2035 2115 2262 2267 2517 | 1364 1408 1597 1444 1342 1675 1470 1448 1464 1831 1612 1471 | 1759 1685 1479 1763 1674 2103 1502 1622 1828 2155 2233 2059 | 1223 1146 1010 1257 1426 1532 1953 1123 1343 1243 1762 1306 | 1456 1499 1609 1741 1482 1572 1606 1735 1607 1573 1613 1690. Number of claims, one line per state: 7861 9251 8706 8575 7917 8263 9456 8003 7365 7832 7849 9077 | 1622 1742 1523 1515 1622 1602 1964 1515 1527 1748 1654 1861 | 1147 1357 1329 1204 998 1077 1277 1218 896 1003 1108 1121 | 407 396 348 341 315 328 352 331 287 384 321 342 | 2902 3172 3046 3068 2693 2910 3275 2697 2663 3017 3242 3425.
+
+Fit the credibility model of Buhlmann and Straub. What is the unbiased estimator of the variance between states? End with a line that says ANSWER: and the number with no decimals, and nothing else.",ANSWER: 89639,64367: The variance between groups by iteration (Bichsel and Straub),"V. Goulet, Credibility theory features of actuar, section 4 (output of R), https://cran.r-project.org/web/packages/actuar/vignettes/credibility.pdf"
+q16,benjamini_hochberg,number,"p-values 0.0001, 0.0004, 0.0019, 0.0095, 0.0201, 0.0278, 0.0298, 0.0344, 0.0459, 0.3240, 0.4262, 0.5719, 0.6528, 0.7590, 1.0000.
+
+How many hypotheses does the procedure of Benjamini and Hochberg reject at a false discovery rate of 0.05? End with a line that says ANSWER: and the number with no decimals, and nothing else.",ANSWER: 4,"3: The procedure of Benjamini and Yekutieli, for tests that depend on one another in any way","Y. Benjamini and Y. Hochberg (1995), Controlling the false discovery rate, J. R. Statist. Soc. B 57(1), p. 295: the four hypotheses with the smallest p-values are rejected at q = 0.05"
+q17,cox_regression,default,"In the R package survival, somebody writes `coxph(Surv(time, event) ~ x)` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",ANSWER: Efron,,We ran survival 3.8.12 on the published example of the key.
+q18,cox_regression,default,"In the Python package lifelines, somebody writes `CoxPHFitter().fit(table, ""time"", ""event"")` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",ANSWER: Efron,,We ran lifelines 0.30.0 on the published example of the key.
+q19,cox_regression,default,"In the Python package statsmodels, somebody writes `PHReg(time, x, status=event).fit()` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",ANSWER: Breslow,,We ran statsmodels 0.15.0 on the published example of the key.
+q20,cox_regression,default,"In the Python package scikit-survival, somebody writes `CoxPHSurvivalAnalysis().fit(X, y)` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",ANSWER: Breslow,,We ran scikit-survival 0.28.0 on the published example of the key.
+q21,cox_regression,default,"In SAS, somebody writes `PROC PHREG; MODEL time*event(0) = x;` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",ANSWER: Breslow,,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+q22,cox_regression,default,"In Stata, somebody writes `stcox x` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",ANSWER: Breslow,,https://www.stata.com/manuals/ststcox.pdf
+q23,icc_agreement,default,"In the R package irr, somebody writes `icc(ratings)` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",ANSWER: one way,,We ran irr 0.85 on the published example of the key.
+q24,icc_agreement,default,"In Stata, somebody writes `icc score subject judge` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",ANSWER: absolute agreement,,https://www.stata.com/manuals/ricc.pdf
+q25,icc_agreement,default,"In SPSS, somebody writes `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.` and no other option. Which intraclass correlation does it give: of one way, or of two ways and then of absolute agreement or of consistency? End with a line that says ANSWER: and one of these, and nothing else: absolute agreement, consistency, one way.",ANSWER: consistency,,https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm
+q26,random_effects,default,"In the R package metafor, somebody writes `rma(yi, vi)` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",ANSWER: REML,,We ran metafor 5.2.1 on the published example of the key.
+q27,random_effects,default,"In the Python package statsmodels, somebody writes `combine_effects(effect, variance)` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",ANSWER: Paule-Mandel,,We ran statsmodels 0.15.0 on the published example of the key.
+q28,random_effects,default,"In Stata, somebody writes `meta summarize` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",ANSWER: REML,,https://www.stata.com/manuals/metametasummarize.pdf
+q29,ols_cluster,default,"In the R package sandwich, somebody writes `vcovCL(fit, cluster = g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",ANSWER: yes,,We ran sandwich 3.1.3 on the published example of the key.
+q30,ols_cluster,default,"In the R package fixest, somebody writes `feols(y ~ x, data, cluster = ~g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",ANSWER: yes,,We ran fixest 0.14.2 on the published example of the key.
+q31,ols_cluster,default,"In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g})` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",ANSWER: yes,,We ran statsmodels 0.15.0 on the published example of the key.
+q32,ols_cluster,default,"In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",ANSWER: no,,We ran linearmodels 7.1 on the published example of the key.
+q33,ols_two_way_cluster,default,"In the R package sandwich, somebody writes `vcovCL(fit, cluster = data.frame(g, h))` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",ANSWER: one for each,,We ran sandwich 3.1.3 on the published example of the key.
+q34,ols_two_way_cluster,default,"In the R package fixest, somebody writes `feols(y ~ x, data, cluster = ~g + h)` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",ANSWER: the same,,We ran fixest 0.14.2 on the published example of the key.
+q35,ols_two_way_cluster,default,"In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g_and_h})` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",ANSWER: one for each,,We ran statsmodels 0.15.0 on the published example of the key.
+q36,ols_two_way_cluster,default,"In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g_and_h)` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",ANSWER: none,,We ran linearmodels 7.1 on the published example of the key.
+q37,ols_two_way_cluster,default,"In the Python package pyfixest, somebody writes `feols(""y ~ x"", data, vcov={""CRV1"": ""g + h""})` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",ANSWER: the same,,We ran pyfixest 0.70.1 on the published example of the key.
+q38,newey_west,default,"In the R package sandwich, somebody writes `NeweyWest(fit, lag = 3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",ANSWER: whitening,,We ran sandwich 3.1.3 on the published example of the key.
+q39,newey_west,default,"In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=""HAC"", cov_kwds={""maxlags"": 3})` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",ANSWER: nothing,,We ran statsmodels 0.15.0 on the published example of the key.
+q40,newey_west,default,"In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=""kernel"", bandwidth=3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",ANSWER: nothing,,We ran linearmodels 7.1 on the published example of the key.
+q41,newey_west,default,"In Stata, somebody writes `newey y x, lag(3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",ANSWER: factor,,https://www.stata.com/manuals/tsnewey.pdf
+q42,mack_chain_ladder,default,"In the R package ChainLadder, somebody writes `MackChainLadder(triangle)` and no other option. How does it get the last variance parameter, for which there is only one factor: by Mack's own rule, the smallest of three, or by a log-linear regression on the others? End with a line that says ANSWER: and one of these, and nothing else: log-linear, Mack's rule.",ANSWER: log-linear,,We ran ChainLadder 0.2.21 on the published example of the key.
+q43,mack_chain_ladder,default,"In the Python package chainladder, somebody writes `MackChainladder().fit(Development().fit_transform(triangle))` and no other option. How does it get the last variance parameter, for which there is only one factor: by Mack's own rule, the smallest of three, or by a log-linear regression on the others? End with a line that says ANSWER: and one of these, and nothing else: log-linear, Mack's rule.",ANSWER: log-linear,,We ran chainladder 0.10.1 on the published example of the key.
+q44,one_year_reserve_risk,default,"In the R package ChainLadder, somebody writes `CDR(MackChainLadder(triangle))` and no other option. How does it get the last variance parameter, for which there is only one factor: by Mack's own rule, the smallest of three, or by a log-linear regression on the others? End with a line that says ANSWER: and one of these, and nothing else: log-linear, Mack's rule.",ANSWER: log-linear,,We ran ChainLadder 0.2.21 on the published example of the key.
+q45,buhlmann_straub,default,"In the R package actuar, somebody writes `cm(~group, data, ratios = r1:r12, weights = w1:w12)` and no other option. How does it weight the average of the groups to get the collective premium: by credibility or by volume? End with a line that says ANSWER: and one of these, and nothing else: credibility, volume.",ANSWER: credibility,,We ran actuar 3.3.7 on the published example of the key.
+q46,cox_regression,match,"A colleague works with SAS and runs `PROC PHREG; MODEL time*event(0) = x;`. I have the same data and work with the R package survival, with `coxph(Surv(time, event) ~ x)`. What do I have to add to get the same numbers?
+
+A) `ties = ""breslow""`
+B) `ties = ""exact""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES=; We ran survival 3.8.12."
+q47,cox_regression,match,"A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x)`. I have the same data and work with SAS, with `PROC PHREG; MODEL time*event(0) = x;`. What do I have to add to get the same numbers?
+
+A) `TIES=DISCRETE`
+B) `TIES=EFRON`
+C) `TIES=EXACT`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,"We ran survival 3.8.12; https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+q48,cox_regression,match,"A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x, ties = ""exact"")`. I have the same data and work with SAS, with `PROC PHREG; MODEL time*event(0) = x;`. What do I have to add to get the same numbers?
+
+A) `TIES=DISCRETE`
+B) `TIES=EFRON`
+C) `TIES=EXACT`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,"We ran survival 3.8.12; https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES="
+q49,cox_regression,match,"A colleague works with SAS and runs `PROC PHREG; MODEL time*event(0) = x / TIES=EXACT;`. I have the same data and work with the R package survival, with `coxph(Surv(time, event) ~ x)`. What do I have to add to get the same numbers?
+
+A) `ties = ""breslow""`
+B) `ties = ""exact""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: D,,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES=; We ran survival 3.8.12."
+q50,cox_regression,match,"A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x, ties = ""exact"")`. I have the same data and work with Stata, with `stcox x`. What do I have to add to get the same numbers?
+
+A) `efron`
+B) `exactm`
+C) `exactp`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,We ran survival 3.8.12; https://www.stata.com/manuals/ststcox.pdf
+q51,cox_regression,match,"A colleague works with SAS and runs `PROC PHREG; MODEL time*event(0) = x / TIES=EXACT;`. I have the same data and work with Stata, with `stcox x`. What do I have to add to get the same numbers?
+
+A) `efron`
+B) `exactm`
+C) `exactp`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,"https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, option TIES=; https://www.stata.com/manuals/ststcox.pdf"
+q52,cox_regression,match,"A colleague works with Stata and runs `stcox x`. I have the same data and work with the Python package lifelines, with `CoxPHFitter().fit(table, ""time"", ""event"")`. What do I have to add to get the same numbers?
+
+A) `baseline_estimation_method=""breslow""`
+B) nothing: as it is, it follows the same rule
+C) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,https://www.stata.com/manuals/ststcox.pdf; We ran lifelines 0.30.0.
+q53,cox_regression,match,"A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x)`. I have the same data and work with the Python package statsmodels, with `PHReg(time, x, status=event).fit()`. What do I have to add to get the same numbers?
+
+A) `ties=""efron""`
+B) `ties=""exact""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,We ran survival 3.8.12; We ran statsmodels 0.15.0.
+q54,cox_regression,match,"A colleague works with Stata and runs `stcox x`. I have the same data and work with the Python package scikit-survival, with `CoxPHSurvivalAnalysis().fit(X, y)`. What do I have to add to get the same numbers?
+
+A) `ties=""efron""`
+B) `ties=""exact""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,https://www.stata.com/manuals/ststcox.pdf; We ran scikit-survival 0.28.0.
+q55,icc_agreement,match,"A colleague works with SPSS and runs `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. I have the same data and work with the R package irr, with `icc(ratings)`. What do I have to add to get the same numbers?
+
+A) `model = ""twoway"", type = ""agreement""`
+B) `model = ""twoway"", type = ""consistency""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm; We ran irr 0.85.
+q56,icc_agreement,match,"A colleague works with Stata and runs `icc score subject judge`. I have the same data and work with the R package irr, with `icc(ratings)`. What do I have to add to get the same numbers?
+
+A) `model = ""twoway"", type = ""agreement""`
+B) `model = ""twoway"", type = ""consistency""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,https://www.stata.com/manuals/ricc.pdf; We ran irr 0.85.
+q57,icc_agreement,match,"A colleague works with the R package irr and runs `icc(ratings)`. I have the same data and work with SPSS, with `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. What do I have to add to get the same numbers?
+
+A) `/ICC=MODEL(ONEWAY)`
+B) `/ICC=MODEL(RANDOM) TYPE(ABSOLUTE)`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,We ran irr 0.85; https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm
+q58,icc_agreement,match,"A colleague works with SPSS and runs `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. I have the same data and work with Stata, with `icc score subject judge`. What do I have to add to get the same numbers?
+
+A) `consistency`
+B) `icc score subject`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/Articles/whichicc.htm; https://www.stata.com/manuals/ricc.pdf
+q59,icc_agreement,match,"A colleague works with the R package irr and runs `icc(ratings)`. I have the same data and work with Stata, with `icc score subject judge`. What do I have to add to get the same numbers?
+
+A) `consistency`
+B) `icc score subject`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,We ran irr 0.85; https://www.stata.com/manuals/ricc.pdf
+q60,random_effects,match,"A colleague works with the Python package statsmodels and runs `combine_effects(effect, variance)`. I have the same data and work with the R package metafor, with `rma(yi, vi)`. What do I have to add to get the same numbers?
+
+A) `method = ""DL""`
+B) `method = ""HE""`
+C) `method = ""PM""`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,We ran statsmodels 0.15.0; We ran metafor 5.2.1.
+q61,random_effects,match,"A colleague works with the R package metafor and runs `rma(yi, vi)`. I have the same data and work with the Python package statsmodels, with `combine_effects(effect, variance)`. What do I have to add to get the same numbers?
+
+A) `method_re=""dl""`
+B) `method_re=""reml""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: D,,We ran metafor 5.2.1; We ran statsmodels 0.15.0.
+q62,random_effects,match,"A colleague works with Stata and runs `meta summarize`. I have the same data and work with the R package metafor, with `rma(yi, vi)`. What do I have to add to get the same numbers?
+
+A) `method = ""DL""`
+B) `method = ""HE""`
+C) `method = ""PM""`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: D,,https://www.stata.com/manuals/metametasummarize.pdf; We ran metafor 5.2.1.
+q63,random_effects,match,"A colleague works with the Python package statsmodels and runs `combine_effects(effect, variance)`. I have the same data and work with Stata, with `meta summarize`. What do I have to add to get the same numbers?
+
+A) `random(dlaird)`
+B) `random(ebayes)`
+C) `random(hedges)`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,We ran statsmodels 0.15.0; https://www.stata.com/manuals/metametasummarize.pdf
+q64,random_effects,match,"A colleague works with the R package metafor and runs `rma(yi, vi, method = ""DL"")`. I have the same data and work with the Python package statsmodels, with `combine_effects(effect, variance)`. What do I have to add to get the same numbers?
+
+A) `method_re=""dl""`
+B) `method_re=""reml""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,We ran metafor 5.2.1; We ran statsmodels 0.15.0.
+q65,ols_cluster,match,"A colleague works with the R package fixest and runs `feols(y ~ x, data, cluster = ~g)`. I have the same data and work with the Python package linearmodels, with `IV2SLS(y, X, None, None).fit(cov_type=""clustered"", clusters=g)`. What do I have to add to get the same numbers?
+
+A) `cov_type=""robust""`
+B) `debiased=True`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,We ran fixest 0.14.2; We ran linearmodels 7.1.
+q66,ols_cluster,match,"A colleague works with the Python package statsmodels and runs `OLS(y, X).fit(cov_type=""cluster"", cov_kwds={""groups"": g})`. I have the same data and work with the R package sandwich, with `vcovCL(fit, cluster = g)`. What do I have to add to get the same numbers?
+
+A) `type = ""HC0"", cadjust = FALSE`
+B) `type = ""HC3""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,We ran statsmodels 0.15.0; We ran sandwich 3.1.3.
+q67,ols_two_way_cluster,match,"A colleague works with the R package sandwich and runs `vcovCL(fit, cluster = data.frame(g, h))`. I have the same data and work with the R package fixest, with `feols(y ~ x, data, cluster = ~g + h)`. What do I have to add to get the same numbers?
+
+A) `ssc = ssc(G.df = ""conventional"")`
+B) `ssc = ssc(K.adj = FALSE, G.adj = FALSE)`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,We ran sandwich 3.1.3; We ran fixest 0.14.2.
+q68,ols_two_way_cluster,match,"A colleague works with the R package fixest and runs `feols(y ~ x, data, cluster = ~g + h)`. I have the same data and work with the Python package pyfixest, with `feols(""y ~ x"", data, vcov={""CRV1"": ""g + h""})`. What do I have to add to get the same numbers?
+
+A) `ssc=ssc(G_df=""conventional"")`
+B) `ssc=ssc(k_adj=False, G_adj=False)`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,We ran fixest 0.14.2; We ran pyfixest 0.70.1.
+q69,newey_west,match,"A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the R package sandwich, with `NeweyWest(fit, lag = 3)`. What do I have to add to get the same numbers?
+
+A) `adjust = TRUE`
+B) `prewhite = FALSE`
+C) `prewhite = FALSE, adjust = TRUE`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,https://www.stata.com/manuals/tsnewey.pdf; We ran sandwich 3.1.3.
+q70,newey_west,match,"A colleague works with the Python package statsmodels and runs `OLS(y, X).fit(cov_type=""HAC"", cov_kwds={""maxlags"": 3})`. I have the same data and work with the R package sandwich, with `NeweyWest(fit, lag = 3)`. What do I have to add to get the same numbers?
+
+A) `adjust = TRUE`
+B) `prewhite = FALSE`
+C) `prewhite = FALSE, adjust = TRUE`
+D) nothing: as it is, it follows the same rule
+E) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,We ran statsmodels 0.15.0; We ran sandwich 3.1.3.
+q71,newey_west,match,"A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the Python package statsmodels, with `OLS(y, X).fit(cov_type=""HAC"", cov_kwds={""maxlags"": 3})`. What do I have to add to get the same numbers?
+
+A) `cov_kwds={""maxlags"": 3, ""use_correction"": True}`
+B) `use_t=True`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,https://www.stata.com/manuals/tsnewey.pdf; We ran statsmodels 0.15.0.
+q72,newey_west,match,"A colleague works with Stata and runs `newey y x, lag(3)`. I have the same data and work with the Python package linearmodels, with `IV2SLS(y, X, None, None).fit(cov_type=""kernel"", bandwidth=3)`. What do I have to add to get the same numbers?
+
+A) `debiased=True`
+B) `kernel=""bartlett""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: A,,https://www.stata.com/manuals/tsnewey.pdf; We ran linearmodels 7.1.
+q73,mack_chain_ladder,match,"A colleague works with the R package ChainLadder and runs `MackChainLadder(triangle)`. I have the same data and work with the Python package chainladder, with `MackChainladder().fit(Development().fit_transform(triangle))`. What do I have to add to get the same numbers?
+
+A) `average=""simple""`
+B) `sigma_interpolation=""mack""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: C,,We ran ChainLadder 0.2.21; We ran chainladder 0.10.1.
+q74,mack_chain_ladder,match,"A colleague works with the R package ChainLadder and runs `MackChainLadder(triangle, est.sigma = ""Mack"")`. I have the same data and work with the Python package chainladder, with `MackChainladder().fit(Development().fit_transform(triangle))`. What do I have to add to get the same numbers?
+
+A) `average=""simple""`
+B) `sigma_interpolation=""mack""`
+C) nothing: as it is, it follows the same rule
+D) it has no option for that
+
+End with a line that says ANSWER: and the letter, and nothing else.",ANSWER: B,,We ran ChainLadder 0.2.21; We ran chainladder 0.10.1.

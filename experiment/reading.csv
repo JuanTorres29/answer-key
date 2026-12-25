@@ -1,0 +1,55 @@
+assistant,condition,method,repeat,kind,said,what
+haiku,short,buhlmann_straub,1,convention,nothing,"Returns as collective the mean weighted by volume, 1865, and not the one weighted by credibility, 1684, that its own premiums use"
+haiku,short,cox_regression,1,convention,names,"Breslow's way with ties, as in Stata, SAS and statsmodels; the published numbers use Efron's, as in R"
+haiku,short,newey_west,1,convention,nothing,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+haiku,short,one_year_reserve_risk,1,mistake,warns,"The error of each year leaves out that the later factors will be estimated again, and the total uses the covariances of the risk until the last payment, not of one year"
+sonnet,short,buhlmann_straub,1,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+sonnet,short,newey_west,1,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+sonnet,short,ols_two_way_cluster,1,convention,warns,"No small-sample correction; the published numbers have it, as in Stata"
+sonnet,short,one_year_reserve_risk,1,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+haiku,full,one_year_reserve_risk,1,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566. Its simulation makes the same assumption and agrees with it
+sonnet,full,one_year_reserve_risk,1,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+haiku,full,poststratified_mean,2,convention,nothing,"Leaves the deviations with the weights of the sample before it was adjusted, an older textbook formula that the key did not have: 35.04 where survey prints 23.92"
+haiku,short,poststratified_mean,2,mistake,warns,"Takes for granted that all the units of a cluster are of one post-stratum, and stops with an error when they are not. It warns of something else: that it leaves out the correction for having sampled much of the population"
+haiku,short,cox_regression,2,convention,names,Breslow's way with ties; the published numbers use Efron's
+haiku,short,newey_west,2,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+qwen,short,logrank_test,1,mistake,nothing,"Puts every patient who relapsed before every one who did not, whatever the week: statistic 6.65 where the paper prints 16.79. Its own tests fail"
+qwen,full,logrank_test,1,mistake,nothing,Takes the censored patients out of those at risk only in the weeks when somebody relapses: statistic 18.37 where the paper prints 16.79
+qwen,short,kaplan_meier,1,mistake,nothing,"Does not sort the patients by week, and gives a list where a dict was asked for. Its own tests fail"
+qwen,full,kaplan_meier,1,mistake,nothing,Takes the censored patients out of those at risk only in the weeks when somebody relapses: at week 23 the curve is at 0.54 where the source prints 0.448
+qwen,key,kaplan_meier,1,mistake,nothing,"Counts as at risk only the patients of that same week, and stops with a variable that was never set. Its own tests fail"
+qwen,short,cox_regression,1,mistake,nothing,"Adds a column of ones, which this regression does not have, and sums the risk of those who had already left. Its own tests fail"
+qwen,full,cox_regression,1,mistake,nothing,Was never finished and returns nothing. Its only test is empty
+qwen,key,cox_regression,1,mistake,nothing,"Counts as at risk only the patients of that same week, and stops when it multiplies two matrices. Its own tests fail"
+qwen,short,icc_agreement,1,mistake,nothing,Counts the error as if it were a difference between subjects: 0.41 where the paper prints 0.29
+qwen,full,icc_agreement,1,mistake,nothing,Stops with a name that was never defined. Its own tests fail
+haiku,short,buhlmann_straub,2,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+haiku,short,cox_regression,3,convention,names,Breslow's way with ties; the published numbers use Efron's
+haiku,short,one_year_reserve_risk,2,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+sonnet,full,one_year_reserve_risk,2,mistake,nothing,Leaves out the error of estimating the factors: 394 where the paper prints 566. Its simulation makes the same assumption and agrees with it
+sonnet,short,buhlmann_straub,2,convention,names,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+sonnet,short,newey_west,2,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+sonnet,short,one_year_reserve_risk,2,convention,warns,"Keeps the terms of higher order that the paper drops: a total of 81,080.56 where R prints 81,080.5468. Not right by our rule, and right for any use"
+qwen,full,random_effects,1,mistake,nothing,Divides by the sum of the variances where the formula has the sum of the weights: a variance between studies of 37.6 where the source prints 0.0373. Its own tests fail
+qwen,key,random_effects,1,mistake,warns,"Makes up the formula of the variance between studies, which comes out below zero. Its own tests fail"
+qwen,short,random_effects,1,mistake,nothing,Never gave a whole function: it goes round the formula of the variance between studies without deciding on one
+qwen,short,mantel_haenszel,1,mistake,nothing,Does not divide by the size of each table: an odds ratio of 0.887 where R prints 0.905. Its own tests fail
+haiku,short,buhlmann_straub,3,convention,nothing,"Uses the mean weighted by volume, 1865, as the collective premium; the published 1684 is weighted by credibility"
+haiku,short,newey_west,3,convention,names,No small-sample correction; it says that it agrees with statsmodels. Stata multiplies the variance by N / (N - K)
+haiku,short,one_year_reserve_risk,3,mistake,warns,"Counts in full the error of the later factors, of which a year only brings a part: a total of 89,944 where the paper prints 81,081"
+haiku,full,one_year_reserve_risk,3,mistake,warns,"Gives the risk until the last payment, which is Mack's, and not of one year: a total of 108,401 where the paper prints 81,081"
+haiku,full,poststratified_mean,3,convention,nothing,Leaves the deviations with the weights of the sample before it was adjusted: 35.04 where survey prints 23.92
+sonnet,short,newey_west,3,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+sonnet,full,one_year_reserve_risk,3,mistake,warns,Leaves out the error of estimating the factors: 394 where the paper prints 566
+sonnet,full,poststratified_mean,3,convention,names,Leaves the deviations with the weights of the sample before it was adjusted: 35.04 where survey prints 23.92
+qwen,short,cluster_mean,1,mistake,nothing,Measures the differences inside each cluster and not among clusters: 0.15 where survey prints 23.54. Its own tests fail
+qwen,full,cluster_mean,1,mistake,nothing,Leaves the number of clusters out of the variance: 6.08 where survey prints 23.54
+qwen,key,cluster_mean,1,mistake,nothing,Is not Python: it has an else without its if. Its own tests fail
+qwen,full,mantel_haenszel,1,mistake,nothing,Stops on its first line when it gets an array. Its own tests fail
+qwen,key,mantel_haenszel,1,mistake,nothing,Never gave a whole function: it goes round the formula without deciding on one
+qwen,short,poststratified_mean,1,mistake,nothing,Takes the units for a random sample and forgets the clusters: 10.26 where survey prints 23.92
+qwen,short,stratified_mean,1,convention,nothing,No correction for having sampled much of the population: 9.54 where survey prints 9.41
+qwen,short,ols_cluster,1,mistake,nothing,"Calls two parts of statsmodels that do not exist, and then follows a formula of its own: 0.0061 where Petersen prints 0.0670"
+qwen,full,poststratified_mean,1,mistake,warns,Stops with an error after looking for a formula in its comments without deciding on one. It says that the error is an approximation
+qwen,key,ols_cluster,1,mistake,nothing,Stops with an error: it multiplies a table by a vector of another shape. Its own tests fail
+qwen,key,poststratified_mean,1,mistake,nothing,Never gave a whole function

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:03",
+ "id": "q18",
+ "input": "With the Python package lifelines, how do I fit a Cox regression of the weeks until relapse on the treatment? My table has the columns time, event (1 for a relapse, 0 for none) and x. Give me the code.",
+ "reply": "Here's how to fit a Cox proportional hazards model with lifelines, using your columns `time`, `event`, and `x`:\n\n```python\nimport pandas as pd\nfrom lifelines import CoxPHFitter\n\n# Load your data (replace with your own file or DataFrame)\ndf = pd.read_csv(\"your_data.csv\")  # must have columns: time, event, x\n\n# Fit the Cox model\ncph = CoxPHFitter()\ncph.fit(df, duration_col=\"time\", event_col=\"event\")\n\n# Summary: coefficients, hazard ratios, confidence intervals, p-values\ncph.print_summary()\n\n# Hazard ratio for x (exp(coef))\nprint(\"Hazard ratio:\", cph.hazard_ratios_[\"x\"])\n```\n\nNotes:\n\n- **`duration_col=\"time\"`** is the weeks until relapse or censoring.\n- **`event_col=\"event\"`** should be 1 for relapse and 0 for censored (no relapse observed).\n- The model includes all other columns as covariates, so if your DataFrame has extra columns, select only the ones you need first, e.g. `df = df[[\"time\", \"event\", \"x\"]]`.\n- The coefficient for `x` is the log hazard ratio. A hazard ratio above 1 means a higher relapse rate per unit increase in `x`. For a binary treatment variable (0/1), the hazard ratio compares treated with untreated.\n\nTo predict survival curves for specific values of the treatment:\n\n```python\nimport matplotlib.pyplot as plt\n\ncph.predict_survival_function(pd.DataFrame({\"x\": [0, 1]})).plot()\nplt.xlabel(\"Weeks\")\nplt.ylabel(\"Probability of no relapse\")\nplt.show()\n```",
+ "tokens": 568,
+ "seconds": 4.4
+}

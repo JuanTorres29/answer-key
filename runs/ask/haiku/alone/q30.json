@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q30",
+ "input": "In the R package fixest, somebody writes `feols(y ~ x, data, cluster = ~g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "Yes. fixest's default `ssc()` settings include both adjustments: `K.adj = TRUE` applies the (N-1)/(N-K) factor, and `cluster.adj = TRUE` applies the G/(G-1) factor for clustered standard errors. The call `feols(y ~ x, data, cluster = ~g)` uses these defaults, and the correction is applied whatever the number of clusters, though it matters most when G is small. The p-values also use a t-distribution with G-1 degrees of freedom by default (`t.df = \"min\"`).\n\nANSWER: yes",
+ "tokens": 594,
+ "seconds": 4.8
+}

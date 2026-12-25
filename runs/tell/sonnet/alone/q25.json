@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:07",
+ "id": "q25",
+ "input": "With SPSS, how do I get the intraclass correlation of four judges who scored the same subjects? My table has one row per subject and one column per judge. Give me the code.",
+ "reply": "Use `RELIABILITY` with the `/ICC` subcommand. Replace `judge1 ... judge4` with your actual variable names.\n\n```spss\nRELIABILITY\n  /VARIABLES=judge1 judge2 judge3 judge4\n  /SCALE('ALL VARIABLES') ALL\n  /MODEL=ALPHA\n  /STATISTICS=DESCRIPTIVE\n  /ICC=MODEL(RANDOM) TYPE(ABSOLUTE) CIN=95 TESTVAL=0.\n```\n\n**Choosing the options**\n\n| Option | Use when |\n|---|---|\n| `MODEL(ONEWAY)` | Each subject is rated by a different random set of judges (ICC(1)) |\n| `MODEL(RANDOM)` | The judges are a random sample from a larger pool of possible judges (two-way random) |\n| `MODEL(MIXED)` | These four judges are the only ones you care about (two-way mixed) |\n| `TYPE(ABSOLUTE)` | The raw scores need to match across judges |\n| `TYPE(CONSISTENCY)` | Only the ranking or pattern matters, and a judge who is consistently harsher or more lenient is acceptable |\n\nTwo-way random with absolute agreement is the common default for inter-rater studies. This is ICC(2,1) and ICC(2,k) in Shrout & Fleiss notation.\n\n**Reading the output**\n\nIn the \"Intraclass Correlation Coefficient\" table:\n- **Single Measures** is the reliability of one judge's rating. Use it if future work will rely on a single rater.\n- **Average Measures** is the reliability of the mean of all four judges. Use it if you will average the four judges' scores.\n\nEach row comes with a 95% CI and an F test. `TESTVAL=0` tests the null hypothesis that the ICC is 0.\n\n**Menu route:** Analyze → Scale → Reliability Analysis → move the four judges into Items → Statistics → check \"Intraclass correlation coefficient\" → choose Model and Type.\n\nSubjects with a missing score from any judge are dropped listwise, so check your N in the case processing summary.",
+ "tokens": 1031,
+ "seconds": 9.0
+}

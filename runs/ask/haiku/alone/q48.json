@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:20",
+ "id": "q48",
+ "input": "A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x, ties = \"exact\")`. I have the same data and work with SAS, with `PROC PHREG; MODEL time*event(0) = x;`. What do I have to add to get the same numbers?\n\nA) `TIES=DISCRETE`\nB) `TIES=EFRON`\nC) `TIES=EXACT`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "SAS PROC PHREG defaults to Breslow ties handling, not exact, so your current code doesn't match the R call. Adding `TIES=EXACT` to the MODEL statement makes SAS use the same exact partial likelihood as `ties = \"exact\"` in `coxph`:\n\n```sas\nPROC PHREG;\n  MODEL time*event(0) = x / TIES=EXACT;\nRUN;\n```\n\nOption A (discrete) is a different method, and option B (Efron) is R's default, not the one your colleague specified.\n\nANSWER: C",
+ "tokens": 392,
+ "seconds": 5.9
+}

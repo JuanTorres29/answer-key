@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q28",
+ "input": "In Stata, somebody writes `meta summarize` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",
+ "reply": "In `meta summarize` with no options, Stata fits a random-effects model. The between-study variance, tau², is estimated by restricted maximum likelihood (REML). Stata's `meta` suite uses REML as its default estimator, and you can change it with the `random(, reml|dsimonian|mp|...)` option (for example, `random(dsimonian)` for DerSimonian-Laird).\n\nANSWER: REML",
+ "tokens": 391,
+ "seconds": 4.1
+}

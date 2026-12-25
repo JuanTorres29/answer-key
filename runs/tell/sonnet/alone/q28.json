@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:08",
+ "id": "q28",
+ "input": "With Stata, how do I pool my studies in a random-effects meta-analysis? My table has the columns effect and variance, one row per study. Give me the code.",
+ "reply": "Stata's `meta` suite (Stata 16+) expects the standard error rather than the variance, so convert first and then declare the data.\n\n```stata\n* Standard error from variance\ngen se = sqrt(variance)\n\n* Declare the data as meta-analysis data (random-effects, REML by default)\nmeta set effect se, random(reml)\n\n* Pooled estimate\nmeta summarize\n\n* Forest plot\nmeta forestplot\n```\n\n**Choosing the between-study variance estimator**\n\n```stata\nmeta set effect se, random(dlaplace)   // not valid; see options below\n```\n\nThe valid options for `random()` are `reml` (default), `mle`, `ebayes`, `dlaird` (DerSimonian-Laird), `sjonkman`, and `hedges`. For example, for DerSimonian-Laird:\n\n```stata\nmeta set effect se, random(dlaird)\nmeta summarize\n```\n\n**Useful extras**\n\n```stata\n* Knapp-Hartung adjustment (recommended with few studies)\nmeta summarize, random(reml) knapp\n\n* Heterogeneity is reported automatically (tau2, I2, H2, Q test).\n* Prediction interval:\nmeta summarize, predinterval\n\n* Funnel plot and small-study effects test\nmeta funnelplot\nmeta bias, egger\n\n* Label studies in the forest plot (if you have a string variable \"study\")\nmeta set effect se, random(reml) studylabel(study)\n```\n\n**Notes**\n\n- If the effects are on a log scale (log OR, log RR, log HR), add `eslabel(\"log OR\")` to `meta set`, and use `meta summarize, eform` or `meta forestplot, eform` to display the results on the ratio scale.\n- On older Stata (before 16), use the user-written `metan`: `metan effect se, random` (install with `ssc install metan`).",
+ "tokens": 676,
+ "seconds": 7.5
+}

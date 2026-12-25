@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q37",
+ "input": "In the Python package pyfixest, somebody writes `feols(\"y ~ x\", data, vcov={\"CRV1\": \"g + h\"})` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "pyfixest applies the same factor to all three parts.\n\nIts small-sample correction is computed once from the model's dimensions and the cluster counts, not separately for each part. With the defaults (`adj=True`, `cluster_adj=True`, `cluster_df=\"min\"`), the cluster adjustment is G/(G−1), where G is the smallest number of clusters across the clustering dimensions. The three parts are combined with signs (+ first, + second, − intersection) into one meat matrix, and that single scalar is applied to the combined result.\n\nThis comes from my memory of pyfixest's source (`get_ssc` and `_vcov_crv1`), and I did not re-check it against the installed version.\n\nANSWER: the same",
+ "tokens": 776,
+ "seconds": 8.0
+}

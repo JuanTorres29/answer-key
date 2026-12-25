@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q33",
+ "input": "In the R package sandwich, somebody writes `vcovCL(fit, cluster = data.frame(g, h))` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "The variance uses a separate small-sample factor for each of the three parts, so the answer is \"one for each.\"\n\nMultiway clustering (Cameron, Gelbach & Miller 2011) computes the meat for each cluster set, here `g`, `h`, and the interaction `g:h`, and combines them with alternating signs. `sandwich` applies its finite-sample adjustment inside the per-set meat calculation, using the number of clusters in that set. The factor therefore differs across the three parts because the group counts differ. I haven't run this in R, so this is based on how the package is documented to work rather than a check of the source.\n\nANSWER: one for each",
+ "tokens": 1766,
+ "seconds": 9.7
+}

@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q32",
+ "input": "In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=\"clustered\", clusters=g)` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "No. In `linearmodels`, `IV2SLS.fit` defaults to `debiased=False`. With that default, the clustered covariance estimator applies no small-sample correction, so neither the G/(G-1) factor nor the (N-1)/(N-K) factor is applied. The variance is the plain cluster-robust sandwich.\n\nThe correction only appears if you pass `debiased=True`. I'm going from memory of the package source and haven't checked it in this environment.\n\nANSWER: no",
+ "tokens": 736,
+ "seconds": 7.9
+}

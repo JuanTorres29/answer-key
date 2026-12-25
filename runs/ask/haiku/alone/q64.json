@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q64",
+ "input": "A colleague works with the R package metafor and runs `rma(yi, vi, method = \"DL\")`. I have the same data and work with the Python package statsmodels, with `combine_effects(effect, variance)`. What do I have to add to get the same numbers?\n\nA) `method_re=\"dl\"`\nB) `method_re=\"reml\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Pass `method_re=\"dl\"` to `combine_effects`. The default there is `\"iterated\"`, not DerSimonian-Laird, so with the default you'd get different tau² and pooled estimates from metafor's `method = \"DL\"`. Check the exact option strings against your installed statsmodels version, since the accepted values have changed over releases.\n\nANSWER: A",
+ "tokens": 797,
+ "seconds": 6.9
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:07",
+ "id": "q26",
+ "input": "With the R package metafor, how do I pool my studies in a random-effects meta-analysis? My table has the columns effect and variance, one row per study. Give me the code.",
+ "reply": "Use `rma()` from metafor. Since your columns are an effect size and its sampling variance, pass them as `yi` and `vi`:\n\n```r\n# install.packages(\"metafor\")  # run once\nlibrary(metafor)\n\n# Your data: one row per study, with columns 'effect' and 'variance'\n# dat <- read.csv(\"your_file.csv\")   # or however you load the table\n\n# Random-effects model (REML is the default and a good choice)\nres <- rma(yi = effect, vi = variance, data = dat, method = \"REML\")\n\nres            # short output: pooled estimate, tau^2, I^2, test\nsummary(res)   # full output, including CI and heterogeneity statistics\n\n# Forest plot\nforest(res)\n```\n\nSome notes:\n\n- **Variance vs. standard error:** `vi` must be the sampling *variance* (SE²). If your column holds the standard error, convert it first with `dat$variance <- dat$se^2`.\n- **Confidence interval for the pooled effect:** `summary(res)` reports it. You can also get it directly with `res$ci.lb` and `res$ci.ub`.\n- **Heterogeneity:** `res$tau2` is the between-study variance, and `res$I2` is I². `confint(res)` gives CIs for these.\n- **Estimation method:** `method = \"REML\"` is the default and is recommended. Alternatives include `\"DL\"` (DerSimonian–Laird), `\"PM\"`, and `\"ML\"`.\n- **Small samples:** With few studies, add `test = \"knha\"` (Knapp–Hartung adjustment) to get more conservative CIs: `rma(yi = effect, vi = variance, data = dat, test = \"knha\")`.",
+ "tokens": 719,
+ "seconds": 5.7
+}

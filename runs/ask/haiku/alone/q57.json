@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:22",
+ "id": "q57",
+ "input": "A colleague works with the R package irr and runs `icc(ratings)`. I have the same data and work with SPSS, with `RELIABILITY /VARIABLES=j1 j2 j3 j4 /ICC.`. What do I have to add to get the same numbers?\n\nA) `/ICC=MODEL(ONEWAY)`\nB) `/ICC=MODEL(RANDOM) TYPE(ABSOLUTE)`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "The SPSS syntax defaults to a one-way model with consistency type, and R's `irr::icc()` also defaults to one-way consistency with single-unit ratings. Both default to the same model, so you don't need to add anything.\n\nAdding `MODEL(ONEWAY)` (A) would repeat the default, and `MODEL(RANDOM) TYPE(ABSOLUTE)` (B) would switch to a two-way model with absolute agreement, which would give different numbers. SPSS does have options for this, so D is wrong.\n\nCheck the output against your colleague's: confirm the ICC value, the F test, and the confidence interval match. If they don't, the difference is likely in the data layout, such as rows and columns swapped, rather than the model.\n\nANSWER: C",
+ "tokens": 1852,
+ "seconds": 11.0
+}

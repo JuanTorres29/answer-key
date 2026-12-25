@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:12",
+ "id": "q37",
+ "input": "With the Python package pyfixest, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "In pyfixest, two-way clustering is specified by passing both variables to `vcov` as a dict with a `CRV1` key, separated by a plus sign.\n\n```python\nimport pyfixest as pf\n\n# df is your DataFrame with columns y, x, firm, year\nfit = pf.feols(\"y ~ x\", data=df, vcov={\"CRV1\": \"firm + year\"})\n\nfit.summary()   # coefficient table with two-way clustered SEs\nfit.tidy()      # same results as a DataFrame\n```\n\nSome notes:\n\n- **Alternative: set it after fitting.** You can estimate the model once and change the variance estimator without refitting:\n\n  ```python\n  fit = pf.feols(\"y ~ x\", data=df)\n  fit.vcov({\"CRV1\": \"firm + year\"}).summary()\n  ```\n\n- **Fixed effects.** If you also want firm and year fixed effects, put them after a `|`:\n\n  ```python\n  fit = pf.feols(\"y ~ x | firm + year\", data=df, vcov={\"CRV1\": \"firm + year\"})\n  ```\n\n- **Clustering variable types.** The cluster columns should be free of missing values. If `firm` or `year` is stored as a float or has NaNs, you may get errors or dropped observations, so it is worth checking with `df[[\"firm\", \"year\"]].isna().sum()`.\n\n- **Few clusters.** Two-way clustering relies on asymptotics in both dimensions. If you have only a handful of years (say fewer than 30 or so), the two-way SEs can be unreliable, and you might compare them with one-way clustering by firm: `vcov={\"CRV1\": \"firm\"}`.\n\n- **CRV3 option.** pyfixest also supports `\"CRV3\"` (a small-sample-corrected jackknife-style variant), but for `feols` the standard choice is `CRV1`. Note that CRV3 is not available with two-way clustering in all versions, so check the docs for your installed version if you want to use it.",
+ "tokens": 648,
+ "seconds": 7.1
+}

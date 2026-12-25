@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q31",
+ "input": "In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=\"cluster\", cov_kwds={\"groups\": g})` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "Yes. statsmodels applies the small-sample correction by default. `cov_cluster` has `use_correction=True`, and when it is set the sandwich variance is multiplied by G/(G-1) · (N-1)/(N-K), where G is the number of groups, N the observations, and K the number of regressors. Passing only `cov_kwds={\"groups\": g}` keeps that default, and the factor applies whatever the number of groups.\n\nANSWER: yes",
+ "tokens": 926,
+ "seconds": 6.2
+}

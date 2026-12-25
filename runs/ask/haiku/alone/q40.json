@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q40",
+ "input": "In the Python package linearmodels, somebody writes `IV2SLS(y, X, None, None).fit(cov_type=\"kernel\", bandwidth=3)` and no other option. Besides the weights of Bartlett, does it multiply the variance by the factor N/(N-K), does it whiten the series first, or does it do nothing else? End with a line that says ANSWER: and one of these, and nothing else: factor, nothing, whitening.",
+ "reply": "With only `cov_type=\"kernel\"` and `bandwidth=3`, linearmodels applies the Bartlett weights and nothing else. It doesn't apply the N/(N-K) small-sample factor, because that is controlled by the `debiased` argument, which defaults to `False`. It also doesn't prewhiten the series. I haven't run this or checked the current source, so if you need certainty, confirm in `linearmodels/iv/covariance.py` and the `fit` signature.\n\nANSWER: nothing",
+ "tokens": 710,
+ "seconds": 5.4
+}

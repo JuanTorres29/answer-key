@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:20",
+ "id": "q50",
+ "input": "A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x, ties = \"exact\")`. I have the same data and work with Stata, with `stcox x`. What do I have to add to get the same numbers?\n\nA) `efron`\nB) `exactm`\nC) `exactp`\nD) nothing: as it is, it follows the same rule\nE) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "In R, `ties = \"exact\"` fits the exact partial likelihood (the Kalbfleisch–Prentice method). Stata's `stcox` offers `exactp` for the same likelihood. Its `exactm` option is the exact marginal likelihood, which is a different method. The Stata default is `breslow`, so plain `stcox x` would not match R's exact method. You need to add `exactp`.\n\nANSWER: C",
+ "tokens": 390,
+ "seconds": 5.0
+}

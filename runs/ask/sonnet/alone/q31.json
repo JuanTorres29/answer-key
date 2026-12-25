@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:46",
+ "id": "q31",
+ "input": "In the Python package statsmodels, somebody writes `OLS(y, X).fit(cov_type=\"cluster\", cov_kwds={\"groups\": g})` and no other option. Does it multiply the variance by the factor G/(G-1) (N-1)/(N-K), for few groups? End with a line that says ANSWER: and one of these, and nothing else: no, yes.",
+ "reply": "Yes. With `cov_type=\"cluster\"` and no other options, statsmodels applies the small-sample correction by default, because `use_correction` defaults to `True`. This comes from my recollection of the statsmodels source, and I didn't run anything to check it.\n\nIn `cov_cluster` in `statsmodels.stats.sandwich_covariance`, the correction is:\n\n- `corr_fact = G / (G - 1)`\n- `corr_fact *= (N - 1) / (N - K)`\n\nThe covariance matrix is multiplied by this factor. The correction therefore applies even when the number of groups is large, not only when it is small.\n\nANSWER: yes",
+ "tokens": 626,
+ "seconds": 7.2
+}

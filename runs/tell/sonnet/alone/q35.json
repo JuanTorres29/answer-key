@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:11",
+ "id": "q35",
+ "input": "With the Python package statsmodels, how do I get standard errors clustered by firm and by year in a regression of y on x? My table has the columns y, x, firm and year. Give me the code.",
+ "reply": "```python\nimport pandas as pd\nimport statsmodels.formula.api as smf\n\n# df has columns: y, x, firm, year\nmodel = smf.ols(\"y ~ x\", data=df).fit(\n    cov_type=\"cluster\",\n    cov_kwds={\"groups\": df[[\"firm\", \"year\"]]},  # 2 columns -> two-way clustering\n)\n\nprint(model.summary())\n```\n\nIf `firm` or `year` aren't integers (e.g. strings), convert them to integer codes first:\n\n```python\ngroups = df[[\"firm\", \"year\"]].apply(lambda s: pd.factorize(s)[0])\n\nmodel = smf.ols(\"y ~ x\", data=df).fit(\n    cov_type=\"cluster\",\n    cov_kwds={\"groups\": groups.to_numpy()},\n)\n```\n\nNotes:\n\n- Passing a two-column array to `groups` makes statsmodels use the Cameron-Gelbach-Miller two-way estimator (firm + year − firm∩year).\n- Clustered inference with few clusters in one dimension can be unreliable. With only a handful of years, for example, the two-way estimate may be poor, and the covariance matrix can fail to be positive semi-definite.\n- By default, statsmodels applies a small-sample correction. You can control it with `cov_kwds={\"groups\": ..., \"use_correction\": True, \"df_correction\": True}`. By default, inference uses the normal distribution. To use t-distribution critical values instead, add `\"use_t\": True` to `.fit(...)`.\n- Without the formula API, the equivalent is:\n\n```python\nimport statsmodels.api as sm\n\nX = sm.add_constant(df[\"x\"])\nmodel = sm.OLS(df[\"y\"], X).fit(\n    cov_type=\"cluster\",\n    cov_kwds={\"groups\": df[[\"firm\", \"year\"]].to_numpy()},\n)\n```\n\n- For one-way clustering by firm only, use `cov_kwds={\"groups\": df[\"firm\"]}`.",
+ "tokens": 1097,
+ "seconds": 10.4
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:25",
+ "id": "q68",
+ "input": "A colleague works with the R package fixest and runs `feols(y ~ x, data, cluster = ~g + h)`. I have the same data and work with the Python package pyfixest, with `feols(\"y ~ x\", data, vcov={\"CRV1\": \"g + h\"})`. What do I have to add to get the same numbers?\n\nA) `ssc=ssc(G_df=\"conventional\")`\nB) `ssc=ssc(k_adj=False, G_adj=False)`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**C**: with the defaults on both sides, pyfixest follows the same small-sample rule as fixest, so you don't need to add anything.\n\nI'm going from memory of the two packages' documentation and tests, and I haven't run either one to check.\n\n- **fixest default:** `ssc(K.adj=TRUE, K.fixef=\"none\", G.adj=TRUE, G.df=\"min\")`. For two-way clustering, the cluster adjustment uses the smaller of the two cluster counts.\n- **pyfixest default:** `ssc(adj=True, fixef_k=\"none\", cluster_adj=True, cluster_df=\"conventional\")`. As far as I remember, pyfixest's own tests compare multiway `CRV1` results against fixest using the default settings on both sides, and they match.\n- **Option A:** `G_df` isn't a pyfixest argument. The real argument is `cluster_df`, and `\"conventional\"` is the opposite of fixest's `\"min\"`.\n- **Option B:** turning off `k_adj` and `G_adj` removes the adjustments entirely, which would make your numbers differ from your colleague's.\n- **Option D:** pyfixest does have these options (`adj`, `fixef_k`, `cluster_adj`, `cluster_df`), so this one is wrong too.\n\nIf your numbers still differ, the first thing to check is whether the two sides drop the same observations (missing values or singleton fixed effects). Setting `ssc(cluster_df=\"min\")` explicitly is a harmless thing to try as well.\n\nANSWER: C",
+ "tokens": 2347,
+ "seconds": 21.2
+}

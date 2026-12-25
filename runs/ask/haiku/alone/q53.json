@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q53",
+ "input": "A colleague works with the R package survival and runs `coxph(Surv(time, event) ~ x)`. I have the same data and work with the Python package statsmodels, with `PHReg(time, x, status=event).fit()`. What do I have to add to get the same numbers?\n\nA) `ties=\"efron\"`\nB) `ties=\"exact\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "R's `coxph` defaults to Efron's method for tied event times, while statsmodels' `PHReg` defaults to Breslow. Adding `ties=\"efron\"` to your call makes the two match:\n\n```python\nfrom statsmodels.duration.hazard_regression import PHReg\nres = PHReg(time, x, status=event, ties=\"efron\").fit()\n```\n\nANSWER: A",
+ "tokens": 334,
+ "seconds": 4.6
+}

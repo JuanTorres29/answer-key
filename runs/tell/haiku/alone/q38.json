@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:12",
+ "id": "q38",
+ "input": "With the R package sandwich, how do I get Newey-West standard errors with three lags in a regression of y on x? My table has the columns y and x, in order of time. Give me the code.",
+ "reply": "Use `NeweyWest()` from sandwich with `lag = 3`, and set `prewhiten = FALSE` so the estimator is the plain Newey-West version with Bartlett weights. Because your data are in time order, the rows don't need reordering.\n\n```r\nlibrary(sandwich)\nlibrary(lmtest)   # for coeftest(), which formats the results as a table\n\n# df is your data frame with columns y and x, sorted by time\nfit <- lm(y ~ x, data = df)\n\n# Newey-West covariance matrix with 3 lags\nnw_vcov <- NeweyWest(fit, lag = 3, prewhiten = FALSE)\n\n# Coefficient table with Newey-West standard errors\ncoeftest(fit, vcov. = nw_vcov)\n```\n\nNotes:\n- `prewhiten = FALSE` is needed because `NeweyWest()` defaults to `prewhiten = TRUE`, which fits a VAR filter first.\n- If you want the small-sample adjustment, add `adjust = TRUE` to `NeweyWest()`.\n- If you only need the standard errors, use `sqrt(diag(nw_vcov))`.",
+ "tokens": 664,
+ "seconds": 5.2
+}

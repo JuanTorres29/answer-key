@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:21",
+ "id": "q54",
+ "input": "A colleague works with Stata and runs `stcox x`. I have the same data and work with the Python package scikit-survival, with `CoxPHSurvivalAnalysis().fit(X, y)`. What do I have to add to get the same numbers?\n\nA) `ties=\"efron\"`\nB) `ties=\"exact\"`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "**C.** Both tools default to the Breslow approximation for tied event times, so the same data should give the same numbers without adding anything.\n\n- Stata's `stcox` uses `breslow` unless you specify `efron`, `exact`, or `exactp`.\n- scikit-survival's `CoxPHSurvivalAnalysis` has `ties=\"breslow\"` as its default. It also accepts `\"efron\"`, but it has no exact-ties option, so B isn't available.\n\nThings to check if the numbers still differ slightly:\n- **Ridge penalty:** the scikit-survival default is `alpha=0`, so there should be no penalty. Make sure it hasn't been changed.\n- **Covariate coding:** categorical variables must be coded the same way in both tools. Stata's `i.` prefix creates dummies, while scikit-survival needs them encoded explicitly.\n- **Convergence:** small differences in the last decimals can come from the convergence tolerance.\n\nIf your colleague later switches to `stcox x, efron`, you would then set `ties=\"efron\"`.\n\nANSWER: C",
+ "tokens": 553,
+ "seconds": 7.8
+}

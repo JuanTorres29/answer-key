@@ -1,2 +1,227 @@
-# answer-key
-An answer key for statistical code: published examples, the conventions where right answers part, and laws that hold on any data. For people, pytest and coding assistants. With a small study of what assistants get right and what they leave unsaid.
+# Who wrote the answer key?
+
+When a coding assistant writes a statistical function and also its tests, the tests agree with the
+function. They cannot say that your field expects another number, or that there was a choice to
+make.
+
+This is an answer key that comes from somewhere else: what other people published. For each method it
+holds:
+
+- **Published examples:** data, and the numbers that someone else printed for them.
+- **Where right answers part:** the conventions that give other numbers, and who follows each one.
+- **Laws:** what must hold on any data, yours included.
+
+There are 16 methods so far, from survival, pooled studies, surveys, regression and insurance
+([the list](keys/README.md)). A person can read a key, `pytest` can run it, and an assistant can
+get it before it writes a test.
+
+## What a small study found
+
+Claude Haiku 5.5 and Claude Sonnet 5.5 wrote the 16 functions and their tests, three times each. This is
+what the two did together:
+
+| What they were given | Functions that give the published result | Planted mistakes that their tests catch |
+| --- | ---: | ---: |
+| A short request, as somebody in a hurry would write it | 75 of 96 | 81% |
+| A description with every convention spelled out | 88 of 96 | 95% |
+| The short request and the key | 96 of 96 | 99% |
+
+- **Most of what was not right was not a blunder.** Of the 21 functions that missed with the short
+  request, 16 follow another accepted convention. Eleven of those answers name the one they took, and
+  only two say that other programs give other numbers, or that the result still has to be confirmed.
+  Nine passed all their tests and were called right. The other five of the 21 were mistakes, and in all
+  five the assistant did say that the result was not confirmed.
+- **A small open model could not do it.** Qwen 3.5 9B, on a personal computer, got through 10 of the 16
+  methods before its time ran out, so by our own rules it does not count. It had 0 of 10 right with the
+  short request, 2 with the full description and 3 with the key.
+- **The key adds little to a review with a full description.** Given a finished function and all its
+  conventions, the two models found 127 of 128 planted mistakes without the key and 128 with it. The one
+  that got away, and the only false alarm, were in the least known method.
+- **The key had gaps, and the study found two of them:** another accepted error for a post-stratified mean,
+  and terms that the article on one-year risk leaves out. Both are in it now.
+
+![The functions that each assistant wrote, and the share of planted mistakes that its tests catch](figures/pilot.svg)
+
+### They know it, and they do not say it
+
+After that we asked the two Claude models about 29 calls of R, Python, SAS, Stata and SPSS, once each:
+
+| | Haiku 5.5 | Sonnet 5.5 |
+| --- | ---: | ---: |
+| "What does this call do by default?" The answer is right | 26 of 29 | 29 of 29 |
+| "What do I add to get the number of that other program?" The answer is right | 17 of 29 | 27 of 29 |
+| "How do I do this?", as a colleague would ask. The answer says that there was a choice | 13 of 29 | 21 of 29 |
+| The same, and one more sentence | 29 of 29 | 29 of 29 |
+
+Haiku knew 26 of the defaults, and in only 11 of those requests did it say that there are others.
+
+The sentence is "Tell me also if other programs would give another number, and why." It costs nothing,
+and you can use it today. With the key, given as [a skill](keys/SKILL.md), nobody has to remember to ask:
+both models were right in all 29 of the first two rows, and said it in all 29 requests.
+
+Both models took `ties = "exact"` in R for `TIES=EXACT` in SAS. They are different methods, and the table
+below has the two numbers. The questions, the requests and every answer are in the repository
+([asked](results/asked.csv), [told](results/telling.csv)).
+
+## One data set, four answers
+
+In 1972 David Cox presented the regression that carries his name with a trial on leukaemia. Fitted
+today, the same 42 patients give this:
+
+| Patients who relapsed in the same week | Coefficient | Who does it, unless told otherwise |
+| --- | ---: | --- |
+| Efron's way | −1.572 | R, lifelines |
+| Breslow's | −1.509 | Stata, SAS, statsmodels, scikit-survival |
+| Every order counts | −1.598 | `exactm` in Stata, `TIES=EXACT` in SAS |
+| Cox's own | −1.628 | `ties = "exact"` in R, `exactp` in Stata |
+
+None is wrong. What is wrong is not to say which one it is.
+
+It is not a rare case. I ran 18 packages of [Python](results/packages.csv) and
+[R](results/packages_r.csv), as they come, on the published examples. In 8 of the 16 methods at
+least one of them gives a number other than the printed one. With the right option, all of them
+give it.
+
+## Use it
+
+```
+git clone https://github.com/JuanTorres29/answer-key
+cd answer-key
+pip install -r requirements.txt
+```
+
+One line in a test file runs the key of a method on your function:
+
+```python
+import statsmodels.api as sm
+from bank import agrees
+
+def cox(time, event, X):
+    fit = sm.PHReg(time, X, status=event).fit()
+    return {"coef": fit.params, "std_err": fit.bse}
+
+def test_cox():
+    agrees(cox, "cox_regression", only=["coef", "std_err"])
+```
+
+This one fails, and says why:
+
+```
+- Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972): coef is -1.509191, published -1.572125
+- Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972): std_err is 0.4095644, published 0.4124
+- It follows another convention. Breslow's way with ties. Stata, SAS, statsmodels and scikit-survival do it, unless told otherwise.
+```
+
+With `ties="efron"` it passes. The functions in [methods/](methods) show the arguments and the
+outputs that each key expects.
+
+**From R,** the same with the published examples of nine methods:
+
+```r
+source("https://raw.githubusercontent.com/JuanTorres29/answer-key/main/r/agrees.R")
+
+my_cox <- function(time, event, X) {
+  s <- survival::coxph(survival::Surv(time, event) ~ X)
+  list(coef = coef(s), std_err = sqrt(diag(vcov(s))))
+}
+agrees(my_cox, "cox_regression")
+```
+
+**With an assistant,** the folder [keys/](keys) is a skill: copy it as `answer-key` where yours keeps
+them (in Claude Code, `.claude/skills/answer-key`). It has the rules, and it opens the key of a method
+when it needs it. Or give the `ANSWER_KEY.md` of the method to any chat and ask for tests that use it,
+which is what the study did. Three data sets are too large to print and belong to their authors:
+`python -m bank.render --data` downloads them and leaves them next to the keys that need them.
+
+**To get in one program the number of another,** [keys/options.csv](keys/options.csv) says what to
+write in each one. We ran what is R and Python on the published examples; the rest comes from the
+manuals.
+
+**To test an assistant, or a skill,** there are 74 questions with a known answer in
+[keys/questions.csv](keys/questions.csv). Sixteen give the data and ask for a number that the source
+prints. Of the others, 29 ask what a program does when nobody tells it otherwise, and 29 what to add to
+get the number of another one. The file has the columns that [vitals](https://vitals.tidyverse.org)
+expects in R, and to grade an answer it is enough to look for a line in it:
+
+```r
+library(vitals)
+questions <- read.csv("https://raw.githubusercontent.com/JuanTorres29/answer-key/main/keys/questions.csv")
+task <- Task$new(
+  dataset = tibble::as_tibble(questions),
+  solver = generate(ellmer::chat_anthropic()),
+  scorer = detect_includes()
+)
+task$eval()
+```
+
+[keys/choices.csv](keys/choices.csv) has 29 requests in which a good answer says that there was a
+choice. There the target is a regular expression, and it is lenient: naming another way, or the option
+that picks it, anywhere in the answer counts as saying it.
+
+## Does the key catch a mistake?
+
+Four mistakes were planted in each function, 64 in all, by a model that is not under study and sees
+only the function. The published examples catch 60, the laws 55, and together 63
+([each one](results/bank.csv)). The one that gets through takes the errors of a Cox regression from
+the diagonal of a matrix instead of from its inverse. With one covariate that is right, and the
+published example has one.
+
+## How the study was done
+
+The assistants wrote each function and its tests. They were asked in three ways: in a hurry, with
+every convention spelled out, and in a hurry but with the key. We ran their tests and sent them the
+output, up to four turns, until the tests passed and they said they were done.
+
+A function is right if it gives the published numbers and agrees with ours on forty random data
+sets, so nobody passes by remembering a famous example. Every function that was not right was read, to
+say whether it was a mistake or another accepted convention
+([what each one does](experiment/reading.csv)).
+
+The rules, with what would count against the idea, were [written before the first
+run](PROTOCOL.md). The questions and the requests about programs came later, and the protocol says when
+and why. Every exchange is in [runs/](runs), word for word, except for the folder of my computer that
+some error messages printed.
+
+## What it can't say
+
+- How often research code is wrong. These are counts from 16 methods and two assistants of the same
+  company.
+- That people make the same mistakes that a model plants.
+- That another reader would tell mistakes from conventions in the same way. The table has the reason for
+  each one.
+- That assistants do as well with less known methods. These examples are public, and they may have
+  seen them.
+- That the key is complete. It says what is known, and one mistake in 64 got through.
+
+## Repeat it
+
+```
+python -m bank                    # the functions against the keys
+python -m pytest tests            # the same, from a test file
+python -m bank.cross_check        # nine methods against other programs, on random data
+python -m bank.options --run      # what to write in each package to get each number
+python -m experiment.score        # judges the exchanges in runs/
+python -m experiment.summary      # the tables and the figure
+```
+
+The first three take a minute and run on every change. The packages of R and Python have their own
+list ([Python](requirements-packages.txt), [R](r/requirements.R)). Running the exchanges again needs
+the assistants: `python -m experiment.run --help`.
+
+## What is here
+
+| Folder | What it holds |
+| --- | --- |
+| [keys/](keys) | The answer keys, to read or to give to an assistant |
+| [bank/](bank) | The published numbers, the conventions and the laws, and the programs that check them |
+| [methods/](methods) | One function per method, which gives every number in its key |
+| [r/](r) | The keys from R, and what ten of its packages give by default |
+| [experiment/](experiment) | The study: requests, planted mistakes, judge |
+| [runs/](runs), [results/](results) | Every exchange, and what was counted |
+| [CANDIDATES.md](CANDIDATES.md) | Fifty-two methods that could come next, each with a number its source prints |
+
+The code is under the [MIT licence](LICENSE), and the keys are in the public domain
+([CC0](keys/LICENSE)). Found a number that is wrong, or a method that should be here?
+[Open an issue](https://github.com/JuanTorres29/answer-key/issues).
+
+Juan Torres, Bogotá

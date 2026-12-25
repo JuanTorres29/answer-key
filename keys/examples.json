@@ -1,0 +1,1397 @@
+{
+ "kaplan_meier": {
+  "title": "Kaplan-Meier survival curve with Greenwood standard errors",
+  "follows": "The error is that of the curve itself, by Greenwood's formula, as Stata and the `summary` of R print it.",
+  "examples": [
+   {
+    "name": "Remission of leukaemia on 6-MP (Freireich et al., 1963)",
+    "arguments": {
+     "time": [
+      6,
+      6,
+      6,
+      6,
+      7,
+      9,
+      10,
+      10,
+      11,
+      13,
+      16,
+      17,
+      19,
+      20,
+      22,
+      23,
+      25,
+      32,
+      32,
+      34,
+      35
+     ],
+     "event": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "published": {
+     "time": [
+      "6",
+      "7",
+      "10",
+      "13",
+      "16",
+      "22",
+      "23"
+     ],
+     "survival": [
+      "0.8571",
+      "0.8067",
+      "0.7529",
+      "0.6902",
+      "0.6275",
+      "0.5378",
+      "0.4482"
+     ],
+     "std_err": [
+      "0.0764",
+      "0.0869",
+      "0.0963",
+      "0.1068",
+      "0.1141",
+      "0.1282",
+      "0.1346"
+     ]
+    },
+    "source": "G. Rodriguez, Kaplan-Meier (output of Stata), https://grodri.github.io/demography/kaplanmeier. N. Reid prints the same numbers from R, https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf",
+    "others": [
+     {
+      "name": "The error of the logarithm of the curve, and not of the curve",
+      "who": "`survfit` of R keeps it in `std.err`, and its `summary` prints that of the curve.",
+      "gives": {
+       "std_err": [
+        0.08908708,
+        0.1077635,
+        0.1279644,
+        0.1547599,
+        0.1817733,
+        0.2384346,
+        0.3003072
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "logrank_test": {
+  "title": "Log-rank test of two groups",
+  "follows": "The variance is the hypergeometric one, as in R, SAS, lifelines, statsmodels and scikit-survival.",
+  "examples": [
+   {
+    "name": "6-MP against placebo (Freireich et al., 1963)",
+    "arguments": {
+     "time": [
+      6,
+      6,
+      6,
+      6,
+      7,
+      9,
+      10,
+      10,
+      11,
+      13,
+      16,
+      17,
+      19,
+      20,
+      22,
+      23,
+      25,
+      32,
+      32,
+      34,
+      35,
+      1,
+      1,
+      2,
+      2,
+      3,
+      4,
+      4,
+      5,
+      5,
+      8,
+      8,
+      8,
+      8,
+      11,
+      11,
+      12,
+      12,
+      15,
+      17,
+      22,
+      23
+     ],
+     "event": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "group": [
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "6-MP",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo",
+      "placebo"
+     ]
+    },
+    "published": {
+     "observed": [
+      "9"
+     ],
+     "expected": [
+      "19.3"
+     ],
+     "statistic": [
+      "16.7929"
+     ],
+     "p_value": [
+      "0.0000417"
+     ]
+    },
+    "source": "Statistic: T. O'Brien, First survival analysis handout (output of SAS), https://webpages.math.luc.edu/~tobrien/courses/newab/SurviveHO1.pdf. The rest: N. Reid, STA 410 (output of R), https://www.utstat.toronto.edu/reid/sta410/survivalR.pdf",
+    "others": [
+     {
+      "name": "The short form for hand calculation, the sum of (observed - expected)**2 / expected over the groups",
+      "who": "Textbooks use it because it is quick. R prints its two terms next to the statistic.",
+      "gives": {
+       "statistic": [
+        15.23285
+       ],
+       "p_value": [
+        9.503581e-05
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "cox_regression": {
+  "title": "Cox regression with Efron's handling of ties",
+  "follows": "Efron's way with ties, as R and lifelines do unless told otherwise.",
+  "examples": [
+   {
+    "name": "Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",
+    "arguments": {
+     "time": [
+      6,
+      6,
+      6,
+      6,
+      7,
+      9,
+      10,
+      10,
+      11,
+      13,
+      16,
+      17,
+      19,
+      20,
+      22,
+      23,
+      25,
+      32,
+      32,
+      34,
+      35,
+      1,
+      1,
+      2,
+      2,
+      3,
+      4,
+      4,
+      5,
+      5,
+      8,
+      8,
+      8,
+      8,
+      11,
+      11,
+      12,
+      12,
+      15,
+      17,
+      22,
+      23
+     ],
+     "event": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "X": [
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       1.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ],
+      [
+       0.0
+      ]
+     ]
+    },
+    "published": {
+     "coef": [
+      "-1.572125"
+     ],
+     "std_err": [
+      "0.4124"
+     ],
+     "lr_statistic": [
+      "16.35"
+     ]
+    },
+    "source": "G. Rodriguez, Cox proportional hazards with two groups (stcox with the option efron, and coxph of R), https://grodri.github.io/survival/cox",
+    "others": [
+     {
+      "name": "Breslow's way with ties",
+      "who": "Stata, SAS, statsmodels and scikit-survival do it, unless told otherwise.",
+      "gives": {
+       "coef": [
+        -1.509191
+       ],
+       "std_err": [
+        0.4095644
+       ],
+       "lr_statistic": [
+        15.21086
+       ]
+      }
+     },
+     {
+      "name": "Cox's own way with ties, for time that comes in steps",
+      "who": "It is `ties = \"exact\"` in R, `exactp` in Stata and `TIES=DISCRETE` in SAS.",
+      "gives": {
+       "coef": [
+        -1.628244
+       ],
+       "std_err": [
+        0.4331313
+       ],
+       "lr_statistic": [
+        16.25236
+       ]
+      }
+     },
+     {
+      "name": "Every order of those who are tied counts",
+      "who": "It is `exactm` in Stata and `TIES=EXACT` in SAS.",
+      "gives": {
+       "coef": [
+        -1.598191
+       ],
+       "std_err": [
+        0.4216472
+       ],
+       "lr_statistic": [
+        16.51457
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "icc_agreement": {
+  "title": "Intraclass correlation for absolute agreement, two-way random effects",
+  "follows": "Two ways and absolute agreement, ICC(2,1) and ICC(2,k) of Shrout and Fleiss, as Stata does unless told otherwise. The raters stand for all raters, and one who always scores higher disagrees.",
+  "examples": [
+   {
+    "name": "Six subjects scored by four judges (Shrout and Fleiss, 1979)",
+    "arguments": {
+     "ratings": [
+      [
+       9,
+       2,
+       5,
+       8
+      ],
+      [
+       6,
+       1,
+       3,
+       2
+      ],
+      [
+       8,
+       4,
+       6,
+       8
+      ],
+      [
+       7,
+       1,
+       2,
+       6
+      ],
+      [
+       10,
+       5,
+       6,
+       9
+      ],
+      [
+       6,
+       2,
+       4,
+       7
+      ]
+     ]
+    },
+    "published": {
+     "single": [
+      "0.29"
+     ],
+     "average": [
+      "0.62"
+     ]
+    },
+    "source": "D. Howell, Intraclass correlation (output of the R package psych), https://www.uvm.edu/~statdhtx/StatPages/icc/icc-overall.html",
+    "others": [
+     {
+      "name": "Consistency, ICC(3,1) and ICC(3,k): it forgives a rater who always scores higher",
+      "who": "SPSS does it, unless told otherwise. It is the option `consistency` in Stata.",
+      "gives": {
+       "single": [
+        0.7148407
+       ],
+       "average": [
+        0.9093155
+       ]
+      }
+     },
+     {
+      "name": "One way, ICC(1,1) and ICC(1,k): each subject has other raters",
+      "who": "`icc` of the R package irr does it, unless told otherwise.",
+      "gives": {
+       "single": [
+        0.1657418
+       ],
+       "average": [
+        0.4427971
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "random_effects": {
+  "title": "Random-effects meta-analysis, DerSimonian and Laird",
+  "follows": "The variance between studies of DerSimonian and Laird.",
+  "examples": [
+   {
+    "name": "Six studies of Borenstein et al. (2009), chapter 14",
+    "arguments": {
+     "estimate": [
+      0.09452437,
+      0.2773564,
+      0.36654635,
+      0.6643851,
+      0.46180798,
+      0.18516464
+     ],
+     "variance": [
+      0.03294729,
+      0.03070488,
+      0.04987975,
+      0.01051408,
+      0.0426646,
+      0.02342033
+     ]
+    },
+    "published": {
+     "mean": [
+      "0.3582"
+     ],
+     "std_err": [
+      "0.1052"
+     ],
+     "tau2": [
+      "0.0373"
+     ],
+     "q": [
+      "12.0033"
+     ],
+     "i2": [
+      "58.34"
+     ]
+    },
+    "source": "W. Viechtbauer, Introduction to Meta-Analysis with metafor (output of R), https://wviechtb.github.io/meta_analysis_books/borenstein2009.html",
+    "others": [
+     {
+      "name": "Restricted maximum likelihood for the variance between studies",
+      "who": "metafor in R and `meta` in Stata do it, unless told otherwise.",
+      "gives": {
+       "mean": [
+        0.3603854
+       ],
+       "std_err": [
+        0.1008428
+       ],
+       "tau2": [
+        0.03210686
+       ]
+      }
+     },
+     {
+      "name": "The variance between studies of Paule and Mandel",
+      "who": "statsmodels does it, unless told otherwise.",
+      "gives": {
+       "mean": [
+        0.3659704
+       ],
+       "std_err": [
+        0.09224128
+       ],
+       "tau2": [
+        0.02271291
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "mantel_haenszel": {
+  "title": "Mantel-Haenszel common odds ratio, Robins-Breslow-Greenland interval",
+  "follows": "The odds ratio of Mantel and Haenszel with the interval of Robins, Breslow and Greenland, as in R and statsmodels. Above one, the first column does more of what is in the first row.",
+  "examples": [
+   {
+    "name": "Admissions to Berkeley in 1973 (Bickel et al., 1975)",
+    "arguments": {
+     "tables": [
+      [
+       [
+        512,
+        89
+       ],
+       [
+        313,
+        19
+       ]
+      ],
+      [
+       [
+        353,
+        17
+       ],
+       [
+        207,
+        8
+       ]
+      ],
+      [
+       [
+        120,
+        202
+       ],
+       [
+        205,
+        391
+       ]
+      ],
+      [
+       [
+        138,
+        131
+       ],
+       [
+        279,
+        244
+       ]
+      ],
+      [
+       [
+        53,
+        94
+       ],
+       [
+        138,
+        299
+       ]
+      ],
+      [
+       [
+        22,
+        24
+       ],
+       [
+        351,
+        317
+       ]
+      ]
+     ]
+    },
+    "published": {
+     "odds_ratio": [
+      "0.9046968"
+     ],
+     "ci_low": [
+      "0.7719074"
+     ],
+     "ci_high": [
+      "1.0603298"
+     ]
+    },
+    "source": "Output of R's mantelhaen.test(UCBAdmissions), printed in https://www.datanovia.com/learn/biostatistics/categorical/cochran-mantel-haenszel-test-in-r",
+    "others": [
+     {
+      "name": "The groups compared the other way round",
+      "who": "It happens when the rows or the columns come in the other order.",
+      "gives": {
+       "odds_ratio": [
+        1.105343
+       ],
+       "ci_low": [
+        0.9431028
+       ],
+       "ci_high": [
+        1.295492
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "mack_chain_ladder": {
+  "title": "Chain-ladder reserves with Mack's standard errors",
+  "follows": "The last variance parameter by Mack's own rule, the smallest of three.",
+  "examples": [
+   {
+    "name": "Triangle of the Reinsurance Association of America",
+    "arguments": {
+     "triangle": [
+      [
+       5012.0,
+       8269.0,
+       10907.0,
+       11805.0,
+       13539.0,
+       16181.0,
+       18009.0,
+       18608.0,
+       18662.0,
+       18834.0
+      ],
+      [
+       106.0,
+       4285.0,
+       5396.0,
+       10666.0,
+       13782.0,
+       15599.0,
+       15496.0,
+       16169.0,
+       16704.0,
+       null
+      ],
+      [
+       3410.0,
+       8992.0,
+       13873.0,
+       16141.0,
+       18735.0,
+       22214.0,
+       22863.0,
+       23466.0,
+       null,
+       null
+      ],
+      [
+       5655.0,
+       11555.0,
+       15766.0,
+       21266.0,
+       23425.0,
+       26083.0,
+       27067.0,
+       null,
+       null,
+       null
+      ],
+      [
+       1092.0,
+       9565.0,
+       15836.0,
+       22169.0,
+       25955.0,
+       26180.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       1513.0,
+       6445.0,
+       11702.0,
+       12935.0,
+       15852.0,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       557.0,
+       4020.0,
+       10946.0,
+       12314.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       1351.0,
+       6947.0,
+       13112.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       3133.0,
+       5395.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       2063.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    "published": {
+     "reserve": [
+      "0",
+      "154",
+      "617",
+      "1636",
+      "2747",
+      "3649",
+      "5435",
+      "10907",
+      "10650",
+      "16339"
+     ],
+     "std_err": [
+      "0",
+      "206",
+      "623",
+      "747",
+      "1469",
+      "2002",
+      "2209",
+      "5358",
+      "6333",
+      "24566"
+     ],
+     "total_std_err": [
+      "26909.01"
+     ]
+    },
+    "source": "Guide of the R package ChainLadder, output of MackChainLadder(RAA, est.sigma = \"Mack\"), https://cran.r-project.org/web/packages/ChainLadder/vignettes/ChainLadder.html",
+    "others": [
+     {
+      "name": "The last variance parameter from a straight line through the logarithms of the others",
+      "who": "ChainLadder in R and chainladder in Python do it, unless told otherwise.",
+      "gives": {
+       "reserve": [
+        0.0,
+        153.9539,
+        617.3709,
+        1636.142,
+        2746.736,
+        3649.103,
+        5435.303,
+        10907.19,
+        10649.98,
+        16339.44
+       ],
+       "std_err": [
+        0.0,
+        142.9317,
+        592.1483,
+        712.8539,
+        1452.09,
+        1994.988,
+        2203.838,
+        5354.341,
+        6331.543,
+        24565.78
+       ],
+       "total_std_err": [
+        26880.74
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "one_year_reserve_risk": {
+  "title": "One-year risk of the chain-ladder reserves (Merz and Wuthrich)",
+  "follows": "The error of estimating the factors is in it, and the last variance parameter comes from Mack's own rule, the smallest of three. The terms of higher order are left out, as in the article: with them, the total of the example changes from the seventh digit on.",
+  "examples": [
+   {
+    "name": "Triangle of Merz and Wuthrich (2008)",
+    "arguments": {
+     "triangle": [
+      [
+       2202584.0,
+       3210449.0,
+       3468122.0,
+       3545070.0,
+       3621627.0,
+       3644636.0,
+       3669012.0,
+       3674511.0,
+       3678633.0
+      ],
+      [
+       2350650.0,
+       3553023.0,
+       3783846.0,
+       3840067.0,
+       3865187.0,
+       3878744.0,
+       3898281.0,
+       3902425.0,
+       null
+      ],
+      [
+       2321885.0,
+       3424190.0,
+       3700876.0,
+       3798198.0,
+       3854755.0,
+       3878993.0,
+       3898825.0,
+       null,
+       null
+      ],
+      [
+       2171487.0,
+       3165274.0,
+       3395841.0,
+       3466453.0,
+       3515703.0,
+       3548422.0,
+       null,
+       null,
+       null
+      ],
+      [
+       2140328.0,
+       3157079.0,
+       3399262.0,
+       3500520.0,
+       3585812.0,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       2290664.0,
+       3338197.0,
+       3550332.0,
+       3641036.0,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       2148216.0,
+       3219775.0,
+       3428335.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       2143728.0,
+       3158581.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       2144738.0,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ]
+    },
+    "published": {
+     "reserve": [
+      "0.000",
+      "4377.670",
+      "9347.477",
+      "28392.406",
+      "51444.021",
+      "111811.123",
+      "187084.178",
+      "411864.225",
+      "1433505.008"
+     ],
+     "std_err": [
+      "0.0000",
+      "566.1744",
+      "1486.5603",
+      "3923.0986",
+      "9722.8598",
+      "28442.6216",
+      "20954.2870",
+      "28119.3180",
+      "53320.8210"
+     ],
+     "total_std_err": [
+      "81080.5468"
+     ]
+    },
+    "source": "M. Merz and M. V. Wuthrich (2008), Modelling the claims development result for solvency purposes, CAS E-Forum, Fall 2008, table 4, https://www.casact.org/pubs/forum/08fforum/21merz_wuetrich.pdf. The decimals are those of the R package ChainLadder, https://mages.github.io/ChainLadder/reference/CDR.html",
+    "others": [
+     {
+      "name": "The last variance parameter from a straight line through the logarithms of the others",
+      "who": "`CDR` of the R package ChainLadder does it, unless `MackChainLadder` was told otherwise.",
+      "gives": {
+       "reserve": [
+        0.0,
+        4377.67,
+        9347.477,
+        28392.41,
+        51444.02,
+        111811.1,
+        187084.2,
+        411864.2,
+        1433505.0
+       ],
+       "std_err": [
+        0.0,
+        1577.582,
+        1668.957,
+        3984.068,
+        9748.463,
+        28451.95,
+        20966.04,
+        28127.86,
+        53325.35
+       ],
+       "total_std_err": [
+        81336.66
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "buhlmann_straub": {
+  "title": "Buhlmann-Straub credibility premiums",
+  "follows": "The unbiased estimators of the variances, and a collective premium weighted by credibility, as the R package actuar does unless told otherwise.",
+  "examples": [
+   {
+    "name": "Bodily injury claims in five states (Hachemeister, 1975)",
+    "arguments": {
+     "ratio": [
+      [
+       1738,
+       1642,
+       1794,
+       2051,
+       2079,
+       2234,
+       2032,
+       2035,
+       2115,
+       2262,
+       2267,
+       2517
+      ],
+      [
+       1364,
+       1408,
+       1597,
+       1444,
+       1342,
+       1675,
+       1470,
+       1448,
+       1464,
+       1831,
+       1612,
+       1471
+      ],
+      [
+       1759,
+       1685,
+       1479,
+       1763,
+       1674,
+       2103,
+       1502,
+       1622,
+       1828,
+       2155,
+       2233,
+       2059
+      ],
+      [
+       1223,
+       1146,
+       1010,
+       1257,
+       1426,
+       1532,
+       1953,
+       1123,
+       1343,
+       1243,
+       1762,
+       1306
+      ],
+      [
+       1456,
+       1499,
+       1609,
+       1741,
+       1482,
+       1572,
+       1606,
+       1735,
+       1607,
+       1573,
+       1613,
+       1690
+      ]
+     ],
+     "weight": [
+      [
+       7861,
+       9251,
+       8706,
+       8575,
+       7917,
+       8263,
+       9456,
+       8003,
+       7365,
+       7832,
+       7849,
+       9077
+      ],
+      [
+       1622,
+       1742,
+       1523,
+       1515,
+       1622,
+       1602,
+       1964,
+       1515,
+       1527,
+       1748,
+       1654,
+       1861
+      ],
+      [
+       1147,
+       1357,
+       1329,
+       1204,
+       998,
+       1077,
+       1277,
+       1218,
+       896,
+       1003,
+       1108,
+       1121
+      ],
+      [
+       407,
+       396,
+       348,
+       341,
+       315,
+       328,
+       352,
+       331,
+       287,
+       384,
+       321,
+       342
+      ],
+      [
+       2902,
+       3172,
+       3046,
+       3068,
+       2693,
+       2910,
+       3275,
+       2697,
+       2663,
+       3017,
+       3242,
+       3425
+      ]
+     ]
+    },
+    "published": {
+     "collective": [
+      "1684"
+     ],
+     "between": [
+      "89639"
+     ],
+     "within": [
+      "139120026"
+     ]
+    },
+    "source": "V. Goulet, Credibility theory features of actuar, section 4 (output of R), https://cran.r-project.org/web/packages/actuar/vignettes/credibility.pdf",
+    "others": [
+     {
+      "name": "A collective premium weighted by volume, and not by credibility",
+      "who": "The open textbook Loss Data Analytics starts with it. The premiums then do not add up to what was paid.",
+      "gives": {
+       "collective": [
+        1865.404
+       ],
+       "between": [
+        89638.73
+       ],
+       "within": [
+        139120000.0
+       ]
+      }
+     },
+     {
+      "name": "The variance between groups by iteration (Bichsel and Straub)",
+      "who": "It is `method = \"iterative\"` in the R package actuar.",
+      "gives": {
+       "collective": [
+        1688.895
+       ],
+       "between": [
+        64366.51
+       ],
+       "within": [
+        139120000.0
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

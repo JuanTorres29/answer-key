@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q19",
+ "input": "In the Python package statsmodels, somebody writes `PHReg(time, x, status=event).fit()` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "In statsmodels, `PHReg.__init__` has a `ties` argument that defaults to `\"breslow\"`. The `fit()` method doesn't change this. So with no extra options, tied event times are handled with Breslow's approximation. The alternative is `ties=\"efron\"`, which has to be requested explicitly. The `exact` method isn't offered in `PHReg`.\n\nANSWER: Breslow",
+ "tokens": 133,
+ "seconds": 3.4
+}

@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:15",
+ "id": "q45",
+ "input": "With the R package actuar, how do I get the credibility premiums of Buhlmann and Straub for five states? My table has one row per state, with its average claims in r1 to r12 and its numbers of claims in w1 to w12. Give me the code.",
+ "reply": "```r\nlibrary(actuar)\n\n# dat: one row per state, columns r1..r12 (average claims) and w1..w12 (number of claims)\n# cm() needs a column that identifies the state, so add one if you don't have it\ndat$state <- factor(1:5)          # or your real state names/codes\n\n# Bühlmann (all weights treated as equal, so w1..w12 are ignored)\nfit_B <- cm(~state, data = dat, ratios = r1:r12)\n\n# Bühlmann-Straub (weighted by number of claims)\nfit_BS <- cm(~state, data = dat, ratios = r1:r12, weights = w1:w12)\n\n# Structure parameters, credibility factors, and the collective premium\nsummary(fit_B)\nsummary(fit_BS)\n\n# Credibility premiums for each of the five states\npredict(fit_B)\npredict(fit_BS)\n\n# Side by side\ndata.frame(state = dat$state,\n           Buhlmann = predict(fit_B),\n           Straub   = predict(fit_BS))\n```\n\nNotes:\n\n- This is the setup of the `hachemeister` dataset that ships with actuar, where the columns are `ratio.1:ratio.12` and `weight.1:weight.12`. You can check your code against it with `cm(~state, hachemeister, ratios = ratio.1:ratio.12, weights = weight.1:weight.12)`.\n- `summary()` shows the estimated parameters (the expected process variance and the variance of the hypothetical means) and each state's credibility factor.\n- If a state has any `NA` ratios or weights, `cm()` handles them by dropping those periods for that state. Zero weights are fine as long as the ratio is `NA` for the same cell.",
+ "tokens": 1059,
+ "seconds": 9.7
+}

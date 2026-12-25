@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q17",
+ "input": "In the R package survival, somebody writes `coxph(Surv(time, event) ~ x)` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "With no `ties` argument, `coxph()` uses the Efron approximation. For tied event times, it adjusts the risk-set denominator by averaging over the tied deaths, which is more accurate than Breslow and cheaper than exact partial likelihood. Setting `ties = \"breslow\"` or `ties = \"exact\"` changes this.\n\nANSWER: Efron",
+ "tokens": 278,
+ "seconds": 3.6
+}

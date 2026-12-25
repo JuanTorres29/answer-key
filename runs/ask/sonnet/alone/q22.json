@@ -1,0 +1,10 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q22",
+ "input": "In Stata, somebody writes `stcox x` and no other option. How does it treat those who have the event at the same time? End with a line that says ANSWER: and one of these, and nothing else: Breslow, Efron, exact.",
+ "reply": "By default, `stcox` handles tied failure times with the **Breslow** approximation (`ties(breslow)` is the default). Each tied event is treated as if it had its own risk set that includes all subjects at risk at that time, including those who fail at the same moment. This is simple and fast, but it can be less accurate when there are many ties.\n\nThe alternatives need to be requested explicitly: `ties(efron)` gives a more accurate approximation, and `ties(exactm)` or `ties(exactp)` handle ties exactly, at greater computational cost.\n\nANSWER: Breslow",
+ "tokens": 189,
+ "seconds": 4.1
+}

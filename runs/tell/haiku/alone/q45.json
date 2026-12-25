@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:15",
+ "id": "q45",
+ "input": "With the R package actuar, how do I get the credibility premiums of Buhlmann and Straub for five states? My table has one row per state, with its average claims in r1 to r12 and its numbers of claims in w1 to w12. Give me the code.",
+ "reply": "You can do both models with `cm()` from actuar. Your data is already in the wide format it expects: one row per state, with the averages in `r1`–`r12` and the claim counts in `w1`–`w12`.\n\n```r\nlibrary(actuar)\n\n# mytable: one row per state, with a column 'state' (factor or character),\n# averages in r1:r12, and claim counts in w1:w12\n# If your state column has another name, change it in the formula below.\n\n# Bühlmann-Straub: weights = claim counts\nfit_bs <- cm(\n  cbind(r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12) ~ state,\n  data    = mytable,\n  weights = cbind(w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12)\n)\n\nsummary(fit_bs)      # structural parameters and credibility premiums\npredict(fit_bs)      # credibility premium for each state\n\n# Bühlmann (equal weights): same call without the weights argument\nfit_b <- cm(\n  cbind(r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12) ~ state,\n  data = mytable\n)\n\nsummary(fit_b)\npredict(fit_b)\n```\n\n`summary()` prints the estimated structural parameters (the expected value of the process variance and the variance of the hypothetical means, along with the credibility factors) and the premium for each state. `predict()` returns the credibility premiums themselves.",
+ "tokens": 2251,
+ "seconds": 12.4
+}

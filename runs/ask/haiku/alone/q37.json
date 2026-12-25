@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:45",
+ "id": "q37",
+ "input": "In the Python package pyfixest, somebody writes `feols(\"y ~ x\", data, vcov={\"CRV1\": \"g + h\"})` and no other option. The variance has three parts: by the first grouping, by the second and by both at once. Which factor for few groups does it use: one for each part, the same for the three, or none? End with a line that says ANSWER: and one of these, and nothing else: none, one for each, the same.",
+ "reply": "I can't check the pyfixest source from here, so this is from memory of how multiway CRV1 is usually implemented, not a verified reading of the code. My best understanding is that pyfixest computes the three cluster-robust pieces (by g, by h, and by g and h jointly), combines them as V_g + V_h − V_gh, and applies one common small-sample factor to the total. That factor is based on the cluster counts, typically the minimum across dimensions, as in the Cameron–Gelbach–Miller convention. So the same factor covers all three parts.\n\nIf you need certainty, check the multiway vcov code in pyfixest's source (the CRV1 path) or run a small test comparing the output against a hand-computed value.\n\nANSWER: the same",
+ "tokens": 1890,
+ "seconds": 11.3
+}

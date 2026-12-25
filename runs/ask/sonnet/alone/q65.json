@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:24",
+ "id": "q65",
+ "input": "A colleague works with the R package fixest and runs `feols(y ~ x, data, cluster = ~g)`. I have the same data and work with the Python package linearmodels, with `IV2SLS(y, X, None, None).fit(cov_type=\"clustered\", clusters=g)`. What do I have to add to get the same numbers?\n\nA) `cov_type=\"robust\"`\nB) `debiased=True`\nC) nothing: as it is, it follows the same rule\nD) it has no option for that\n\nEnd with a line that says ANSWER: and the letter, and nothing else.",
+ "reply": "Add **B**, `debiased=True`, passed to `.fit()`.\n\n- **fixest:** `feols` with `cluster = ~g` applies a small-sample correction by default (`ssc(adj=TRUE, cluster.adj=TRUE)`). The clustered variance is scaled by (G/(G−1)) · ((N−1)/(N−K)).\n- **linearmodels:** `fit(cov_type=\"clustered\", clusters=g)` uses `debiased=False` by default, so it applies no such scaling. Its standard errors will be slightly smaller. Setting `debiased=True` applies the same G/(G−1) · (N−1)/(N−K) factor.\n- **Why not A:** `cov_type=\"robust\"` would drop the clustering altogether.\n\nTwo caveats:\n\n- **Constant:** fixest adds an intercept automatically, so `X` in linearmodels needs a constant column for the models to match.\n- **P-values:** The coefficients and standard errors should then agree. The p-values and confidence intervals may still differ a little. fixest uses a t distribution with G−1 degrees of freedom for clustered errors. I'm not certain which degrees of freedom linearmodels uses, but I believe it is based on N−K. If you need an exact match there, compute the p-values yourself from the t(G−1) distribution.\n\nANSWER: B",
+ "tokens": 919,
+ "seconds": 10.5
+}

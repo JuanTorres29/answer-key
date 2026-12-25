@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-25 09:10",
+ "id": "q32",
+ "input": "With the Python package linearmodels, how do I get standard errors clustered by firm in a regression of y on x? My table has the columns y, x and firm. Give me the code.",
+ "reply": "Without a time dimension, the simplest route is `IV2SLS` with no endogenous variables, which is just OLS:\n\n```python\nimport pandas as pd\nfrom linearmodels.iv import IV2SLS\n\n# df has columns: y, x, firm\nres = IV2SLS.from_formula(\"y ~ 1 + x\", data=df).fit(\n    cov_type=\"clustered\",\n    clusters=df[\"firm\"],\n)\nprint(res.summary)\n```\n\nNotes:\n- `1 +` adds the intercept, since linearmodels doesn't include one automatically.\n- `res.std_errors` gives just the clustered standard errors.\n\n**Panel alternative (`PooledOLS`)**\n\nIf your data is a firm-by-time panel, you can use `PooledOLS`. It needs a MultiIndex of (entity, time):\n\n```python\nfrom linearmodels.panel import PooledOLS\nimport statsmodels.api as sm\n\n# Needs a time column, e.g. \"year\"\ndfp = df.set_index([\"firm\", \"year\"])\n\nX = sm.add_constant(dfp[\"x\"])\nres = PooledOLS(dfp[\"y\"], X).fit(cov_type=\"clustered\", cluster_entity=True)\nprint(res.summary)\n```\n\nHere `cluster_entity=True` clusters by the first index level (firm). If you have no real time variable, you can create a dummy one with `df[\"t\"] = df.groupby(\"firm\").cumcount()` and use that as the second index level.",
+ "tokens": 921,
+ "seconds": 8.4
+}

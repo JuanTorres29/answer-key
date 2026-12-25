@@ -1,0 +1,10 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "when": "2026-12-25 08:44",
+ "id": "q27",
+ "input": "In the Python package statsmodels, somebody writes `combine_effects(effect, variance)` and no other option. How does it estimate the variance between studies? End with a line that says ANSWER: and one of these, and nothing else: DerSimonian-Laird, Paule-Mandel, REML.",
+ "reply": "In statsmodels, `combine_effects` defaults to `method_re=\"iterated\"`. That option estimates the between-study variance (tau²) by iterating a generalized Q-statistic equation until the weighted heterogeneity statistic matches its expected value. This is the Paule-Mandel estimator. I'm answering from memory of the library's documentation and source, so you may want to confirm the `method_re` default in your installed version.\n\nANSWER: Paule-Mandel",
+ "tokens": 745,
+ "seconds": 5.5
+}

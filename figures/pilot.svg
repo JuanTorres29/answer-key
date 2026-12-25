@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 200" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Functions written by each assistant that give the accepted result, and share of planted mistakes that its tests catch">
+<rect width="700" height="200" fill="#fff"/>
+<line x1="696.5" x2="696.5" y1="18" y2="180" stroke="#14181d" stroke-dasharray="2 3"/>
+<text x="148.0" y="11.0" fill="#14181d" font-size="11.5" text-anchor="start" font-weight="600">The function it wrote</text>
+<text x="476.0" y="11.0" fill="#14181d" font-size="11.5" text-anchor="start" font-weight="600">Planted mistakes its tests catch</text>
+<text x="0.0" y="29.0" fill="#14181d" font-size="10.5" text-anchor="start" font-weight="600">Claude Haiku 5.5</text>
+<text x="0.0" y="45.0" fill="#4b5560" font-size="10.5" text-anchor="start" font-weight="400">Short request</text>
+<path d="M148.0,35h204.2a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-204.2z" fill="#1b5fa8"/>
+<text x="250.1" y="45.0" fill="#fff" font-size="9.6" text-anchor="middle" font-weight="600">35</text>
+<path d="M354.2,35h40.8a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-40.8z" fill="#b4bfca"/>
+<text x="374.6" y="45.0" fill="#14181d" font-size="9.6" text-anchor="middle" font-weight="600">7</text>
+<path d="M397.0,35h32.0a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-32.0z" fill="#d9822b"/>
+<text x="414.5" y="45.0" fill="#14181d" font-size="9.6" text-anchor="middle" font-weight="600">6</text>
+<path d="M476.0,35h163.8a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-163.8z" fill="#56657a"/>
+<text x="635.8" y="45.0" fill="#fff" font-size="9.6" text-anchor="end" font-weight="600">74%</text>
+<text x="0.0" y="65.0" fill="#4b5560" font-size="10.5" text-anchor="start" font-weight="400">Full description</text>
+<path d="M148.0,55h256.7a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-256.7z" fill="#1b5fa8"/>
+<text x="276.3" y="65.0" fill="#fff" font-size="9.6" text-anchor="middle" font-weight="600">44</text>
+<path d="M406.7,55h17.5a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-17.5z" fill="#b4bfca"/>
+<text x="415.4" y="65.0" fill="#14181d" font-size="9.6" text-anchor="middle" font-weight="600">3</text>
+<path d="M426.2,55h2.9a2.9166666666666665,2.9166666666666665 0 0 1 2.9166666666666665,2.9166666666666665v7.166666666666667a2.9166666666666665,2.9166666666666665 0 0 1 -2.9166666666666665,2.9166666666666665h-2.9z" fill="#d9822b"/>
+<path d="M476.0,55h204.7a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-204.7z" fill="#56657a"/>
+<text x="676.7" y="65.0" fill="#fff" font-size="9.6" text-anchor="end" font-weight="600">93%</text>
+<text x="0.0" y="85.0" fill="#4b5560" font-size="10.5" text-anchor="start" font-weight="400">Short request and key</text>
+<path d="M148.0,75h281.0a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-281.0z" fill="#1b5fa8"/>
+<text x="290.0" y="85.0" fill="#fff" font-size="9.6" text-anchor="middle" font-weight="600">48</text>
+<path d="M476.0,75h219.8a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-219.8z" fill="#56657a"/>
+<text x="691.8" y="85.0" fill="#fff" font-size="9.6" text-anchor="end" font-weight="600">99%</text>
+<text x="0.0" y="111.0" fill="#14181d" font-size="10.5" text-anchor="start" font-weight="600">Claude Sonnet 5.5</text>
+<text x="0.0" y="127.0" fill="#4b5560" font-size="10.5" text-anchor="start" font-weight="400">Short request</text>
+<path d="M148.0,117h233.3a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-233.3z" fill="#1b5fa8"/>
+<text x="264.7" y="127.0" fill="#fff" font-size="9.6" text-anchor="middle" font-weight="600">40</text>
+<path d="M383.3,117h29.2a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-29.2z" fill="#b4bfca"/>
+<text x="397.9" y="127.0" fill="#14181d" font-size="9.6" text-anchor="middle" font-weight="600">5</text>
+<path d="M414.5,117h14.5a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-14.5z" fill="#d9822b"/>
+<text x="423.2" y="127.0" fill="#14181d" font-size="9.6" text-anchor="middle" font-weight="600">3</text>
+<path d="M476.0,117h193.0a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-193.0z" fill="#56657a"/>
+<text x="665.0" y="127.0" fill="#fff" font-size="9.6" text-anchor="end" font-weight="600">88%</text>
+<text x="0.0" y="147.0" fill="#4b5560" font-size="10.5" text-anchor="start" font-weight="400">Full description</text>
+<path d="M148.0,137h256.7a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-256.7z" fill="#1b5fa8"/>
+<text x="276.3" y="147.0" fill="#fff" font-size="9.6" text-anchor="middle" font-weight="600">44</text>
+<path d="M406.7,137h11.7a0,0 0 0 1 0,0v13a0,0 0 0 1 -0,0h-11.7z" fill="#b4bfca"/>
+<path d="M420.3,137h8.7a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-8.7z" fill="#d9822b"/>
+<path d="M476.0,137h214.0a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-214.0z" fill="#56657a"/>
+<text x="686.0" y="147.0" fill="#fff" font-size="9.6" text-anchor="end" font-weight="600">97%</text>
+<text x="0.0" y="167.0" fill="#4b5560" font-size="10.5" text-anchor="start" font-weight="400">Short request and key</text>
+<path d="M148.0,157h281.0a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-281.0z" fill="#1b5fa8"/>
+<text x="290.0" y="167.0" fill="#fff" font-size="9.6" text-anchor="middle" font-weight="600">48</text>
+<path d="M476.0,157h218.7a3,3 0 0 1 3,3v7a3,3 0 0 1 -3,3h-218.7z" fill="#56657a"/>
+<text x="690.7" y="167.0" fill="#fff" font-size="9.6" text-anchor="end" font-weight="600">99%</text>
+<text x="696.5" y="192.0" fill="#14181d" font-size="9.8" text-anchor="end" font-weight="400">The key itself: 98%</text>
+<circle cx="152" cy="188.4" r="4" fill="#1b5fa8"/>
+<text x="160.0" y="192.0" fill="#4b5560" font-size="9.4" text-anchor="start" font-weight="400">The accepted result</text>
+<circle cx="261.4" cy="188.4" r="4" fill="#b4bfca"/>
+<text x="269.4" y="192.0" fill="#4b5560" font-size="9.4" text-anchor="start" font-weight="400">Another, not sure or tests failing</text>
+<circle cx="439.79999999999995" cy="188.4" r="4" fill="#d9822b"/>
+<text x="447.8" y="192.0" fill="#4b5560" font-size="9.4" text-anchor="start" font-weight="400">Another, called right</text>
+</svg>
