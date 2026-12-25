@@ -54,6 +54,7 @@ class Question:
     write: dict = dataclasses.field(default_factory=dict)    # what `options.py` does not say
     r: str = ""
     python: str = ""
+    example: int = 0              # which of the published ones
 
 
 # ----- the data, written as each language reads them
@@ -360,6 +361,7 @@ print(StratifiedTable([t[:, ::-1] for t in tables]).oddsratio_pooled)     # 1.10
         },
         source=("the guide of ChainLadder",
                 "https://cran.r-project.org/web/packages/ChainLadder/vignettes/ChainLadder.html"),
+        example=1,
         r="""library(ChainLadder)    # it brings the data: RAA
 
 summary(MackChainLadder(RAA))$ByOrigin$Mack.S.E[2]                        # 142.9317
@@ -480,6 +482,25 @@ PLACES = {
     ("one_year_reserve_risk", "ChainLadder"): "CDR(MackChainLadder(triangle@))",
     ("buhlmann_straub", "actuar"):
         "cm(~group, data, ratios = r1:r12, weights = w1:w12@)",
+    ("ols_cluster", "sandwich"): "vcovCL(fit, cluster = g@)",
+    ("ols_cluster", "fixest"): "feols(y ~ x, data, cluster = ~g@)",
+    ("ols_cluster", "statsmodels"):
+        'OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g@})',
+    ("ols_cluster", "linearmodels"):
+        'IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g@)',
+    ("ols_two_way_cluster", "sandwich"): "vcovCL(fit, cluster = data.frame(g, h)@)",
+    ("ols_two_way_cluster", "fixest"): "feols(y ~ x, data, cluster = ~g + h@)",
+    ("ols_two_way_cluster", "statsmodels"):
+        'OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g_and_h@})',
+    ("ols_two_way_cluster", "linearmodels"):
+        'IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g_and_h@)',
+    ("ols_two_way_cluster", "pyfixest"): 'feols("y ~ x", data, vcov={"CRV1": "g + h"}@)',
+    ("newey_west", "sandwich"): "NeweyWest(fit, lag = 3@)",
+    ("newey_west", "statsmodels"):
+        'OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": 3@})',
+    ("newey_west", "linearmodels"):
+        'IV2SLS(y, X, None, None).fit(cov_type="kernel", bandwidth=3@)',
+    ("newey_west", "Stata"): "newey y x, lag(3)@",
 }
 
 
@@ -497,6 +518,8 @@ def written(row):
         return [before, add.removeprefix("/ICC"), after]
     if row["language"] == "SAS":
         return [before, f" / {add}", after]
+    if add.startswith("cov_kwds="):                # the same dictionary, with one more thing
+        return [before, add.removeprefix(before[before.rindex("cov_kwds="):]).rstrip("}"), after]
     return [before, add if before.endswith("(") else f", {add}", after]
 
 
@@ -506,9 +529,9 @@ def program(row):
     )
 
 
-def write_it(method, place):
+def write_it(method, place, question):
     """What to write in each program to get the numbers of a convention."""
-    others = QUESTIONS[method].write.get(0 if place is None else place + 1, [])
+    others = question.write.get(0 if place is None else place + 1, [])
     return [
         {"program": program(row), "parts": written(row)}
         for row in rows() if row["method"] == method and row["place"] == place
@@ -519,10 +542,8 @@ def number(value, decimals):
     return f"{value:,.{decimals}f}".replace("-", "−")
 
 
-def one_question(method):
-    question, example = QUESTIONS[method], ENTRIES[method].examples[
-        1 if method == "mack_chain_ladder" else 0
-    ]
+def one_question(method, question):
+    example = ENTRIES[method].examples[question.example]
     arguments = example.arguments()
     ours = call(load(method), arguments)
     given = [ours] + [
@@ -530,7 +551,7 @@ def one_question(method):
     ]
     answer = question.outputs[question.output]
     order = sorted(range(len(given)), key=lambda i: answer(given[i]))
-    if question.source[1] not in example.source:
+    if not any(question.source[1] in other.source for other in ENTRIES[method].examples):
         raise ValueError(f"{method}: {question.source[1]} is not where its example comes from")
     return {
         "id": method,
@@ -544,7 +565,7 @@ def one_question(method):
                 "text": number(answer(given[i]), question.decimals),
                 "name": question.answers[i].name,
                 "right": question.answers[i].right,
-                "write": write_it(method, None if i == 0 else i - 1),
+                "write": write_it(method, None if i == 0 else i - 1, question),
             }
             for i in order
         ],
@@ -584,7 +605,7 @@ def study():
 
 
 def content():
-    return {"questions": [one_question(method) for method in QUESTIONS], "study": study()}
+    return {"questions": [one_question(*pair) for pair in QUESTIONS.items()], "study": study()}
 
 
 # ----- the R and the Python that the page gives away
@@ -606,9 +627,9 @@ def gives(output, text):
     )
 
 
-def run():
+def run(questions):
     rscript = shutil.which("Rscript") or os.environ.get("RSCRIPT")
-    for method, question in QUESTIONS.items():
+    for method, question in questions.items():
         for language, code in (("Python", question.python), ("R", question.r)):
             if not code:
                 continue
@@ -637,7 +658,7 @@ def run():
 
 def main(arguments):
     if "--run" in arguments:
-        return run()
+        return run(QUESTIONS)
     known = content()
     text = json.dumps(known, indent=1, ensure_ascii=False)
     FILE.write_text(f"const KEYS = {text};\n", encoding="utf-8", newline="\n")

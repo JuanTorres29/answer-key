@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merz-Wüthrich in R: why CDR() does not give the numbers of the paper</title>
+<meta name="description" content="CDR() takes the last variance of the triangle from a straight line, and the paper used Mack’s rule. The option that gives the numbers of the paper.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Every answer is right">
+<meta property="og:title" content="One-year reserve risk: 566 in the paper, 1,578 in ChainLadder">
+<meta property="og:description" content="CDR() takes the last variance of the triangle from a straight line, and the paper used Mack’s rule. The option that gives the numbers of the paper.">
+<meta property="og:url" content="https://juantorres29.github.io/answer-key/merz-wuthrich-one-year-reserve-risk/">
+<meta property="og:image" content="https://juantorres29.github.io/answer-key/cover.png">
+<meta property="og:image:alt" content="A test question with four answers, all of them marked and all of them right">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://juantorres29.github.io/answer-key/merz-wuthrich-one-year-reserve-risk/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='19' rx='13' ry='9' fill='%233e4045'/%3E%3Cpath d='M9 17l6 7L29 4' fill='none' stroke='%23c9181e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/schola-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/schola-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Merz-Wüthrich in R: why CDR() does not give the numbers of the paper", "description": "CDR() takes the last variance of the triangle from a straight line, and the paper used Mack’s rule. The option that gives the numbers of the paper.", "url": "https://juantorres29.github.io/answer-key/merz-wuthrich-one-year-reserve-risk/", "image": "https://juantorres29.github.io/answer-key/cover.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Torres", "url": "https://github.com/JuanTorres29"}, "isPartOf": {"@type": "WebSite", "name": "Every answer is right", "url": "https://juantorres29.github.io/answer-key/"}}</script>
+</head>
+<body>
+<main class="exam one">
+
+<article class="booklet">
+  <p class="exam-name"><a href="../">Every answer is right</a></p>
+  <h1>One-year reserve risk: 566 in the paper, 1,578 in ChainLadder</h1>
+  <p class="lede">Same triangle, same formula. One number is almost three times the other, and all of it comes from a variance that the triangle cannot tell.</p>
+
+  <p class="ask"><b>11.</b> The triangle of Merz and Wüthrich (2008). By chain ladder, the reserve of the second year is 4,378. How far can it move in one year? Give its standard error.</p>
+  <ol class="answers">
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">A</text><path class="lead" pathLength="1" d="M3.2 15.6L9.1 6.1L8.7 20.3L14.1 3.4L13.5 21.6L19.3 3.3L18.7 21.5L25.0 1.9L24.5 20.7L29.9 4.2L28.6 18.6L34.9 8.8"/></svg><span class="value">566</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if Merz and Wüthrich are grading.</p>
+      <div class="how">
+      <h3>The last variance by Mack’s own rule.</h3>
+      <table class="write">
+      <tr><th scope="row">R, ChainLadder</th><td><code>CDR(MackChainLadder(triangle<mark>, est.sigma = "Mack"</mark>))</code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">B</text><path class="lead" pathLength="1" d="M3.3 15.8L9.1 5.5L8.2 20.0L14.0 3.5L13.3 20.6L19.4 2.2L18.5 21.4L24.6 3.3L24.4 19.9L29.8 3.7L29.1 18.6L34.5 8.8"/></svg><span class="value">1,578</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if ChainLadder in R is grading.</p>
+      <div class="how">
+      <h3>The last variance from a straight line through the logarithms of the others.</h3>
+      <table class="write">
+      <tr><th scope="row">R, ChainLadder</th><td><code>CDR(MackChainLadder(triangle))</code></td></tr>
+      </table>
+      </div>
+    </li>
+  </ol>
+  <p class="note">On green, what you have to add to the call.</p>
+
+  <h2>Why they part</h2>
+  <p>It is the gap of <a href="../mack-chain-ladder-standard-error/">the question before</a>: the last step of the triangle has been seen only once. Here, one way of filling it gives almost three times the other.</p>
+
+  <h2>Which one to use</h2>
+  <p>To match the article, Mack’s rule. It is an option of <code>MackChainLadder()</code>, and not of <code>CDR()</code>.</p>
+  <p>The gap is in the oldest years. For the whole reserve it is 0.3%: 81,081 against 81,337.</p>
+
+  <h2>How to say it in a paper</h2>
+  <dl class="say-it">
+    <div><dt>566</dt><dd>One-year risk is that of Merz and Wüthrich, with Mack’s rule for the last variance parameter.</dd></div>
+    <div><dt>1,578</dt><dd>One-year risk is that of Merz and Wüthrich, with the last variance parameter from a log-linear regression.</dd></div>
+  </dl>
+  <p class="note">Add the name and the version of your program.</p>
+
+  <h2>Run it</h2>
+  <h3>In R</h3>
+  <pre id="in-r">library(ChainLadder)    # it brings the data: MW2008
+
+CDR(MackChainLadder(MW2008))[2, "CDR(1)S.E."]                        # 1577.582
+CDR(MackChainLadder(MW2008, est.sigma = "Mack"))[2, "CDR(1)S.E."]    # 566.1744</pre>
+  <button type="button" class="copy" data-copy="#in-r">Copy the R</button>
+
+  <h2>Check your own function</h2>
+  <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="https://github.com/JuanTorres29/answer-key/blob/main/keys/one_year_reserve_risk/ANSWER_KEY.md">its answer key</a>. <a href="https://github.com/JuanTorres29/answer-key#use-it">One line in a test</a> compares your function with it.</p>
+
+  <p class="note">The data, and one of these answers, as printed by <a href="https://www.casact.org/pubs/forum/08fforum/21merz_wuetrich.pdf">M. Merz and M. V. Wüthrich</a>. We ran the R of this page: ChainLadder 0.2.21. If a number is wrong, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
+  <p class="note">Two programs in your study do not agree and you cannot find why? <a href="https://contra.com/s/ForeFQ2E-statistical-check-of-your-study-before-it-goes-out">I check studies before they go out</a>. Juan Torres, Bogotá.</p>
+</article>
+
+<nav class="sheet" aria-labelledby="sheet-title">
+  <div class="stay">
+  <header>
+    <h2 id="sheet-title">Twelve questions</h2>
+    <p>One sheet for each.</p>
+  </header>
+  <ol class="rows">
+      <li><span class="n">1</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../cox-regression-ties/">Cox regression</a></li>
+      <li><span class="n">2</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../kaplan-meier-standard-error/">Kaplan-Meier</a></li>
+      <li><span class="n">3</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../log-rank-test/">Log-rank test</a></li>
+      <li><span class="n">4</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../intraclass-correlation-icc/">Intraclass correlation</a></li>
+      <li><span class="n">5</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../random-effects-meta-analysis/">Random effects</a></li>
+      <li><span class="n">6</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mantel-haenszel-odds-ratio/">Mantel-Haenszel</a></li>
+      <li><span class="n">7</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../clustered-standard-errors/">Clustered errors</a></li>
+      <li><span class="n">8</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../two-way-clustered-standard-errors/">Two-way clustered errors</a></li>
+      <li><span class="n">9</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../newey-west-standard-errors/">Newey-West errors</a></li>
+      <li><span class="n">10</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mack-chain-ladder-standard-error/">Mack chain ladder</a></li>
+      <li class=now><span class="n">11</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text><path class="lead" pathLength="1" d="M3.8 15.3L9.4 6.0L9.1 20.0L14.5 3.2L14.2 20.5L19.6 3.2L18.5 21.6L23.9 3.0L24.0 21.3L29.2 4.1L29.2 18.6L35.4 8.3"/></svg><span aria-current="page">One-year reserve risk</span></li>
+      <li><span class="n">12</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../buhlmann-straub-credibility/">Bühlmann-Straub</a></li>
+  </ol>
+  <p class="sit"><a href="../">Take the exam</a></p>
+  </div>
+</nav>
+
+</main>
+<script>
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-copy]");
+  if (!button) return;
+  navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent).then(() => {
+    const before = button.textContent;
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = before; }, 1600);
+  });
+});
+</script>
+</body>
+</html>

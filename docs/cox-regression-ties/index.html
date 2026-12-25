@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cox regression: why R, SAS and Stata give different results</title>
+<meta name="description" content="Same patients, same model, two numbers. R handles ties in Efron’s way, SAS and Stata in Breslow’s. What to write in each to get the number of the other.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Every answer is right">
+<meta property="og:title" content="Cox regression: −1.572 in R, −1.509 in SAS and Stata">
+<meta property="og:description" content="Same patients, same model, two numbers. R handles ties in Efron’s way, SAS and Stata in Breslow’s. What to write in each to get the number of the other.">
+<meta property="og:url" content="https://juantorres29.github.io/answer-key/cox-regression-ties/">
+<meta property="og:image" content="https://juantorres29.github.io/answer-key/cover.png">
+<meta property="og:image:alt" content="A test question with four answers, all of them marked and all of them right">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://juantorres29.github.io/answer-key/cox-regression-ties/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='19' rx='13' ry='9' fill='%233e4045'/%3E%3Cpath d='M9 17l6 7L29 4' fill='none' stroke='%23c9181e' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/schola-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/schola-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cox regression: why R, SAS and Stata give different results", "description": "Same patients, same model, two numbers. R handles ties in Efron’s way, SAS and Stata in Breslow’s. What to write in each to get the number of the other.", "url": "https://juantorres29.github.io/answer-key/cox-regression-ties/", "image": "https://juantorres29.github.io/answer-key/cover.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Torres", "url": "https://github.com/JuanTorres29"}, "isPartOf": {"@type": "WebSite", "name": "Every answer is right", "url": "https://juantorres29.github.io/answer-key/"}}</script>
+</head>
+<body>
+<main class="exam one">
+
+<article class="booklet">
+  <p class="exam-name"><a href="../">Every answer is right</a></p>
+  <h1>Cox regression: −1.572 in R, −1.509 in SAS and Stata</h1>
+  <p class="lede">Nobody made a mistake. When several patients have the event at the same time, each program follows a rule of its own. One option makes them agree.</p>
+
+  <p class="ask"><b>1.</b> In 1972 David Cox presented his regression with 42 patients who had leukaemia. Half of them took the drug 6-MP, and several relapsed in the same week. What is the coefficient of the drug?</p>
+  <ol class="answers">
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">A</text><path class="lead" pathLength="1" d="M3.2 15.6L9.1 6.1L8.7 20.3L14.1 3.4L13.5 21.6L19.3 3.3L18.7 21.5L25.0 1.9L24.5 20.7L29.9 4.2L28.6 18.6L34.9 8.8"/></svg><span class="value">−1.572</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if R or lifelines is grading.</p>
+      <div class="how">
+      <h3>Efron’s way with ties.</h3>
+      <table class="write">
+      <tr><th scope="row">R, survival</th><td><code>coxph(Surv(time, event) ~ x)</code></td></tr>
+      <tr><th scope="row">Python, lifelines</th><td><code>CoxPHFitter().fit(table, "time", "event")</code></td></tr>
+      <tr><th scope="row">Python, statsmodels</th><td><code>PHReg(time, x, status=event<mark>, ties="efron"</mark>).fit()</code></td></tr>
+      <tr><th scope="row">Python, scikit-survival</th><td><code>CoxPHSurvivalAnalysis(<mark>ties="efron"</mark>).fit(X, y)</code></td></tr>
+      <tr><th scope="row">SAS</th><td><code>PROC PHREG; MODEL time*event(0) = x<mark> / TIES=EFRON</mark>;</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>stcox x<mark>, efron</mark></code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">B</text><path class="lead" pathLength="1" d="M3.3 15.8L9.1 5.5L8.2 20.0L14.0 3.5L13.3 20.6L19.4 2.2L18.5 21.4L24.6 3.3L24.4 19.9L29.8 3.7L29.1 18.6L34.5 8.8"/></svg><span class="value">−1.509</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if Stata, SAS, statsmodels or scikit-survival is grading.</p>
+      <div class="how">
+      <h3>Breslow’s way with ties.</h3>
+      <table class="write">
+      <tr><th scope="row">R, survival</th><td><code>coxph(Surv(time, event) ~ x<mark>, ties = "breslow"</mark>)</code></td></tr>
+      <tr><th scope="row">Python, statsmodels</th><td><code>PHReg(time, x, status=event).fit()</code></td></tr>
+      <tr><th scope="row">Python, scikit-survival</th><td><code>CoxPHSurvivalAnalysis().fit(X, y)</code></td></tr>
+      <tr><th scope="row">SAS</th><td><code>PROC PHREG; MODEL time*event(0) = x;</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>stcox x</code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">C</text><path class="lead" pathLength="1" d="M3.1 15.4L9.0 5.8L7.7 19.2L14.6 3.2L13.8 21.0L19.5 2.7L19.0 21.4L24.2 2.1L23.8 20.4L29.7 4.1L28.9 17.9L35.1 8.6"/></svg><span class="value">−1.628</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if you ask R, Stata or SAS for it.</p>
+      <div class="how">
+      <h3>Cox’s own way with ties.</h3>
+      <table class="write">
+      <tr><th scope="row">R, survival</th><td><code>coxph(Surv(time, event) ~ x<mark>, ties = "exact"</mark>)</code></td></tr>
+      <tr><th scope="row">SAS</th><td><code>PROC PHREG; MODEL time*event(0) = x<mark> / TIES=DISCRETE</mark>;</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>stcox x<mark>, exactp</mark></code></td></tr>
+      </table>
+      </div>
+    </li>
+    <li>
+      <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">D</text><path class="lead" pathLength="1" d="M3.6 15.7L8.6 5.2L8.9 19.3L14.2 3.7L13.9 20.6L19.3 1.7L18.8 21.6L25.1 2.1L24.2 19.9L30.1 5.0L28.5 18.7L34.1 8.7"/></svg><span class="value">−1.598</span></p>
+      <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
+      <p class="verdict">Right, if you ask Stata or SAS for it.</p>
+      <div class="how">
+      <h3>Every order of those who are tied counts.</h3>
+      <table class="write">
+      <tr><th scope="row">SAS</th><td><code>PROC PHREG; MODEL time*event(0) = x<mark> / TIES=EXACT</mark>;</code></td></tr>
+      <tr><th scope="row">Stata</th><td><code>stcox x<mark>, exactm</mark></code></td></tr>
+      </table>
+      </div>
+    </li>
+  </ol>
+  <p class="note">On green, what you have to add to the call.</p>
+
+  <h2>Why they part</h2>
+  <p>Patients who relapse in the same week are tied, and the method needs to know who went first. Nobody does, so each way fills the gap with a rule of its own. With no ties, the four answers are the same.</p>
+
+  <h2>Which one to use</h2>
+  <p>With few ties it hardly matters: the four numbers come together. With many, prefer Efron’s to Breslow’s. In <a href="https://pubmed.ncbi.nlm.nih.gov/9333345/">a simulation with few, some and many ties</a>, Breslow’s gave less than the true coefficient, the more so the more ties there were, and Efron’s stayed within 2%.</p>
+  <p>If time itself comes in steps, such as yearly visits, Cox’s own way fits the question better. Its coefficient is then the logarithm of an odds ratio, and not of a hazard ratio.</p>
+  <p>To repeat an older result, use the one that it used.</p>
+
+  <h2>How to say it in a paper</h2>
+  <dl class="say-it">
+    <div><dt>−1.572</dt><dd>Ties were handled with Efron’s method.</dd></div>
+    <div><dt>−1.509</dt><dd>Ties were handled with Breslow’s method.</dd></div>
+    <div><dt>−1.628</dt><dd>Ties were handled with Cox’s exact partial likelihood, for discrete time.</dd></div>
+    <div><dt>−1.598</dt><dd>Ties were handled with the exact marginal likelihood.</dd></div>
+  </dl>
+  <p class="note">Add the name and the version of your program.</p>
+
+  <h2>Run it</h2>
+  <h3>In R</h3>
+  <pre id="in-r">library(survival)
+
+weeks   &lt;- c(6, 6, 6, 6, 7, 9, 10, 10, 11, 13, 16, 17, 19, 20, 22, 23, 25, 32, 32, 34, 35,
+             1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23)
+relapse &lt;- c(1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, rep(1, 21))
+drug    &lt;- rep(c(1, 0), each = 21)
+
+coef(coxph(Surv(weeks, relapse) ~ drug))                      # -1.572125
+coef(coxph(Surv(weeks, relapse) ~ drug, ties = "breslow"))    # -1.509191
+coef(coxph(Surv(weeks, relapse) ~ drug, ties = "exact"))      # -1.628244</pre>
+  <button type="button" class="copy" data-copy="#in-r">Copy the R</button>
+  <h3>In Python</h3>
+  <pre id="in-python">import numpy as np
+from statsmodels.api import PHReg
+
+weeks = np.array([6, 6, 6, 6, 7, 9, 10, 10, 11, 13, 16, 17, 19, 20, 22, 23, 25, 32, 32, 34, 35,
+                  1, 1, 2, 2, 3, 4, 4, 5, 5, 8, 8, 8, 8, 11, 11, 12, 12, 15, 17, 22, 23])
+relapse = np.array([1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0] + [1] * 21)
+drug = np.array([1] * 21 + [0] * 21)
+
+print(PHReg(weeks, drug, status=relapse).fit().params)                  # -1.509191
+print(PHReg(weeks, drug, status=relapse, ties="efron").fit().params)    # -1.572125</pre>
+  <button type="button" class="copy" data-copy="#in-python">Copy the Python</button>
+
+  <h2>Check your own function</h2>
+  <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="https://github.com/JuanTorres29/answer-key/blob/main/keys/cox_regression/ANSWER_KEY.md">its answer key</a>. <a href="https://github.com/JuanTorres29/answer-key#use-it">One line in a test</a> compares your function with it.</p>
+
+  <p class="note">The data, and one of these answers, as printed by <a href="https://grodri.github.io/survival/cox">G. Rodríguez</a>. We ran the R and the Python of this page: survival 3.8.12, lifelines 0.30.0, statsmodels 0.15.0, scikit-survival 0.28.0. What it says of <a href="https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf">SAS</a> and <a href="https://www.stata.com/manuals/ststcox.pdf">Stata</a> comes from what they publish. If a number is wrong, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
+  <p class="note">Two programs in your study do not agree and you cannot find why? <a href="https://contra.com/s/ForeFQ2E-statistical-check-of-your-study-before-it-goes-out">I check studies before they go out</a>. Juan Torres, Bogotá.</p>
+</article>
+
+<nav class="sheet" aria-labelledby="sheet-title">
+  <div class="stay">
+  <header>
+    <h2 id="sheet-title">Twelve questions</h2>
+    <p>One sheet for each.</p>
+  </header>
+  <ol class="rows">
+      <li class=now><span class="n">1</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text><path class="lead" pathLength="1" d="M3.2 15.6L9.1 6.1L8.7 20.3L14.1 3.4L13.5 21.6L19.3 3.3L18.7 21.5L25.0 1.9L24.5 20.7L29.9 4.2L28.6 18.6L34.9 8.8"/></svg><span aria-current="page">Cox regression</span></li>
+      <li><span class="n">2</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../kaplan-meier-standard-error/">Kaplan-Meier</a></li>
+      <li><span class="n">3</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../log-rank-test/">Log-rank test</a></li>
+      <li><span class="n">4</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../intraclass-correlation-icc/">Intraclass correlation</a></li>
+      <li><span class="n">5</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../random-effects-meta-analysis/">Random effects</a></li>
+      <li><span class="n">6</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mantel-haenszel-odds-ratio/">Mantel-Haenszel</a></li>
+      <li><span class="n">7</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../clustered-standard-errors/">Clustered errors</a></li>
+      <li><span class="n">8</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../two-way-clustered-standard-errors/">Two-way clustered errors</a></li>
+      <li><span class="n">9</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../newey-west-standard-errors/">Newey-West errors</a></li>
+      <li><span class="n">10</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../mack-chain-ladder-standard-error/">Mack chain ladder</a></li>
+      <li><span class="n">11</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../merz-wuthrich-one-year-reserve-risk/">One-year reserve risk</a></li>
+      <li><span class="n">12</span><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6"></text></svg><a href="../buhlmann-straub-credibility/">Bühlmann-Straub</a></li>
+  </ol>
+  <p class="sit"><a href="../">Take the exam</a></p>
+  </div>
+</nav>
+
+</main>
+<script>
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-copy]");
+  if (!button) return;
+  navigator.clipboard.writeText(document.querySelector(button.dataset.copy).textContent).then(() => {
+    const before = button.textContent;
+    button.textContent = "Copied";
+    setTimeout(() => { button.textContent = before; }, 1600);
+  });
+});
+</script>
+</body>
+</html>
