@@ -7,7 +7,8 @@ they have the same method with the same conventions, agree with it.
 """
 
 import numpy as np
-from lifelines import KaplanMeierFitter
+import pandas as pd
+from lifelines import CoxPHFitter, KaplanMeierFitter
 from lifelines.statistics import logrank_test as lifelines_logrank
 from scipy.stats import false_discovery_control
 from statsmodels.api import OLS
@@ -31,6 +32,17 @@ def logrank_test(time, event, group):
     first = group == np.unique(group)[0]
     test = lifelines_logrank(time[first], time[~first], event[first], event[~first])
     return {"statistic": test.test_statistic, "p_value": test.p_value}
+
+
+def cox_regression(time, event, X):
+    # lifelines stops a little before the maximum: the largest difference is about 1e-5
+    table = pd.DataFrame(X).add_prefix("x").assign(time=time, event=event)
+    options = {"precision": 1e-12, "r_precision": 1e-14}
+    fit = CoxPHFitter().fit(table, "time", "event", fit_options=options)
+    return {
+        "coef": fit.params_.to_numpy(), "std_err": fit.standard_errors_.to_numpy(),
+        "lr_statistic": fit.log_likelihood_ratio_test().test_statistic,
+    }
 
 
 def random_effects(estimate, variance):
@@ -58,6 +70,12 @@ def ols_cluster(y, X, cluster):
     return {"coef": fit.params, "std_err": fit.bse}
 
 
+def ols_two_way_cluster(y, X, first, second):
+    groups = np.column_stack([first, second])
+    fit = OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": groups})
+    return {"coef": fit.params, "std_err": fit.bse}
+
+
 def newey_west(y, X, lags):
     fit = OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": lags, "use_correction": True})
     return {"coef": fit.params, "std_err": fit.bse}
@@ -68,8 +86,8 @@ def benjamini_hochberg(p_values):
 
 
 OTHERS = [
-    kaplan_meier, logrank_test, random_effects, mantel_haenszel, ols_cluster, newey_west,
-    benjamini_hochberg,
+    kaplan_meier, logrank_test, cox_regression, random_effects, mantel_haenszel, ols_cluster,
+    ols_two_way_cluster, newey_west, benjamini_hochberg,
 ]
 
 

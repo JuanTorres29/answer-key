@@ -32,6 +32,13 @@ def _by_district():
     return ["district", "score"], zip(district, score.astype(int))
 
 
+def _by_district_and_type():
+    score, district, kind, _, _ = data.api_post_strata()
+    students = data.api_post_strata("students")[0]
+    rows = zip(district, kind, score.astype(int), students.astype(int))
+    return ["district", "school_type", "score", "students"], rows
+
+
 def _petersen():
     rows = data.petersen()
     return ["firm", "year", "x", "y"], ([int(a), int(b), c, d] for a, b, c, d in rows)
@@ -44,6 +51,7 @@ def _idle():
 TABLES = {
     "schools_by_type.csv": _by_type,
     "schools_by_district.csv": _by_district,
+    "schools_by_district_and_type.csv": _by_district_and_type,
     "petersen.csv": _petersen,
     "idle2.csv": _idle,
 }

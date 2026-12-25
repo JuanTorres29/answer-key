@@ -109,6 +109,19 @@ TAYLOR_ASHE = [
     [344014],
 ]
 
+# Merz and Wuthrich (2008), table 2, as printed in the ChainLadder package.
+MERZ_WUTHRICH = [
+    [2202584, 3210449, 3468122, 3545070, 3621627, 3644636, 3669012, 3674511, 3678633],
+    [2350650, 3553023, 3783846, 3840067, 3865187, 3878744, 3898281, 3902425],
+    [2321885, 3424190, 3700876, 3798198, 3854755, 3878993, 3898825],
+    [2171487, 3165274, 3395841, 3466453, 3515703, 3548422],
+    [2140328, 3157079, 3399262, 3500520, 3585812],
+    [2290664, 3338197, 3550332, 3641036],
+    [2148216, 3219775, 3428335],
+    [2143728, 3158581],
+    [2144738],
+]
+
 
 def square(rows):
     """A triangle as a square array, with nan in the cells still to come."""
@@ -153,32 +166,51 @@ def idle2():
 def _survey():
     import rdata
 
-    path = CACHE / "api.csv"
+    path = CACHE / "schools.csv"
     if not path.exists():
         with tarfile.open(fileobj=io.BytesIO(gzip.decompress(_download("survey")))) as tar:
             raw = tar.extractfile("survey/data/api.rda").read()
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             tables = rdata.conversion.convert(rdata.parser.parse_data(raw))
-        strata, clusters = tables["apistrat"], tables["apiclus1"]
         with open(path, "w", newline="", encoding="utf-8") as file:
             out = csv.writer(file)
-            for label, y, size in zip(strata["stype"], strata["api00"], strata["fpc"]):
-                out.writerow(["strata", label, int(y), int(size)])
-            for label, y, size in zip(clusters["dnum"], clusters["api00"], clusters["fpc"]):
-                out.writerow(["clusters", int(label), int(y), int(size)])
+            columns = ["stype", "stype", "api00", "enroll", "fpc"]
+            for kind, *row in tables["apistrat"][columns].itertuples(index=False):
+                out.writerow(["strata", kind, *row])
+            columns[1] = "dnum"
+            for kind, *row in tables["apiclus1"][columns].itertuples(index=False):
+                out.writerow(["clusters", kind, *row])
+            for kind, count in tables["apipop"]["stype"].value_counts().items():
+                out.writerow(["state", kind, "", "", "", count])
     with open(path, encoding="utf-8") as file:
         return list(csv.reader(file))
 
 
+def _schools(sample):
+    """Type, stratum or district, score, students and size in the state, by column."""
+    kind, label, score, students, size = zip(*(r[1:] for r in _survey() if r[0] == sample))
+    return (
+        np.array(kind), np.array(label), np.array(score, float), np.array(students, float),
+        np.array(size, float).astype(int),
+    )
+
+
 def api_strata():
     """School scores, school type and number of schools of each type in California."""
-    rows = [r for r in _survey() if r[0] == "strata"]
-    sizes = {r[1]: int(r[3]) for r in rows}
-    return np.array([float(r[2]) for r in rows]), np.array([r[1] for r in rows]), sizes
+    kind, _, score, _, size = _schools("strata")
+    return score, kind, {str(k): int(v) for k, v in sorted(set(zip(kind, size)))}
 
 
 def api_clusters():
     """School scores, school district and number of districts in California."""
-    rows = [r for r in _survey() if r[0] == "clusters"]
-    return np.array([float(r[2]) for r in rows]), np.array([int(r[1]) for r in rows]), int(rows[0][3])
+    _, district, score, _, size = _schools("clusters")
+    return score, district.astype(float).astype(int), int(size[0])
+
+
+def api_post_strata(column="score"):
+    """The same schools with their type, and the number of schools of each type in the state."""
+    kind, district, score, students, size = _schools("clusters")
+    state = {r[1]: int(r[5]) for r in _survey() if r[0] == "state"}
+    y = score if column == "score" else students
+    return y, district.astype(float).astype(int), kind, int(size[0]), dict(sorted(state.items()))

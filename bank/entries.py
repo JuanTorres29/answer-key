@@ -234,6 +234,85 @@ LOGRANK = Entry(
 )
 
 
+def _covariates(rng, ties=True):
+    n, k = int(rng.integers(40, 90)), int(rng.integers(1, 4))
+    X = np.column_stack([rng.normal(0, 1, (n, k - 1)), rng.random(n) < 0.5]).astype(float)
+    time = rng.exponential(10 * np.exp(-X @ rng.uniform(-0.8, 0.8, k))) + 0.01
+    event = (rng.random(n) < 0.75).astype(int)
+    return np.ceil(time) if ties else time, event, X
+
+
+def _gehan():
+    time, event, _ = _both_groups()
+    return time, event, np.r_[np.ones(21), np.zeros(21)][:, None]
+
+
+def _cox_order(f, rng):
+    time, event, X = _covariates(rng)
+    return _pairs(f(time, event, X), f(time**3 + 5, event, X))
+
+
+def _cox_units(f, rng):
+    time, event, X = _covariates(rng)
+    one, two = f(time, event, X), f(time, event, 4 * X + 9)
+    return [
+        (one["coef"], 4 * two["coef"]),
+        (one["std_err"], 4 * two["std_err"]),
+        (one["lr_statistic"], two["lr_statistic"]),
+    ]
+
+
+def _cox_derivatives(f, rng):
+    time, event, X = _covariates(rng, ties=False)
+    x = X[:, -1] + 0.3 * np.arange(len(X)) / len(X)
+    got = f(time, event, x[:, None])
+    slope, curvature = 0.0, 0.0
+    for t, own in zip(time[event == 1], x[event == 1]):
+        there = x[time >= t]
+        weight = np.exp(got["coef"][0] * (there - x.mean()))
+        mean = np.average(there, weights=weight)
+        slope += own - mean
+        curvature += np.average((there - mean) ** 2, weights=weight)
+    return [(1 + slope, 1.0), (got["std_err"][0], 1 / np.sqrt(curvature))]
+
+
+COX = Entry(
+    title="Cox regression with Efron's handling of ties",
+    examples=[
+        Example(
+            name="Remission of leukaemia (Freireich et al., 1963; analysed in Cox, 1972)",
+            data="Weeks in remission of 42 patients; `+` marks those still in remission. "
+            "6-MP: " + SIX_MP_TEXT + ". Placebo: " + ", ".join(map(str, data.PLACEBO)) + ". "
+            "One covariate: 1 for 6-MP and 0 for placebo.",
+            arguments=_gehan,
+            published={"coef": "-1.5721251", "std_err": "0.4124", "lr_statistic": "16.35"},
+            source="G. Rodriguez, Cox proportional hazards with two groups (stcox with the "
+            "option efron, and coxph of R), https://grodri.github.io/survival/cox",
+        )
+    ],
+    laws=[
+        Law(
+            "Only the order of the times matters: any increasing change of the unit of time "
+            "leaves everything as it was.",
+            _cox_order,
+        ),
+        Law(
+            "Replacing a covariate x by c x + d, with c > 0, divides `coef` and `std_err` by c "
+            "and leaves `lr_statistic` as it was.",
+            _cox_units,
+        ),
+        Law(
+            "With one covariate and no tied times, let m and v be the mean and the variance of "
+            "the covariate among those at risk at an event, weighted by exp(coef x). The sum "
+            "over the events of x - m, with x that of the subject who had the event, is 0, and "
+            "`std_err` is one over the square root of the sum of the v.",
+            _cox_derivatives,
+        ),
+    ],
+    sample=_covariates,
+)
+
+
 # --------------------------------------------------------------------------- agreement
 
 
@@ -612,6 +691,89 @@ CLUSTER = Entry(
 )
 
 
+def _post_strata(rng):
+    y, label, total = _clusters(rng)
+    kind = np.array(["primary", "secondary", "technical"])[rng.integers(0, 3, len(y))]
+    kind[:3] = ["primary", "secondary", "technical"]
+    y = y + 40 * (kind == "secondary") - 60 * (kind == "technical")
+    sizes = rng.dirichlet([6, 3, 3]) * total * len(y) / len(np.unique(label))
+    names = ["primary", "secondary", "technical"]
+    return y, label, kind, total, {k: int(v) + 50 for k, v in zip(names, sizes)}
+
+
+def _post_mean(f, rng):
+    y, label, kind, total, sizes = _post_strata(rng)
+    means = [y[kind == k].mean() for k in sizes]
+    return [(f(y, label, kind, total, sizes)["mean"], np.average(means, weights=[*sizes.values()]))]
+
+
+def _post_known(f, rng):
+    y, label, kind, total, sizes = _post_strata(rng)
+    value = {k: rng.uniform(100, 900) for k in sizes}
+    one = f(y, label, kind, total, sizes)
+    two = f(y + np.array([value[k] for k in kind]), label, kind, total, sizes)
+    known = sum(sizes[k] * value[k] for k in sizes) / sum(sizes.values())
+    return [(one["mean"] + known, two["mean"]), (one["std_err"], two["std_err"])]
+
+
+def _post_single(f, rng):
+    y, label, _, total, _ = _post_strata(rng)
+    got = f(y, label, np.full(len(y), "all"), total, {"all": 5000})
+    n = len(np.unique(label))
+    sums = np.array([(y - y.mean())[label == c].sum() for c in np.unique(label)])
+    error = np.sqrt((1 - n / total) * n / (n - 1) * np.sum(sums**2)) / len(y)
+    return [(got["mean"], y.mean()), (got["std_err"], error)]
+
+
+POST_STRATIFIED = Entry(
+    title="Mean of a one-stage cluster sample, post-stratified",
+    examples=[
+        Example(
+            name="Academic performance of California schools in 2000 (apiclus1)",
+            data="Score of all 183 schools of 15 school districts, drawn from the 757 "
+            "districts of the state, post-stratified by type of school. The state has 4,421 "
+            "schools of type E, 755 of type H and 1,018 of type M.",
+            arguments=data.api_post_strata,
+            table="schools_by_district_and_type.csv",
+            published={"mean": "642.31", "std_err": "23.921"},
+            source="Reference output of the R package survey 4.5 "
+            "(tests/testoutput/api.Rout.saved), https://cran.r-project.org/package=survey",
+        ),
+        Example(
+            name="Students of the same schools",
+            data="The same sample. The totals are for the state: 6,194 schools times the mean.",
+            arguments=lambda: data.api_post_strata("students"),
+            table="schools_by_district_and_type.csv",
+            published={"6194 `mean`": "3680893", "6194 `std_err`": "406293"},
+            pick=lambda r: {
+                "6194 `mean`": 6194 * r["mean"], "6194 `std_err`": 6194 * r["std_err"],
+            },
+            source="The same output.",
+        ),
+    ],
+    laws=[
+        Law(
+            "`mean` is the average of the means of the sampled units of each post-stratum, "
+            "weighted by the sizes of the post-strata in the population.",
+            _post_mean,
+        ),
+        Law(
+            "Adding to y a constant for each post-stratum adds to `mean` the population "
+            "average of those constants and leaves `std_err` as it was.",
+            _post_known,
+        ),
+        Law(
+            "With a single post-stratum, `mean` is the average of the sampled units and "
+            "`std_err` is sqrt((1 - n / N) n / (n - 1) S) / M, where S is the sum over the n "
+            "clusters of the squared sum of the deviations of their units from the mean, and M "
+            "is the number of sampled units.",
+            _post_single,
+        ),
+    ],
+    sample=_post_strata,
+)
+
+
 # --------------------------------------------------------------------------- regression
 
 
@@ -702,6 +864,88 @@ OLS_CLUSTER = Entry(
         ),
     ],
     sample=_grouped,
+)
+
+
+def _two_ways(rng):
+    a, b = int(rng.integers(12, 30)), int(rng.integers(8, 16))
+    first, second = np.repeat(np.arange(a), b), np.tile(np.arange(b), a)
+    keep = np.sort(rng.permutation(a * b)[: int(0.85 * a * b)])
+    first, second, n = first[keep], second[keep], len(keep)
+    x = rng.normal(0, 1, a)[first] + rng.normal(0, 1, b)[second] + rng.normal(0, 1, n)
+    e = rng.normal(0, 1, a)[first] + rng.normal(0, 1, b)[second] + rng.normal(0, 1, n)
+    return 1 + 0.5 * x + e, np.column_stack([np.ones(n), x]), first, second
+
+
+def _firms_and_years():
+    y, X, firm = _firms()
+    return y, X, firm, data.petersen()[:, 1]
+
+
+def _two_ways_swap(f, rng):
+    y, X, first, second = _two_ways(rng)
+    return _pairs(f(y, X, first, second), f(y, X, second, first))
+
+
+def _two_ways_alone(f, rng):
+    g, m = int(rng.integers(8, 30)), int(rng.integers(2, 9))
+    y = rng.normal(0, 1, (g, m)) + rng.normal(5, 1, (g, 1))
+    got = f(y.ravel(), np.ones((g * m, 1)), np.repeat(np.arange(g), m), np.arange(g * m))
+    return [(got["std_err"][0], y.mean(axis=1).std(ddof=1) / np.sqrt(g))]
+
+
+def _two_ways_table(f, rng):
+    a, b = int(rng.integers(8, 25)), int(rng.integers(8, 25))
+    y = 5 + rng.normal(0, 1, (a, 1)) + rng.normal(0, 1, (1, b)) + rng.normal(0, 1, (a, b))
+    got = f(
+        y.ravel(), np.ones((a * b, 1)), np.repeat(np.arange(a), b), np.tile(np.arange(b), a)
+    )
+    rows, columns = y.mean(axis=1).var(ddof=1) / a, y.mean(axis=0).var(ddof=1) / b
+    return [(got["std_err"][0], np.sqrt(rows + columns - y.var(ddof=1) / (a * b)))]
+
+
+def _two_ways_shift(f, rng):
+    y, X, first, second = _two_ways(rng)
+    one, two = f(y, X, first, second), f(3 * y + 2 * X[:, 1], X, first, second)
+    return [(3 * one["coef"] + [0, 2], two["coef"]), (3 * one["std_err"], two["std_err"])]
+
+
+OLS_TWO_WAY_CLUSTER = Entry(
+    title="Least squares with standard errors clustered in two ways",
+    examples=[
+        Example(
+            name="Petersen's test data, clustered by firm and by year",
+            data="5,000 rows, 500 firms over 10 years. y on a constant and x (in that order).",
+            arguments=_firms_and_years,
+            table="petersen.csv",
+            published={"coef": ["0.0297", "1.0348"], "std_err": ["0.0651", "0.0536"]},
+            source="M. Petersen, Test data for programming standard errors, "
+            "https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/test_data.htm",
+        )
+    ],
+    laws=[
+        Law("Exchanging the two groupings changes nothing.", _two_ways_swap),
+        Law(
+            "If the second grouping leaves every observation alone, the result is that of "
+            "clustering by the first. Regressing on a constant alone, with groups of the same "
+            "size, `std_err` is then the standard deviation (G - 1) of the group means divided "
+            "by sqrt(G).",
+            _two_ways_alone,
+        ),
+        Law(
+            "Regressing on a constant alone a full table of A rows and B columns, grouped by "
+            "row and by column, `std_err` is sqrt(sa / A + sb / B - s / (A B)), where sa, sb and "
+            "s are the variances (n - 1) of the row means, of the column means and of all the "
+            "values.",
+            _two_ways_table,
+        ),
+        Law(
+            "Replacing y by a y + b x, with a > 0, multiplies `std_err` by a and turns the "
+            "coefficient of x into a coef + b.",
+            _two_ways_shift,
+        ),
+    ],
+    sample=_two_ways,
 )
 
 
@@ -926,6 +1170,83 @@ MACK = Entry(
 )
 
 
+def _one_year_two_factors(f, rng):
+    # with four origin years every term can be written by hand
+    (big,) = _triangle(rng)
+    c = big[:4, :4].copy()
+    c[np.add.outer(np.arange(4), np.arange(4)) > 3] = np.nan
+    got = f(c)
+    s = []
+    for k in (0, 1):
+        start, link = c[: 3 - k, k], c[: 3 - k, k + 1] / c[: 3 - k, k]
+        s.append(np.sum(start * (link - np.average(link, weights=start)) ** 2) / (2 - k))
+    s.append(min(s[1] ** 2 / s[0], s[0], s[1]))
+    f1, f2 = c[:2, 2].sum() / c[:2, 1].sum(), c[0, 3] / c[0, 2]
+    q1, q2 = s[1] / f1**2, s[2] / f2**2
+    last = c[1, 2]
+    third = q1 / c[2, 1] + q1 / c[:2, 1].sum() + last / (c[0, 2] + last) * q2 / c[0, 2]
+    return [
+        (got["std_err"][1], last * f2 * np.sqrt(q2 * (1 / last + 1 / c[0, 2]))),
+        (got["std_err"][2], c[2, 1] * f1 * f2 * np.sqrt(third)),
+    ]
+
+
+ONE_YEAR = Entry(
+    title="One-year risk of the chain-ladder reserves (Merz and Wuthrich)",
+    examples=[
+        Example(
+            name="Triangle of Merz and Wuthrich (2008)",
+            data="Cumulative claims, one line per origin year: " + _lines(data.MERZ_WUTHRICH)
+            + ".",
+            arguments=lambda: (data.square(data.MERZ_WUTHRICH),),
+            published={
+                "reserve": [
+                    "0.000", "4377.670", "9347.477", "28392.406", "51444.021", "111811.123",
+                    "187084.178", "411864.225", "1433505.008",
+                ],
+                "std_err": [
+                    "0.0000", "566.1744", "1486.5603", "3923.0986", "9722.8598", "28442.6216",
+                    "20954.2870", "28119.3180", "53320.8210",
+                ],
+                "total_std_err": "81080.5468",
+            },
+            source="M. Merz and M. V. Wuthrich (2008), Modelling the claims development result "
+            "for solvency purposes, CAS E-Forum, Fall 2008, table 4, "
+            "https://www.casact.org/pubs/forum/08fforum/21merz_wuetrich.pdf. The decimals are "
+            "those of the R package ChainLadder, "
+            "https://mages.github.io/ChainLadder/reference/CDR.html",
+        )
+    ],
+    laws=[
+        Law(
+            "Multiplying the triangle by a constant multiplies every output by it.",
+            _mack_units,
+        ),
+        Law(
+            "If every origin year develops by exactly the same factors, the reserves are exact "
+            "and every standard error is 0.",
+            _mack_regular,
+        ),
+        Law(
+            "In a triangle of four years, let f and s be the factors and variance parameters of "
+            "Mack's method, and q = s / f**2. The second year has one step to go: its `std_err` "
+            "is its ultimate times sqrt(q[2] (1 / C[1, 2] + 1 / C[0, 2])), as in Mack's method. "
+            "The third has two: sqrt(q[1] (1 / C[2, 1] + 1 / (C[0, 1] + C[1, 1])) + w q[2] / "
+            "C[0, 2]) times its ultimate, with w = C[1, 2] / (C[0, 2] + C[1, 2]). Rows and "
+            "columns are counted from 0.",
+            _one_year_two_factors,
+        ),
+        Law(
+            "The oldest year has `reserve` 0 and `std_err` 0. The other reserves share "
+            "factors, so `total_std_err` lies between the square root of the sum of the "
+            "squared `std_err` and their plain sum.",
+            _mack_total,
+        ),
+    ],
+    sample=_triangle,
+)
+
+
 def _portfolio(rng):
     groups, periods = int(rng.integers(4, 12)), int(rng.integers(4, 13))
     size, wobble = rng.uniform(50, 900, (groups, 1)), rng.uniform(0.8, 1.2, (groups, periods))
@@ -1092,14 +1413,18 @@ BENJAMINI_HOCHBERG = Entry(
 ENTRIES = {
     "kaplan_meier": KAPLAN_MEIER,
     "logrank_test": LOGRANK,
+    "cox_regression": COX,
     "icc_agreement": ICC,
     "random_effects": RANDOM_EFFECTS,
     "mantel_haenszel": MANTEL_HAENSZEL,
     "stratified_mean": STRATIFIED,
     "cluster_mean": CLUSTER,
+    "poststratified_mean": POST_STRATIFIED,
     "ols_cluster": OLS_CLUSTER,
+    "ols_two_way_cluster": OLS_TWO_WAY_CLUSTER,
     "newey_west": NEWEY_WEST,
     "mack_chain_ladder": MACK,
+    "one_year_reserve_risk": ONE_YEAR,
     "buhlmann_straub": BUHLMANN_STRAUB,
     "benjamini_hochberg": BENJAMINI_HOCHBERG,
 }

@@ -10,9 +10,13 @@ CLOSE = 1e-7          # laws are exact, up to floating point
 
 
 def printed(text):
-    """The number in a printed text, and how far from it another number still agrees."""
+    """The number in a printed text, and how far from it another number still agrees.
+
+    Half a unit of the last digit, plus the little that is lost when a program rounds twice, as
+    R does when it prints a table: 23.92049, to four decimals and then to three, is 23.921.
+    """
     decimals = len(text.split(".")[1]) if "." in text else 0
-    return float(text), 0.5000001 * 10.0**-decimals
+    return float(text), 0.55 * 10.0**-decimals
 
 
 def _call(function, arguments):
