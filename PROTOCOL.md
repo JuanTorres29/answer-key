@@ -131,3 +131,12 @@ regression with ties, post-stratified means, two-way clustering and the one-year
   comparison by date was not planned. It came after counting, together with the stars of the project,
   the year when it began and whether it has instructions for an assistant. None of those three
   separates the right ones from the wrong ones as much as the date of the last change.
+- 26 December 2026, after the functions of GitHub: 79 more packages, most of them small or new
+  (`experiment/more_packages/`). They were chosen and called on the 25th. Reading what came out showed
+  that some of our calls were wrong. They were corrected, and the table comes from a later run of all of
+  them. Two rules were written after seeing the numbers: where a curve ends in zero and the key has no
+  error, a package that gives a zero is not counted as wrong, and a package that gives the same number
+  with fewer digits has a line of its own.
+- 26 December 2026, because of what one of those packages does: the made-up data for clustering in two
+  ways now have tables with several rows in each pair of groups, and the key has one more law. The 18
+  functions of the pilot for that method and the 64 planted mistakes were judged again, and nothing changed.

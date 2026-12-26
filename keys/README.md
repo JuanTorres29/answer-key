@@ -17,6 +17,7 @@ has requests in which a good answer says that there was a choice.
 |  | `single` | 0.29 | 0.1657 | One way, ICC(1,1) and ICC(1,k): each subject has other raters |
 | [Random-effects meta-analysis, DerSimonian and Laird](random_effects/ANSWER_KEY.md) | `mean` | 0.3582 | 0.3604 | Restricted maximum likelihood for the variance between studies |
 |  | `mean` | 0.3582 | 0.366 | The variance between studies of Paule and Mandel |
+|  | `std_err` | 0.1052 | 0.09021 | The error of Hartung and Knapp, from how far the studies fall from the average |
 | [Mantel-Haenszel common odds ratio, Robins-Breslow-Greenland interval](mantel_haenszel/ANSWER_KEY.md) | `odds_ratio` | 0.9046968 | 1.105 | The groups compared the other way round |
 | [Mean of a stratified random sample](stratified_mean/ANSWER_KEY.md) | `std_err` | 9.4089 | 9.536 | No correction for having sampled much of the population |
 | [Mean of a one-stage cluster sample](cluster_mean/ANSWER_KEY.md) | `std_err` | 23.542 | 23.78 | No correction for having sampled much of the population |

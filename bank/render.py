@@ -102,7 +102,9 @@ def _listed(words):
 
 def programs(name):
     """What each program follows as it is, and what to add to follow another convention."""
-    label = {None: "This key"} | {i: str(i + 1) for i in range(len(CONVENTIONS[name]))}
+    label = {None: "This key"} | {
+        i: str(i + 1) for i, other in enumerate(CONVENTIONS[name]) if not other.apart
+    }
     calls = {}
     for row in options():
         if row["method"] == name:

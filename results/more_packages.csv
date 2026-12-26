@@ -1,0 +1,124 @@
+language,package,version,method,outputs,data_sets,gives,off_by,note
+JavaScript,@danielsimonjr/mathts-statistics,0.8.1,cox_regression,coef std_err,21,the published number,0,
+JavaScript,@danielsimonjr/mathts-statistics,0.8.1,logrank_test,p_value statistic,21,the published number,0,
+JavaScript,@fullstax/kaplan-meier-estimator,3.1.2,kaplan_meier,survival,21,a wrong number,1,The curve is another one if the times do not come in order. https://github.com/fllstx/kaplan-meier-estimator/issues/5
+JavaScript,@mark1russell7/rigor-statistics,0.2.50,kaplan_meier,std_err survival,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,benjamini_hochberg,adjusted,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,cox_regression,coef std_err,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,icc_agreement,average single,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,kaplan_meier,std_err survival,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,logrank_test,p_value statistic,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,mantel_haenszel,log_std_err odds_ratio,21,the published number,0,
+JavaScript,@numero-uno-jpn/rstats,1.49.3,random_effects,mean std_err tau2,21,the published number,0,
+JavaScript,@statlab/core,0.1.2,cox_regression,coef std_err,21,another accepted way,0.08,Breslow's way with ties
+JavaScript,@statlab/core,0.1.2,icc_agreement,one_way single,21,a wrong number,1,"What it calls ICC(1,1) is ICC(3,1). https://github.com/mpdecker/statlab/issues/10"
+JavaScript,@statlab/core,0.1.2,logrank_test,p_value statistic,21,"the published number, to fewer digits",0.007,
+JavaScript,@statlab/core,0.1.2,random_effects,mean std_err tau2,21,"the published number, to fewer digits",0.0007,
+JavaScript,@stdlib/stats-padjust,0.2.3,benjamini_hochberg,adjusted,21,the published number,0,
+JavaScript,@tpmjs/tools-multiple-testing-adjust,0.2.0,benjamini_hochberg,adjusted,21,the published number,0,
+JavaScript,dsh-meta-analysis,0.1.22,random_effects,mean std_err tau2,21,the published number,0,
+JavaScript,klar-charts,0.2.4,benjamini_hochberg,adjusted,21,the published number,0,
+JavaScript,klar-charts,0.2.4,kaplan_meier,survival,21,the published number,0,
+JavaScript,klar-charts,0.2.4,logrank_test,p_value statistic,21,the published number,0,
+JavaScript,klar-charts,0.2.4,random_effects,mean,21,the published number,0,
+JavaScript,statcore,0.1.0,benjamini_hochberg,adjusted,21,the published number,0,
+JavaScript,statcore,0.1.0,kaplan_meier,std_err survival,21,the published number,0,
+JavaScript,statcore,0.1.0,logrank_test,p_value statistic,21,the published number,0,
+Julia,FixedEffectModels,2.2.1,ols_cluster,coef std_err,22,the published number,0,
+Julia,FixedEffectModels,2.2.1,ols_two_way_cluster,coef std_err,21,another accepted way,0.06,"One factor for the three parts, that of the grouping with fewer groups"
+Julia,MultipleTesting,0.6.0,benjamini_hochberg,adjusted,21,the published number,0,
+Julia,Survival,0.3.3,cox_regression,coef std_err,21,the published number,1e-05,
+Julia,Survival,0.3.3,kaplan_meier,std_err survival,21,the published number,0,
+Python,actuarcredibility,0.1.1,buhlmann_straub,between collective within,21,the published number,0,
+Python,actuarial-science-ai999x,1.6.7,buhlmann_straub,between collective credibility premium within,21,another accepted way,0.1,"A collective premium weighted by volume, and not by credibility"
+Python,actuarial-science-ai999x,1.6.7,kaplan_meier,survival,21,the published number,0,
+Python,actuarial-science-ai999x,1.6.7,mack_chain_ladder,std_err total_std_err,22,the published number,2e-12,
+Python,actuarialpy,0.46.3,buhlmann_straub,between collective within,21,another accepted way,0.1,"A collective premium weighted by volume, and not by credibility"
+Python,credibility,0.2.0,buhlmann_straub,between collective within,21,another accepted way,0.1,"A collective premium weighted by volume, and not by credibility"
+Python,credit-survival,0.2.0,cox_regression,coef std_err,21,another accepted way,0.08,Breslow's way with ties
+Python,credit-survival,0.2.0,kaplan_meier,survival,21,the published number,0,
+Python,econometricsmodels,0.10.0,ols_cluster,coef std_err,22,the published number,0,
+Python,econtools,0.3.2,ols_cluster,coef std_err,22,the published number,0,
+Python,FixedEffectModel,0.0.5,ols_cluster,coef std_err,22,the published number,0,
+Python,FixedEffectModel,0.0.5,ols_two_way_cluster,coef std_err,21,the published number,0,
+Python,gseapy,1.3.2,benjamini_hochberg,adjusted,21,the published number,0,
+Python,insurance-credibility,0.2.0,buhlmann_straub,between collective within,21,another accepted way,0.1,"A collective premium weighted by volume, and not by credibility"
+Python,kaplanmeier,0.2.0,logrank_test,p_value statistic,21,the published number,0,
+Python,meta-analysis-calculator-cli,1.0.0,mantel_haenszel,ci_high ci_low log_std_err odds_ratio,21,the published number,0,
+Python,meta-analysis-calculator-cli,1.0.0,random_effects,mean std_err tau2,21,the published number,0,
+Python,mne,1.13.2,benjamini_hochberg,adjusted,21,the published number,0,
+Python,nipype,1.12.0,icc_agreement,consistency f_raters,21,a wrong number,1,"The F of the raters, or the ICC(2,1) that needs it, divides once more by the subjects. https://github.com/nipy/nipype/pull/3852"
+Python,nltools,0.5.1,icc_agreement,consistency single,21,a wrong number,1,"The F of the raters, or the ICC(2,1) that needs it, divides once more by the subjects. https://github.com/cosanlab/nltools/issues/567"
+Python,pingouin,0.7.0,benjamini_hochberg,adjusted,21,the published number,0,
+Python,pingouin,0.7.0,icc_agreement,average consistency one_way single,21,the published number,0,
+Python,polars-statistics,0.15.0,benjamini_hochberg,adjusted,21,the published number,0,
+Python,polars-statistics,0.15.0,cox_regression,coef std_err,21,the published number,0,
+Python,polars-statistics,0.15.0,icc_agreement,average single,21,the published number,0,
+Python,polars-statistics,0.15.0,kaplan_meier,std_err survival,21,the published number,0,
+Python,polars-statistics,0.15.0,logrank_test,p_value statistic,21,the published number,0,
+Python,pyirr,0.85.3,icc_agreement,average single,21,the published number,0,
+Python,PyMARE,0.0.13,random_effects,mean std_err tau2,21,another accepted way,0.4,"The error of Hartung and Knapp, from how far the studies fall from the average"
+Python,PyMetaAnalysis,0.9.0,mantel_haenszel,ci_high ci_low log_std_err odds_ratio,21,the published number,0,
+Python,PyMetaAnalysis,0.9.0,random_effects,mean std_err tau2,21,the published number,0,
+Python,pystatistics,8.2.2,benjamini_hochberg,adjusted,21,the published number,0,
+Python,pystatistics,8.2.2,cox_regression,coef std_err,21,the published number,0,
+Python,pystatistics,8.2.2,kaplan_meier,std_err survival,21,the published number,0,
+Python,pystatistics,8.2.2,logrank_test,p_value statistic,21,the published number,0,
+Python,pystatsbio,4.1.0,mantel_haenszel,ci_high ci_low odds_ratio,21,the published number,0,
+Python,pystatsbio,4.1.0,random_effects,mean std_err tau2,21,the published number,0,
+Python,pystatsinsurance,0.1.1,mack_chain_ladder,reserve,22,the published number,0,
+Python,PythonMeta,1.26,mantel_haenszel,ci_high ci_low odds_ratio,21,the published number,7e-06,
+Python,rapidtide,3.2.0,icc_agreement,consistency f_raters,21,a wrong number,1,"The F of the raters, or the ICC(2,1) that needs it, divides once more by the subjects. https://github.com/bbfrederick/rapidtide/issues/364"
+Python,rater-agreement,0.1.0,icc_agreement,single,21,the published number,0,
+Python,reliability-lab,0.7.0,icc_agreement,average single,21,the published number,0,
+Python,scikit-posthocs,0.20.0,benjamini_hochberg,adjusted,21,the published number,0,
+Python,statslibx,0.4.0,benjamini_hochberg,adjusted,21,the published number,0,
+Python,survival,2.2.0,cox_regression,coef std_err,21,the published number,0,
+Python,survival,2.2.0,kaplan_meier,std_err survival,21,the published number,0,
+Python,survival,2.2.0,logrank_test,p_value statistic,21,the published number,0,
+Python,SurvivalEVAL,0.10.1,kaplan_meier,std_err survival,21,the published number,0,
+Python,survivalgpu,0.2.0,cox_regression,coef std_err,21,the published number,0,
+Python,survivalpredict,0.0.5,cox_regression,coef,21,a wrong number,0.05,"With Efron's way, the coefficient depends on the order of the rows. Somebody had already sent the correction. https://github.com/pr38/survivalpredict/pull/4"
+Python,survivalpredict,0.0.5,kaplan_meier,survival,21,the published number,0,
+Python,survivors,1.8.0,kaplan_meier,survival,21,the published number,0,
+Python,survivors,1.8.0,logrank_test,statistic,21,the published number,4e-07,
+Python,svy,2026.2,cluster_mean,mean std_err,21,the published number,0,
+Python,svy,2026.2,stratified_mean,mean std_err,21,the published number,0,
+Python,torchsurv,0.2.0,cox_regression,coef std_err,21,"the published number, to fewer digits",0.0009,
+Python,torchsurv,0.2.0,kaplan_meier,survival,21,the published number,0,
+Python,trikit,0.3.3,mack_chain_ladder,reserve std_err total_std_err,22,"the published number, to fewer digits",0.0006,
+Python,WORC,3.7.0,icc_agreement,single,21,a wrong number,1,"The F of the raters, or the ICC(2,1) that needs it, divides once more by the subjects. https://github.com/MStarmans91/WORC/issues/101"
+R,clubSandwich,0.7.1,ols_cluster,coef std_err,22,the published number,0,
+R,coxphf,1.13.4,cox_regression,coef std_err,21,another accepted way,0.08,Breslow's way with ties
+R,DescTools,0.99.60,icc_agreement,average consistency one_way single,21,the published number,0,
+R,eha,2.12.0,cox_regression,coef std_err,21,the published number,0,
+R,Epi,2.66,mantel_haenszel,odds_ratio,21,another accepted way,1,The groups compared the other way round
+R,epiDisplay,3.7.0.0,mantel_haenszel,odds_ratio,21,"the published number, to fewer digits",0.002,
+R,FDRestimation,1.0.1,benjamini_hochberg,adjusted,21,the published number,0,
+R,gap,1.15.3,random_effects,mean std_err,21,the published number,0,
+R,glmnet,5.2,cox_regression,coef,21,another accepted way,0.08,Breslow's way with ties
+R,lfe,3.1.1,ols_cluster,coef std_err,22,the published number,0,
+R,lfe,3.1.1,ols_two_way_cluster,coef std_err,21,the published number,0,
+R,meta,9.0.0,mantel_haenszel,log_std_err odds_ratio,21,the published number,0,
+R,meta,9.0.0,random_effects,mean std_err tau2,21,the published number,0,
+R,mets,1.3.12,cox_regression,coef std_err,21,a wrong number,0.2,"When several events share a time, the coefficient depends on the order of the rows. https://github.com/kkholst/mets/issues/24"
+R,mets,1.3.12,kaplan_meier,survival,21,a wrong number,1,"At a time with several events, it gives the curve after the first of them. It was reported in October and corrected, but not yet in the version that one installs. https://github.com/kkholst/mets/issues/23"
+R,miceadds,3.21.8,ols_cluster,coef std_err,22,the published number,0,
+R,mixmeta,1.2.2,random_effects,mean std_err tau2,21,the published number,0,
+R,multiwayvcov,1.2.3,ols_cluster,coef std_err,22,the published number,0,
+R,multiwayvcov,1.2.3,ols_two_way_cluster,coef std_err,21,a wrong number,0.1,"It names each pair of groups by joining the two numbers with nothing between them, so 1 with 12 and 11 with 2 are the same pair. And if every pair exists, it takes each row as a pair of its own, even when a pair has several. Its author knows it by email."
+R,mvmeta,1.0.3,random_effects,mean std_err tau2,21,the published number,0,
+R,nph,2.1,logrank_test,p_value statistic,21,the published number,0,
+R,nphRCT,0.1.1,logrank_test,statistic,21,the published number,0,
+R,plm,2.6.7,ols_cluster,coef std_err,22,the published number,0,
+R,prodlim,2026.3.11,kaplan_meier,std_err survival,21,the published number,0,
+R,psych,2.6.9,icc_agreement,average consistency one_way single,21,the published number,0,
+R,rmeta,3.0,mantel_haenszel,log_std_err odds_ratio,21,the published number,0,
+R,rmeta,3.0,random_effects,mean std_err tau2,21,the published number,0,
+R,rms,8.3.0,cox_regression,coef std_err,21,"the published number, to fewer digits",0.0003,
+R,rms,8.3.0,ols_cluster,coef std_err,22,another accepted way,0.05,No factor for few groups
+R,samplingbook,1.2.4,stratified_mean,mean std_err,21,the published number,0,
+R,sgof,2.3.5,benjamini_hochberg,adjusted,21,the published number,0,
+R,SimplyAgree,0.4.1,icc_agreement,average single,21,the published number,0,
+R,simtrial,1.1.0,logrank_test,statistic,21,the published number,0,
+R,timereg,2.0.7,cox_regression,coef std_err,21,"another number, and it says so",0.3,"It breaks ties at random, and prints a warning."

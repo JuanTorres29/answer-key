@@ -77,7 +77,7 @@
   <h2>Which one to use</h2>
   <p>If nothing ties you to an older result, REML. <a href="https://pubmed.ncbi.nlm.nih.gov/30067315/">A simulation of nine estimators</a> recommends it over the others, and it is what metafor and Stata do by default.</p>
   <p>DerSimonian and Laird’s has been the usual one for decades. Use it to repeat an older meta-analysis.</p>
-  <p>With few studies, none of them says for sure how far apart the true effects are.</p>
+  <p>With few studies, none of them says for sure how far apart the true effects are. <a href="https://pubmed.ncbi.nlm.nih.gov/24548571/">Simulations</a> recommend the error of Hartung and Knapp then. It is <code>test = "knha"</code> in metafor and <code>se(khartung)</code> in Stata. With these six studies and the variance of DerSimonian and Laird, the interval goes from 0.13 to 0.59.</p>
 
   <h2>How to say it in a paper</h2>
   <dl class="say-it">
