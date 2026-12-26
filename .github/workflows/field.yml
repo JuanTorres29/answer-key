@@ -50,7 +50,6 @@ jobs:
         if: always()
         with: {name: others, path: results.enc, retention-days: 7}
   wild:
-    if: false  # nothing new to try here
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -67,6 +66,7 @@ jobs:
         if: always()
         with: {name: wild, path: results.enc, retention-days: 7}
   detail:
+    if: false  # nothing new to try here
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
