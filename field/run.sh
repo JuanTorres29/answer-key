@@ -1,7 +1,7 @@
 #!/bin/bash
 # Each package runs in its own environment; results.jsonl has one line per package and method.
 base=/tmp/base
-uv venv -q --python 3.12 $base && VIRTUAL_ENV=$base uv pip install -q numpy scipy pandas
+uv venv -q --python 3.12 $base && VIRTUAL_ENV=$base uv pip install -q numpy scipy pandas rdata
 list=${*:-$($base/bin/python field/field.py --list)}
 n=0
 for p in $list; do
@@ -13,7 +13,7 @@ for p in $list; do
     uv venv -q --python "$([[ $p == trikit || $p == econtools || $p == FixedEffectModel || $p == kaplanmeier ]] && echo 3.11 || echo 3.12)" /tmp/envs/$n
     old=; [[ $p == trikit || $p == econtools || $p == FixedEffectModel ]] && old='numpy<2 pandas<2 matplotlib'
     torch=; [[ $p == torchsurv || $p == pycox || $p == survivalgpu ]] && torch='torch<2.9 --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match'
-    [[ $p == svy ]] && torch=rdata
+    torch="$torch rdata"
     VIRTUAL_ENV=/tmp/envs/$n uv pip install -q $torch --only-binary :all: "$p" ${old:-numpy pandas pyarrow polars} scipy 2>> /tmp/notes.txt; ok=$?
     python=/tmp/envs/$n/bin/python
   fi

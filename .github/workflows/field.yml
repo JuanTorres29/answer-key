@@ -33,7 +33,7 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with: {version: "1"}
       - run: |
-          pip install -q numpy scipy --break-system-packages; mkdir -p /tmp/o; cd /tmp/o; at=$GITHUB_WORKSPACE
+          pip install -q numpy scipy pandas rdata --break-system-packages; mkdir -p /tmp/o; cd /tmp/o; at=$GITHUB_WORKSPACE
           (cd $at && python3 field/data.py write /tmp/o/inputs.json)
           Rscript -e 'w <- c("jsonlite", unique(regmatches(x <- paste(readLines("'$at'/field/more.R"), collapse = "\n"), gregexpr("(?<=  list\\(\")[A-Za-z]+", x, perl = TRUE))[[1]])); for (p in w) try(install.packages(p, quiet = TRUE))' > r.txt 2>&1
           Rscript $at/field/more.R inputs.json r.json >> r.txt 2>&1 || true

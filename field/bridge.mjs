@@ -15,7 +15,7 @@ const packages = {
     logrank_test: (t, e, g) => { const r = lib.survdiff(t, e, g); return { statistic: r.chisq, p_value: r.pvalue } },
     cox_regression: (t, e, X) => { const r = lib.coxph(t, e, X); return { coef: r.coefficients, std_err: r.var.map((v, i) => Math.sqrt(v[i])) } },
     icc_agreement: (x) => { const r = lib.ICC(x, { lmer: false }).results; const of = (k) => r.find((q) => q.type === k).ICC; return { single: of('ICC2'), average: of('ICC2k') } },
-    random_effects: (y, v) => { const r = lib.rma(y, v, { method: 'DL' }); return { mean: Object.values(r.beta).flat(3).filter((v) => typeof v === 'number')[0] ?? r.beta.data[0], raw: r.beta, std_err: [r.se].flat()[0], tau2: r.tau2 } },
+    random_effects: (y, v) => { const r = lib.rma(y, v, { method: 'DL' }); return { mean: Object.entries(r.beta).filter(([k]) => k !== 'dim').map(([, v]) => v).flat(3).filter((v) => typeof v === 'number')[0], raw: r.beta, std_err: [r.se].flat()[0], tau2: r.tau2 } },
     benjamini_hochberg: (p) => ({ adjusted: lib.pAdjust(p, { method: 'BH' }) }),
     mantel_haenszel: (T) => { const s = log(T); const col = (k) => s.map((q) => q[k]); const r = lib.rmaMh({ ai: col(0), bi: col(1), ci: col(2), di: col(3), measure: 'OR' }); return { odds_ratio: Math.exp(r.beta), log_std_err: r.se } },
   },

@@ -498,7 +498,7 @@ def torch_cox(time, event, X):
     from scipy.optimize import minimize
     from torchsurv.loss.cox import neg_partial_log_likelihood as loss
     e, t, X = torch.tensor(np.asarray(event) == 1), torch.tensor(f(time)), torch.tensor(f(X))
-    total = lambda b: loss(X @ b, e, t, ties_method="efron", reduction="sum", checks=False)
+    total = lambda b: loss(X @ b, e, t, ties_method="efron", reduction="sum")
 
     def both(b):
         b = torch.tensor(b, requires_grad=True)

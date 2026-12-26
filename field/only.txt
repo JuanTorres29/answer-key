@@ -1,16 +1,2 @@
-actuarial-science-ai999x
-econometricsmodels
-trikit
-FixedEffectModel
 torchsurv
-gseapy
-svy
 npm:@numero-uno-jpn/rstats
-npm:@statlab/core
-npm:statcore
-npm:klar-charts
-npm:kaplan-meier
-npm:@fullstax/kaplan-meier-estimator
-npm:@tpmjs/tools-multiple-testing-adjust
-npm:@danielsimonjr/mathts-statistics
-npm:@stdlib/stats-padjust
