@@ -21,6 +21,7 @@ class Convention:
     who: str                       # who does it
     function: typing.Callable      # same arguments as the method; the outputs that it changes
     example: int = 0               # the published example on which the key prints its numbers
+    apart: bool = False            # it can go with any of the others: the page does not ask for it
 
 
 # --------------------------------------------------------------------------- survival
@@ -173,6 +174,16 @@ def _meta_paule_mandel(estimate, variance):
 
     top = 10 * np.var(y, ddof=1) + v.max()
     return _pooled(y, v, optimize.brentq(excess, 0, top, xtol=1e-14) if excess(0) > 0 else 0.0)
+
+
+def _meta_hartung_knapp(estimate, variance):
+    y, v = np.asarray(estimate, float), np.asarray(variance, float)
+    w, left = 1 / v, len(y) - 1
+    q = np.sum(w * (y - np.sum(w * y) / np.sum(w)) ** 2)
+    pooled = _pooled(y, v, max(0.0, (q - left) / (np.sum(w) - np.sum(w**2) / np.sum(w))))
+    w = 1 / (v + pooled["tau2"])
+    spread = np.sum(w * (y - pooled["mean"]) ** 2) / left
+    return {**pooled, "std_err": np.sqrt(spread / np.sum(w))}
 
 
 def _odds_the_other_way(tables):
@@ -518,6 +529,14 @@ CONVENTIONS = {
             "The variance between studies of Paule and Mandel",
             "statsmodels does it, unless told otherwise.",
             _meta_paule_mandel,
+        ),
+        Convention(
+            "The error of Hartung and Knapp, from how far the studies fall from the average",
+            "PyMARE does it, unless told otherwise. It goes with any variance between studies, and "
+            "here with that of this key: `test = \"knha\"` in metafor, `se(khartung)` in Stata, and "
+            "`sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, "
+            "with one degree of freedom fewer than studies.",
+            _meta_hartung_knapp, apart=True,
         ),
     ],
     "mantel_haenszel": [

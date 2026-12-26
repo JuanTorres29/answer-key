@@ -550,7 +550,7 @@
         -1.598191
        ],
        "std_err": [
-        0.4216472
+        0.4216473
        ],
        "lr_statistic": [
         16.51457
@@ -715,6 +715,21 @@
        ],
        "tau2": [
         0.02271291
+       ]
+      }
+     },
+     {
+      "name": "The error of Hartung and Knapp, from how far the studies fall from the average",
+      "who": "PyMARE does it, unless told otherwise. It goes with any variance between studies, and here with that of this key: `test = \"knha\"` in metafor, `se(khartung)` in Stata, and `sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, with one degree of freedom fewer than studies.",
+      "gives": {
+       "mean": [
+        0.3582294
+       ],
+       "std_err": [
+        0.09021428
+       ],
+       "tau2": [
+        0.03731131
        ]
       }
      }

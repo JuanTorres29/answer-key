@@ -547,7 +547,8 @@ def one_question(method, question):
     arguments = example.arguments()
     ours = call(load(method), arguments)
     given = [ours] + [
-        {**ours, **call(other.function, arguments)} for other in CONVENTIONS[method]
+        {**ours, **call(other.function, arguments)}
+        for other in CONVENTIONS[method] if not other.apart
     ]
     answer = question.outputs[question.output]
     order = sorted(range(len(given)), key=lambda i: answer(given[i]))

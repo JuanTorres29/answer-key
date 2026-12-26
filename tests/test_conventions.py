@@ -5,6 +5,7 @@ import pathlib
 
 import numpy as np
 import pytest
+from statsmodels.stats.meta_analysis import combine_effects
 
 from bank.changed import changes
 from bank.check import against_convention, call, convention_of, load, named, printed
@@ -85,6 +86,12 @@ def test_each_one_can_be_asked_for(method):
         assert named(method, convention.name) is convention
         assert not against_convention(follows, method, ENTRIES[method], convention)
         assert against_convention(ours, method, ENTRIES[method], convention)
+
+
+def test_hartung_and_knapp_as_in_statsmodels():
+    example, convention = ENTRIES["random_effects"].examples[0], CONVENTIONS["random_effects"][2]
+    pooled = combine_effects(*example.arguments(), method_re="dl")
+    assert np.isclose(gives("random_effects", convention)["std_err"], pooled.sd_eff_w_re_hksj)
 
 
 def test_what_a_new_version_changes_is_told():

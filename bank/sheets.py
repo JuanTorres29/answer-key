@@ -240,7 +240,11 @@ SHEETS = {
             "default.",
             "DerSimonian and Laird’s has been the usual one for decades. Use it to repeat an older "
             "meta-analysis.",
-            "With few studies, none of them says for sure how far apart the true effects are.",
+            "With few studies, none of them says for sure how far apart the true effects are. "
+            "<a href=\"https://pubmed.ncbi.nlm.nih.gov/24548571/\">Simulations</a> recommend the "
+            "error of Hartung and Knapp then. It is <code>test = \"knha\"</code> in metafor and "
+            "<code>se(khartung)</code> in Stata. With these six studies and the variance of "
+            "DerSimonian and Laird, the interval goes from 0.13 to 0.59.",
         ],
         say=[
             "Studies were pooled with random effects, and the variance between them was estimated "

@@ -1,0 +1,52 @@
+# The packages of experiment/more_packages/, each one in a place of its own. It installs what
+# strangers publish, so it can read this repository and nothing else.
+name: More packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [more-packages]
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1"
+      - run: pip install -r requirements.txt uv
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: data-${{ hashFiles('bank/data.py') }}
+      - run: python -m experiment.more_packages.inputs inputs.json
+      - run: bash experiment/more_packages/run.sh inputs.json outputs.jsonl
+      - run: |
+          python -m experiment.more_packages.table inputs.json outputs.jsonl
+          git diff --stat
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: more-packages
+          path: |
+            outputs.jsonl
+            outputs.jsonl.notes
+            results/more_packages.csv
+          retention-days: 14
