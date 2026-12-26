@@ -41,4 +41,5 @@ We ran the calls of R and Python on the published examples.
 1. Exchanging the two groupings changes nothing.
 2. If the second grouping leaves every observation alone, the result is that of clustering by the first. Regressing on a constant alone, with groups of the same size, `std_err` is then the standard deviation (G - 1) of the group means divided by sqrt(G).
 3. Regressing on a constant alone a full table of A rows and B columns, grouped by row and by column, `std_err` is sqrt(sa / A + sb / B - s / (A B)), where sa, sb and s are the variances (n - 1) of the row means, of the column means and of all the values.
-4. Replacing y by a y + b x, with a > 0, multiplies `std_err` by a and turns the coefficient of x into a coef + b.
+4. Entering every row twice, in the same groups, leaves `coef` as it was. `std_err` only changes by the square root of what (n - 1) / (n - k) changes, because the pairs of groups are the same ones, now with more rows.
+5. Replacing y by a y + b x, with a > 0, multiplies `std_err` by a and turns the coefficient of x into a coef + b.

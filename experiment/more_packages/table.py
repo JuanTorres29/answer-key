@@ -2,6 +2,9 @@
 
     python -m experiment.more_packages.table inputs.json outputs.jsonl    writes the table
     python -m experiment.more_packages.table                              counts it
+
+`off_by` is how far a package is from the number of the key, relative to that number, in the worst of its
+outputs and data sets. A 1 is as much as the number itself, or more.
 """
 
 import collections
@@ -16,7 +19,7 @@ from bank.check import call, load
 from bank.conventions import CONVENTIONS, _icc_consistency, _icc_one_way, _mean_squares
 
 FILE = pathlib.Path(__file__).resolve().parent.parent.parent / "results" / "more_packages.csv"
-COLUMNS = ["language", "package", "version", "method", "outputs", "data_sets", "gives", "note"]
+COLUMNS = ["language", "package", "version", "method", "outputs", "data_sets", "gives", "off_by", "note"]
 CLOSE, ROUNDED = 2e-4, 2e-3               # how far from the number of the key, relative to it
 RIGHT, NEAR, OTHER, WARNS, WRONG, UNREAD = GIVES = (
     "the published number", "the published number, to fewer digits", "another accepted way",
@@ -115,22 +118,21 @@ def shorter(got, right):
 
 
 def follows(row, sets):
-    """What a package gives, and why if it is not the number of the key."""
+    """What a package gives, how far that is from the key, and why if it isn't its number."""
     method, out = row["method"], row["out"]
     ours = [right_ones(method, given) for given in sets]
     far = max(gap(got, right) for got, right in zip(out, ours, strict=True))
     if far <= CLOSE:
-        return RIGHT, ""
+        return RIGHT, far, ""
     for other in CONVENTIONS[method]:
         if all(                                             # it stops at the first that differs
             gap(got, {**right, **call(other.function, given)}) <= CLOSE
             for got, right, given in zip(out, ours, sets)
         ):
-            return OTHER, other.name
+            return OTHER, far, other.name
     if far <= ROUNDED or all(map(shorter, out, ours)):
-        return NEAR, ""
-    failed = next((f"; {got['failed']}" for got in out if "failed" in got), "")
-    return UNREAD, f"It is off by {far:.2g} at worst{failed}"
+        return NEAR, far, ""
+    return UNREAD, far, next((got["failed"] for got in out if "failed" in got), "")
 
 
 def make(inputs, outputs):
@@ -142,18 +144,18 @@ def make(inputs, outputs):
             np.array(value, float) if name == "triangle" else value
             for name, value in given.items()
         ] for given in inputs[row["method"]]]
-        gives, note = follows(row, sets)
+        gives, far, note = follows(row, sets)
         if known := left.pop((row["package"], row["method"]), None):
             if gives != UNREAD:
                 print(f"{row['package']}, {row['method']}: it has a note, and it gives {gives}")
             gives, note = known
         elif gives == UNREAD:
-            print(f"{row['package']} {row['version']}, {row['method']}: {gives}. {note}")
+            print(f"{row['package']} {row['version']}, {row['method']}: {gives}, off by {far:.2g}. {note}")
         rows.append({
             **{name: row[name] for name in ("language", "package", "version", "method")},
             "outputs": " ".join(sorted({
                 name for got in row["out"] for name in got if name not in ("time", "failed")})),
-            "data_sets": len(row["out"]), "gives": gives, "note": note,
+            "data_sets": len(row["out"]), "gives": gives, "off_by": f"{min(far, 1):.1g}", "note": note,
         })
     for package, method in left:
         print(f"{package}, {method}: it has a note, and nothing came out")

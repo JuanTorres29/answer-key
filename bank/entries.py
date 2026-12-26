@@ -871,10 +871,15 @@ OLS_CLUSTER = Entry(
 def _two_ways(rng):
     a, b = int(rng.integers(12, 30)), int(rng.integers(8, 16))
     first, second = np.repeat(np.arange(a), b), np.tile(np.arange(b), a)
-    keep = np.sort(rng.permutation(a * b)[: int(0.85 * a * b)])
-    first, second, n = first[keep], second[keep], len(keep)
-    x = rng.normal(0, 1, a)[first] + rng.normal(0, 1, b)[second] + rng.normal(0, 1, n)
-    e = rng.normal(0, 1, a)[first] + rng.normal(0, 1, b)[second] + rng.normal(0, 1, n)
+    # sometimes a pair of groups is missing and sometimes they are all there, with one row or with more
+    keep = np.sort(rng.permutation(a * b)[: int(rng.choice([0.85, 1]) * a * b)])
+    pair = np.repeat(np.arange(len(keep)), rng.integers(1, rng.choice([2, 4]), len(keep)))
+    first, second, n = first[keep][pair], second[keep][pair], len(pair)
+    x, e = (
+        rng.normal(0, 1, a)[first] + rng.normal(0, 1, b)[second]
+        + rng.normal(0, 1, len(keep))[pair] + rng.normal(0, 1, n)
+        for _ in range(2)
+    )
     return 1 + 0.5 * x + e, np.column_stack([np.ones(n), x]), first, second
 
 
@@ -903,6 +908,14 @@ def _two_ways_table(f, rng):
     )
     rows, columns = y.mean(axis=1).var(ddof=1) / a, y.mean(axis=0).var(ddof=1) / b
     return [(got["std_err"][0], np.sqrt(rows + columns - y.var(ddof=1) / (a * b)))]
+
+
+def _two_ways_twice(f, rng):
+    given = _two_ways(rng)
+    one, two = f(*given), f(*(np.concatenate([values, values]) for values in given))
+    n, k = given[1].shape
+    factor = np.sqrt((2 * n - 1) / (2 * n - k) * (n - k) / (n - 1))
+    return [(one["coef"], two["coef"]), (one["std_err"] * factor, two["std_err"])]
 
 
 def _two_ways_shift(f, rng):
@@ -939,6 +952,12 @@ OLS_TWO_WAY_CLUSTER = Entry(
             "s are the variances (n - 1) of the row means, of the column means and of all the "
             "values.",
             _two_ways_table,
+        ),
+        Law(
+            "Entering every row twice, in the same groups, leaves `coef` as it was. `std_err` only "
+            "changes by the square root of what (n - 1) / (n - k) changes, because the pairs of "
+            "groups are the same ones, now with more rows.",
+            _two_ways_twice,
         ),
         Law(
             "Replacing y by a y + b x, with a > 0, multiplies `std_err` by a and turns the "
