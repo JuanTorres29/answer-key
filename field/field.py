@@ -56,7 +56,7 @@ def _(ratio, weight):
 
 @of("actuarial-science-ai999x", "buhlmann_straub", "within", "between")
 def _(ratio, weight):
-    import actuarial_science_ai999x as a
+    from actuarial_science_ai999x import _capabilities as a
     r = a.act_buhlmann_straub(X=f(ratio).tolist(), m=f(weight).tolist())
     show("ai999x straub", r)
     return {"within": r["EPV"], "between": r["VHM"]}
@@ -87,7 +87,7 @@ of("insurance-credibility", "buhlmann_straub", "within", "between", "collective"
 # ----- reserves
 @of("actuarial-science-ai999x", "mack_chain_ladder", "std_err", "total_std_err")
 def _(triangle):
-    import actuarial_science_ai999x as a
+    from actuarial_science_ai999x import _capabilities as a
     r = a.act_mack_standard_error(T=np.nan_to_num(f(triangle)).tolist())
     show("ai999x mack", r)
     return {"std_err": f(r["se"]), "total_std_err": r["total_se"]}
@@ -297,7 +297,7 @@ def _(time, event):
 def _(time, event, X):
     from survivalgpu.coxph import coxph_numpy
     t = np.unique(f(time), return_inverse=True)[1] + 1
-    r = coxph_numpy(x=f(X), stop=t, deaths=np.asarray(event).astype(int), device="cpu")
+    r = coxph_numpy(x=f(X), start=np.zeros_like(t), stop=t, deaths=np.asarray(event).astype(int), device="cpu")
     return {"coef": np.ravel(r["coef"]), "std_err": np.ravel(r["std"])}
 
 
@@ -305,7 +305,7 @@ def _(time, event, X):
 def _(time, event):
     from survivalpredict._nonparametric import get_kaplan_meier_survival_curve as g
     t = np.unique(f(time), return_inverse=True)[1] + 1
-    s = g(np.asarray(event).astype(bool), t.astype(np.int64), int(t.max()))
+    s = g(np.asarray(event).astype(bool), t.astype(np.int64), int(t.max()), False)
     return {"survival": f(s)[np.unique(t[np.asarray(event) == 1]) - 1]}
 
 
@@ -339,7 +339,7 @@ def _(time, event, group):
 
 @of("actuarial-science-ai999x", "kaplan_meier", "survival")
 def _(time, event):
-    import actuarial_science_ai999x as a
+    from actuarial_science_ai999x import _capabilities as a
     return {"survival": [a.act_kaplan_meier(times=f(time).tolist(), events=f(event).tolist(), t=float(t))["S"] for t in deaths(time, event)]}
 
 
@@ -386,8 +386,8 @@ def _(tables):
     r = mantel_haenszel(f(tables))
     show("pystatsbio MH", [k for k in dir(r) if k[0] != "_"])
     pick = lambda *k: next(getattr(r, x) for x in k if hasattr(r, x))
-    low, high = (r.conf_int if hasattr(r, "conf_int") else (pick("ci_lower"), pick("ci_upper")))
-    return {"odds_ratio": pick("estimate", "pooled_estimate"), "ci_low": low, "ci_high": high}
+    e = r.pooled_estimate
+    return {"odds_ratio": e.estimate, "ci_low": e.ci_lower, "ci_high": e.ci_upper}
 
 
 @of("meta-analysis-calculator-cli", "random_effects", "mean", "std_err", "tau2")
@@ -433,7 +433,205 @@ def clustered(options):
     return one
 
 
-of("econometricsmodels", "ols_cluster", "coef", "std_err")(clustered({"add_intercept": False}))
+of("econometricsmodels", "ols_cluster", "coef", "std_err")(clustered({}))
+
+# ----- packages with more users
+@of("trikit", "mack_chain_ladder", "reserve", "std_err", "total_std_err")
+def _(triangle):
+    import pandas as pd
+    from trikit import totri
+    x = f(triangle)
+    n = len(x)
+    d = pd.DataFrame([{"origin": 2001 + i, "dev": j + 1, "value": x[i, j]} for i in range(n) for j in range(n) if np.isfinite(x[i, j])])
+    s = totri(d, tri_type="cum", data_format="cum", data_shape="tabular").mack_cl().summary
+    show("trikit", s.iloc[:, :8].to_string())
+    return {"reserve": f(s["reserve"])[:-1], "std_err": f(s["std_error"])[:-1], "total_std_err": s["std_error"].iloc[-1]}
+
+
+def fixed(category):
+    def one(y, X, first, second=None):
+        import pandas as pd
+        from fixedeffect.fe import fixedeffect
+        X = f(X)
+        keep = [j for j in range(X.shape[1]) if not np.all(X[:, j] == X[0, j])]
+        d = pd.DataFrame({f"x{j}": X[:, j] for j in keep})
+        d["y"], d["a"] = f(y), np.unique(np.asarray(first), return_inverse=True)[1]
+        g = ["a"]
+        if second is not None:
+            d["b"] = np.unique(np.asarray(second), return_inverse=True)[1]
+            g.append("b")
+        r = fixedeffect(data_df=d, dependent=["y"], exog_x=[f"x{j}" for j in keep], category=[], cluster=g, no_print=True).fit()
+        show("fixedeffect", (r.params.to_dict() if hasattr(r.params, "to_dict") else r.params, r.bse))
+        b, s = pd.Series(r.params), pd.Series(r.bse)
+        at = [f"x{j}" if j in keep else next(k for k in b.index if str(k).startswith("x") is False) for j in range(X.shape[1])]
+        return {"coef": f(b[at]), "std_err": f(s[at])}
+    return one
+
+
+of("FixedEffectModel", "ols_cluster", "coef", "std_err")(fixed(()))
+of("FixedEffectModel", "ols_two_way_cluster", "coef", "std_err")(fixed(()))
+
+
+@of("econtools", "ols_cluster", "coef", "std_err")
+def _(y, X, cluster):
+    import pandas as pd
+    from econtools.metrics import reg
+    X = f(X)
+    names = [f"x{j}" for j in range(X.shape[1])]
+    d = pd.DataFrame(X, columns=names)
+    d["y"], d["g"] = f(y), np.unique(np.asarray(cluster), return_inverse=True)[1]
+    r = reg(d, "y", names, vce_type="cluster", cluster="g")
+    return {"coef": f(r.beta[names]), "std_err": f(r.se[names])}
+
+
+@of("torchsurv", "kaplan_meier", "survival")
+def _(time, event):
+    import torch
+    from torchsurv.stats.kaplan_meier import KaplanMeierEstimator
+    m = KaplanMeierEstimator()
+    m(torch.tensor(np.asarray(event) == 1), torch.tensor(f(time)))
+    return {"survival": step(m.time.numpy(), m.km_est.numpy(), deaths(time, event))}
+
+
+def torch_cox(time, event, X):
+    import torch
+    from scipy.optimize import minimize
+    from torchsurv.loss.cox import neg_partial_log_likelihood as loss
+    e, t, X = torch.tensor(np.asarray(event) == 1), torch.tensor(f(time)), torch.tensor(f(X))
+    total = lambda b: loss(X @ b, e, t, ties_method="efron", reduction="sum", checks=False)
+
+    def both(b):
+        b = torch.tensor(b, requires_grad=True)
+        v = total(b)
+        v.backward()
+        return float(v), b.grad.numpy()
+
+    b = minimize(both, np.zeros(X.shape[1]), jac=True, method="BFGS", options={"gtol": 1e-9}).x
+    h = torch.autograd.functional.hessian(total, torch.tensor(b)).numpy()
+    return {"coef": b, "std_err": np.sqrt(np.diag(np.linalg.inv(h)))}
+
+
+of("torchsurv", "cox_regression", "coef", "std_err")(torch_cox)
+
+
+@of("pycox", "kaplan_meier", "survival")
+def _(time, event):
+    from pycox.utils import kaplan_meier
+    s = kaplan_meier(f(time), np.asarray(event).astype(int))
+    return {"survival": step(s.index.values, s.values, deaths(time, event))}
+
+
+@of("kaplanmeier", "logrank_test", "statistic", "p_value")
+def _(time, event, group):
+    import kaplanmeier as km
+    r = km.fit(f(time), np.asarray(event).astype(int), np.asarray(group))
+    show("kaplanmeier", {k: v for k, v in r.items() if np.ndim(v) == 0})
+    return {"statistic": r["logrank_Z"], "p_value": r["logrank_P"]}
+
+
+@of("gseapy", "benjamini_hochberg", "adjusted")
+def _(p):
+    from gseapy.stats import multiple_testing_correction
+    return {"adjusted": multiple_testing_correction(f(p), method="benjamini-hochberg")}
+
+
+@of("mne", "benjamini_hochberg", "adjusted")
+def _(p):
+    from mne.stats import fdr_correction
+    return {"adjusted": fdr_correction(f(p))[1]}
+
+
+@of("goatools", "benjamini_hochberg", "adjusted")
+def _(p):
+    from goatools.multiple_testing import Methods
+    show("goatools", [k for k in dir(Methods) if k[0] != "_"])
+    from goatools.multiple_testing import FDR  # noqa: F401
+    raise NotImplementedError("simulation")
+
+
+def survey(kind):
+    def one(y, label, size):
+        import polars as pl
+        import svy
+        y, label = f(y), np.asarray(label).astype(str)
+        d = pl.DataFrame({"y": y, "g": label})
+        if kind == "stratified":
+            size = {str(k): v for k, v in size.items()}
+            n = {k: int((label == k).sum()) for k in set(label)}
+            d = d.with_columns(pl.Series("w", [size[k] / n[k] for k in label]), pl.Series("N", [float(size[k]) for k in label]))
+            design = svy.Design(stratum="g", wgt="w", pop_size="N")
+        else:
+            d = d.with_columns(pl.lit(1.0 * size / len(set(label))).alias("w"), pl.lit(float(size)).alias("N"))
+            design = svy.Design(psu="g", wgt="w", pop_size="N")
+        r = svy.Sample(d, design).estimation.mean("y")
+        show("svy", r)
+        e = r.estimates[0] if hasattr(r, "estimates") else r
+        show("svy one", [k for k in dir(e) if k[0] != "_"])
+        return {"mean": getattr(e, "est", None), "std_err": getattr(e, "se", None)}
+    return one
+
+
+of("svy", "stratified_mean", "mean", "std_err")(survey("stratified"))
+of("svy", "cluster_mean", "mean", "std_err")(survey("cluster"))
+
+
+# ----- packages of npm, through bridge.mjs
+class Node:
+    here = None
+
+    def __init__(self, package):
+        import subprocess
+        self.p = subprocess.Popen(["node", f"{Node.here}/bridge.mjs", package], stdin=-1, stdout=-1, text=True, encoding="utf-8", cwd=Node.here)
+
+    def __call__(self, method, *arguments):
+        self.p.stdin.write(json.dumps({"method": method, "args": arguments}, default=lambda a: np.asarray(a).tolist()) + "\n")
+        self.p.stdin.flush()
+        out = json.loads(self.p.stdout.readline() or '{"failed": "the bridge closed"}')
+        if out.get("failed"):
+            raise RuntimeError(out["failed"])
+        return out
+
+
+NODE = {}
+
+
+def npm(package, method, *only):
+    def one(*arguments):
+        if package not in NODE:
+            NODE[package] = Node(package)
+        arguments = [np.asarray(a).tolist() if not isinstance(a, dict) else a for a in arguments]
+        if method == "logrank_test":
+            arguments[2] = np.unique(np.asarray(arguments[2]), return_inverse=True)[1].tolist()
+        r = NODE[package](method, *arguments)
+        if "raw" in r:
+            show(f"{package} {method}", r.pop("raw"))
+        if method == "kaplan_meier":
+            at = deaths(*arguments)
+            r = {k: step(r["time"], r[k], at, 1.0 if k == "survival" else 0.0) for k in r if k != "time"}
+        return r
+    of("npm:" + package, method, *only)(one)
+
+
+for package, method, *only in (
+    ("@numero-uno-jpn/rstats", "kaplan_meier", "survival", "std_err"), ("@numero-uno-jpn/rstats", "logrank_test", "statistic", "p_value"),
+    ("@numero-uno-jpn/rstats", "cox_regression", "coef", "std_err"), ("@numero-uno-jpn/rstats", "icc_agreement", "single", "average"),
+    ("@numero-uno-jpn/rstats", "random_effects", "mean", "std_err", "tau2"), ("@numero-uno-jpn/rstats", "benjamini_hochberg", "adjusted"),
+    ("@numero-uno-jpn/rstats", "mantel_haenszel", "odds_ratio", "log_std_err"),
+    ("@statlab/core", "logrank_test", "statistic", "p_value"), ("@statlab/core", "cox_regression", "coef", "std_err"),
+    ("@statlab/core", "icc_agreement", "single"), ("@statlab/core", "random_effects", "mean", "std_err", "tau2"),
+    ("statcore", "kaplan_meier", "survival", "std_err"), ("statcore", "logrank_test", "statistic", "p_value"), ("statcore", "benjamini_hochberg", "adjusted"),
+    ("klar-charts", "kaplan_meier", "survival"), ("klar-charts", "logrank_test", "statistic", "p_value"), ("klar-charts", "benjamini_hochberg", "adjusted"),
+    ("klar-charts", "random_effects", "mean"),
+    ("@mark1russell7/rigor-statistics", "kaplan_meier", "survival", "std_err"),
+    ("@fullstax/kaplan-meier-estimator", "kaplan_meier", "survival"),
+    ("kaplan-meier", "kaplan_meier", "survival"), ("kaplan-meier", "logrank_test", "statistic", "p_value"),
+    ("@tpmjs/tools-multiple-testing-adjust", "benjamini_hochberg", "adjusted"),
+    ("dsh-meta-analysis", "random_effects", "mean", "std_err", "tau2"),
+    ("@danielsimonjr/mathts-statistics", "logrank_test", "statistic", "p_value"), ("@danielsimonjr/mathts-statistics", "cox_regression", "coef", "std_err"),
+    ("@stdlib/stats-padjust", "benjamini_hochberg", "adjusted"),
+):
+    npm(package, method, *only)
+
 SHOWN = set()
 
 
@@ -445,7 +643,11 @@ def show(name, what):
 
 def main(package):
     import importlib.metadata as md
-    version = md.version(package)
+    if package.startswith("npm:"):
+        Node.here = sys.argv[2]
+        version = json.load(open(f"{Node.here}/node_modules/{package[4:]}/package.json", encoding="utf-8"))["version"]
+    else:
+        version = md.version(package)
     for method, function, only in TODO[package]:
         entry, ours, out = ENTRIES[method], load(method), {"package": package, "version": version, "method": method, "only": only}
         try:

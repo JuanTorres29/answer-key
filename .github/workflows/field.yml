@@ -7,27 +7,18 @@ permissions:
 jobs:
   field:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with: {persist-credentials: false}
-      - name: Run each package in its own environment
-        run: |
-          pipx install uv >/dev/null
-          uv venv -q --python 3.12 /tmp/base && VIRTUAL_ENV=/tmp/base uv pip install -q numpy scipy pandas
-          for p in $(/tmp/base/bin/python field/field.py --list); do
-            uv venv -q --python 3.12 "/tmp/envs/$p"
-            if VIRTUAL_ENV="/tmp/envs/$p" uv pip install -q --only-binary :all: "$p" numpy scipy pandas pyarrow polars 2>/tmp/install.err; then
-              echo "=== $p" >> /tmp/notes.txt
-              timeout 600 "/tmp/envs/$p/bin/python" field/field.py "$p" >> /tmp/results.jsonl 2>> /tmp/notes.txt || echo "{\"package\": \"$p\", \"error\": \"did not finish\"}" >> /tmp/results.jsonl
-            else
-              echo "{\"package\": \"$p\", \"error\": \"did not install\"}" >> /tmp/results.jsonl; { echo "=== $p"; tail -5 /tmp/install.err; } >> /tmp/notes.txt
-            fi
-            echo "$p: done"; rm -rf "/tmp/envs/$p"
-          done
+      - uses: actions/setup-node@v6
+        with: {node-version: 24}
+      - run: pipx install uv >/dev/null && bash field/run.sh $(cat field/only.txt 2>/dev/null)
       # What is not confirmed yet is not for others to read
       - name: Keep the results
+        if: always()
         env: {KEY: "${{ secrets.FIELD_KEY }}"}
         run: tar cz -C /tmp results.jsonl notes.txt | openssl enc -aes-256-cbc -pbkdf2 -pass env:KEY -out results.enc
       - uses: actions/upload-artifact@v7
+        if: always()
         with: {name: results, path: results.enc, retention-days: 7}
