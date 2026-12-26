@@ -109,7 +109,7 @@ calls <- list(
   list("epiDisplay", "mantel_haenszel", function(a) {
     m <- aperm(a$tables, c(2, 3, 1)); dimnames(m) <- list(r = 1:2, c = 1:2, s = seq_len(dim(m)[3]))
     s <- utils::capture.output(print(epiDisplay::mhor(mhtable = m, graph = FALSE))); v <- s[grep("M-H", s)][1]
-    list(odds_ratio = as.numeric(regmatches(v, gregexpr("[0-9]+\.?[0-9]*", v))[[1]])[1])
+    list(odds_ratio = as.numeric(regmatches(v, gregexpr("[0-9]+[.]?[0-9]*", v))[[1]])[1])
   }),
   list("FDRestimation", "benjamini_hochberg", function(a) list(adjusted = FDRestimation::p.fdr(pvalues = a$p, adjust.method = "BH")$`Results Matrix`[, "Adjusted p-values"])),
   list("sgof", "benjamini_hochberg", function(a) { s <- sgof::BH(a$p); list(adjusted = s$Adjusted.pvalues[rank(a$p, ties.method = "first")]) }),

@@ -1,6 +1,6 @@
 // Two results of the field test, looked at closely: node detail.mjs, with both packages installed next to it.
 import { compute } from '@fullstax/kaplan-meier-estimator'
-import { icc } from '@statlab/core'
+import { icc } from '@statlab/core/methods/multivariate'
 
 // Freireich and others (1963), the group with 6-MP: weeks to relapse, and 0 when the patient left without one
 const weeks = [6, 6, 6, 6, 7, 9, 10, 10, 11, 13, 16, 17, 19, 20, 22, 23, 25, 32, 32, 34, 35]

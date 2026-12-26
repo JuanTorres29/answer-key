@@ -48,3 +48,19 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: others, path: results.enc, retention-days: 7}
+  wild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {KEY: "${{ secrets.FIELD_KEY }}"}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in field/wild.enc | tar xz -C /tmp
+      - run: bash field/wild.sh
+      - name: Keep the results
+        if: always()
+        env: {KEY: "${{ secrets.FIELD_KEY }}"}
+        run: tar cz -C /tmp out err | openssl enc -aes-256-cbc -pbkdf2 -pass env:KEY -out results.enc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: wild, path: results.enc, retention-days: 7}
