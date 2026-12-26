@@ -10,9 +10,10 @@ for p in $list; do
     more=/tmp/npm/$n; mkdir -p $more; cp field/bridge.mjs $more/; echo '{"type":"module","private":true}' > $more/package.json
     (cd $more && npm install --ignore-scripts --no-audit --no-fund --silent "${p#npm:}") >> /tmp/notes.txt 2>&1; ok=$?
   else
-    uv venv -q --python "$([[ $p == trikit || $p == econtools || $p == FixedEffectModel || $p == kaplanmeier ]] && echo 3.10 || echo 3.12)" /tmp/envs/$n
-    old=; [[ $p == trikit || $p == econtools || $p == FixedEffectModel ]] && old='numpy<2 pandas<2'
-    torch=; [[ $p == torchsurv || $p == pycox || $p == survivalgpu ]] && torch='--extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match'
+    uv venv -q --python "$([[ $p == trikit || $p == econtools || $p == FixedEffectModel || $p == kaplanmeier ]] && echo 3.11 || echo 3.12)" /tmp/envs/$n
+    old=; [[ $p == trikit || $p == econtools || $p == FixedEffectModel ]] && old='numpy<2 pandas<2 matplotlib'
+    torch=; [[ $p == torchsurv || $p == pycox || $p == survivalgpu ]] && torch='torch<2.9 --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match'
+    [[ $p == svy ]] && torch=rdata
     VIRTUAL_ENV=/tmp/envs/$n uv pip install -q $torch --only-binary :all: "$p" ${old:-numpy pandas pyarrow polars} scipy 2>> /tmp/notes.txt; ok=$?
     python=/tmp/envs/$n/bin/python
   fi

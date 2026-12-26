@@ -5,8 +5,8 @@ on:
 permissions:
   contents: read
 jobs:
-  field:
-    runs-on: ubuntu-latest
+  python:
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
@@ -22,3 +22,27 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: results, path: results.enc, retention-days: 7}
+  others:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - uses: r-lib/actions/setup-r@v2
+        with: {use-public-rspm: true}
+      - uses: julia-actions/setup-julia@v2
+        with: {version: "1"}
+      - run: |
+          pip install -q numpy scipy --break-system-packages; mkdir -p /tmp/o; cd /tmp/o; at=$GITHUB_WORKSPACE
+          (cd $at && python3 field/data.py write /tmp/o/inputs.json)
+          Rscript -e 'w <- c("jsonlite", unique(regmatches(x <- paste(readLines("'$at'/field/more.R"), collapse = "\n"), gregexpr("(?<=  list\\(\")[A-Za-z]+", x, perl = TRUE))[[1]])); for (p in w) try(install.packages(p, quiet = TRUE))' > r.txt 2>&1
+          Rscript $at/field/more.R inputs.json r.json >> r.txt 2>&1 || true
+          julia $at/field/more.jl inputs.json jl.json > jl.txt 2>&1 || true
+          cd $at; for f in r jl; do [ -f /tmp/o/$f.json ] && python3 field/data.py compare /tmp/o/inputs.json /tmp/o/$f.json >> /tmp/o/results.jsonl 2>> /tmp/o/compare.txt || true; done; wc -l /tmp/o/results.jsonl
+      - name: Keep the results
+        if: always()
+        env: {KEY: "${{ secrets.FIELD_KEY }}"}
+        run: tar cz -C /tmp o | openssl enc -aes-256-cbc -pbkdf2 -pass env:KEY -out results.enc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: others, path: results.enc, retention-days: 7}

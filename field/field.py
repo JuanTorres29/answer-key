@@ -56,8 +56,8 @@ def _(ratio, weight):
 
 @of("actuarial-science-ai999x", "buhlmann_straub", "within", "between")
 def _(ratio, weight):
-    from actuarial_science_ai999x import _capabilities as a
-    r = a.act_buhlmann_straub(X=f(ratio).tolist(), m=f(weight).tolist())
+    import actuarial_science_ai999x as a
+    r = answer(a.solve("act_buhlmann_straub", {"X": f(ratio).tolist(), "m": f(weight).tolist()}))
     show("ai999x straub", r)
     return {"within": r["EPV"], "between": r["VHM"]}
 
@@ -87,8 +87,8 @@ of("insurance-credibility", "buhlmann_straub", "within", "between", "collective"
 # ----- reserves
 @of("actuarial-science-ai999x", "mack_chain_ladder", "std_err", "total_std_err")
 def _(triangle):
-    from actuarial_science_ai999x import _capabilities as a
-    r = a.act_mack_standard_error(T=np.nan_to_num(f(triangle)).tolist())
+    import actuarial_science_ai999x as a
+    r = answer(a.solve("act_mack_standard_error", {"T": np.nan_to_num(f(triangle)).tolist()}))
     show("ai999x mack", r)
     return {"std_err": f(r["se"]), "total_std_err": r["total_se"]}
 
@@ -339,8 +339,8 @@ def _(time, event, group):
 
 @of("actuarial-science-ai999x", "kaplan_meier", "survival")
 def _(time, event):
-    from actuarial_science_ai999x import _capabilities as a
-    return {"survival": [a.act_kaplan_meier(times=f(time).tolist(), events=f(event).tolist(), t=float(t))["S"] for t in deaths(time, event)]}
+    import actuarial_science_ai999x as a
+    return {"survival": [answer(a.solve("act_kaplan_meier", {"times": f(time).tolist(), "events": f(event).tolist(), "t": float(t)}))["S"] for t in deaths(time, event)]}
 
 
 # ----- pooled studies
@@ -425,9 +425,9 @@ def clustered(options):
         import polars as pl
         from econometricsmodels import OLS, OLSOptions
         X = f(X)
-        names = [f"x{i}" for i in range(X.shape[1])]
-        d = pl.DataFrame({"y": f(y), "g": np.unique(np.asarray(cluster), return_inverse=True)[1], **{n: X[:, i] for i, n in enumerate(names)}})
-        r = OLS(d, y="y", x=names, options=OLSOptions(cov_type="cluster", cluster="g", **options)).fit()
+        names = ["const" if np.ptp(X[:, i]) == 0 else f"x{i}" for i in range(X.shape[1])]
+        d = pl.DataFrame({"y": f(y), "g": np.unique(np.asarray(cluster), return_inverse=True)[1], **{n: X[:, i] for i, n in enumerate(names) if n != "const"}})
+        r = OLS(d, y="y", x=[n for n in names if n != "const"], options=OLSOptions(cov_type="cluster", cluster="g", **options)).fit()
         show("econometricsmodels", r.params)
         return {"coef": [r.params[n] for n in names], "std_err": [r.std_errors[n] for n in names]}
     return one
@@ -532,7 +532,7 @@ def _(time, event, group):
 @of("gseapy", "benjamini_hochberg", "adjusted")
 def _(p):
     from gseapy.stats import multiple_testing_correction
-    return {"adjusted": multiple_testing_correction(f(p), method="benjamini-hochberg")}
+    return {"adjusted": multiple_testing_correction(f(p), method="benjamini-hochberg")[0]}
 
 
 @of("mne", "benjamini_hochberg", "adjusted")
@@ -605,6 +605,7 @@ def npm(package, method, *only):
         r = NODE[package](method, *arguments)
         if "raw" in r:
             show(f"{package} {method}", r.pop("raw"))
+        r = {k: np.array(v, dtype=float) if isinstance(v, list) else v for k, v in r.items()}
         if method == "kaplan_meier":
             at = deaths(*arguments)
             r = {k: step(r["time"], r[k], at, 1.0 if k == "survival" else 0.0) for k in r if k != "time"}
@@ -633,6 +634,15 @@ for package, method, *only in (
     npm(package, method, *only)
 
 SHOWN = set()
+
+
+def answer(r):
+    show("answer", (type(r).__name__, [k for k in dir(r) if k[0] != "_"], r))
+    for k in ("value", "result", "values", "outputs", "answer"):
+        v = getattr(r, k, None)
+        if isinstance(v, dict):
+            return v
+    return dict(r)
 
 
 def show(name, what):

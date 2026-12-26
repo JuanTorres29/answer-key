@@ -2,7 +2,8 @@
 import { createInterface } from 'node:readline'
 
 const name = process.argv[2]
-const got = await import(name)
+const from = { '@statlab/core': ['/methods/survival', '/methods/multivariate'], 'kaplan-meier': ['/dist/index.js'] }[name] ?? ['']
+const got = Object.assign({}, ...(await Promise.all(from.map((path) => import(name + path)))))
 const lib = { ...(got.default ?? {}), ...got }
 const subjects = (time, event, group) => time.map((t, i) => ({ time: t, event: event[i] === 1, ...(group && { group: String(group[i]) }) }))
 const arms = (time, event, group) => [...new Set(group)].sort().map((g) => subjects(time, event).filter((_, i) => group[i] === g))
@@ -10,17 +11,17 @@ const log = (tables) => tables.map(([[a, b], [c, d]]) => [a, b, c, d])
 
 const packages = {
   '@numero-uno-jpn/rstats': {
-    kaplan_meier: (t, e) => { const r = lib.survfit(t, e); return { time: r.time, survival: r.surv, std_err: r.stdErr.map((s, i) => (r.logse ? s * r.surv[i] : s)) } },
+    kaplan_meier: (t, e) => { const r = lib.survfit(t, e); return { time: r.time, survival: r.surv, std_err: r.stdErr } },
     logrank_test: (t, e, g) => { const r = lib.survdiff(t, e, g); return { statistic: r.chisq, p_value: r.pvalue } },
     cox_regression: (t, e, X) => { const r = lib.coxph(t, e, X); return { coef: r.coefficients, std_err: r.var.map((v, i) => Math.sqrt(v[i])) } },
     icc_agreement: (x) => { const r = lib.ICC(x, { lmer: false }).results; const of = (k) => r.find((q) => q.type === k).ICC; return { single: of('ICC2'), average: of('ICC2k') } },
-    random_effects: (y, v) => { const r = lib.rma(y, v, { method: 'DL' }); return { mean: [r.beta].flat(3)[0], std_err: [r.se].flat()[0], tau2: r.tau2 } },
+    random_effects: (y, v) => { const r = lib.rma(y, v, { method: 'DL' }); return { mean: Object.values(r.beta).flat(3).filter((v) => typeof v === 'number')[0] ?? r.beta.data[0], raw: r.beta, std_err: [r.se].flat()[0], tau2: r.tau2 } },
     benjamini_hochberg: (p) => ({ adjusted: lib.pAdjust(p, { method: 'BH' }) }),
     mantel_haenszel: (T) => { const s = log(T); const col = (k) => s.map((q) => q[k]); const r = lib.rmaMh({ ai: col(0), bi: col(1), ci: col(2), di: col(3), measure: 'OR' }); return { odds_ratio: Math.exp(r.beta), log_std_err: r.se } },
   },
   '@statlab/core': {
     logrank_test: (t, e, g) => { const a = arms(t, e, g).map((s) => s.map((o) => ({ ...o, event: +o.event }))); const r = lib.logRankTest(...a); return { statistic: r.chi2, p_value: r.p } },
-    cox_regression: (t, e, X) => { const names = X[0].map((_, j) => 'x' + j); const r = lib.coxPH(X.map((row, i) => ({ time: t[i], event: e[i], ...Object.fromEntries(row.map((v, j) => ['x' + j, v])) })), names); return { raw: r } },
+    cox_regression: (t, e, X) => { const names = X[0].map((_, j) => 'x' + j); const r = lib.coxPH(X.map((row, i) => ({ time: t[i], event: e[i], ...Object.fromEntries(row.map((v, j) => ['x' + j, v])) })), names).coefficients; return { coef: r.map((q) => q.beta), std_err: r.map((q) => q.se) } },
     icc_agreement: (x) => { const r = lib.icc(x); return { single: r.icc21, raw: r } },
     random_effects: (y, v) => { const r = lib.metaAnalysis(y.map((d, i) => ({ d, se: Math.sqrt(v[i]) }))); return { mean: r.dRE, std_err: r.seRE, tau2: r.tau2 } },
   },
