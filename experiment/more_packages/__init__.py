@@ -19,8 +19,8 @@ How they were chosen, on 25 December 2026:
 - npm: what 26 searches found, with 60 results each, if it does the calculation itself.
 - CRAN and Julia: the ones that I know or that their catalogs list for these methods. No program
   chose them, so another person would have a somewhat different list.
-- Four more, for one line. nipype had it, and I looked for others with the same one: nltools, rapidtide
-  and WORC.
+- Four more for one line. Several functions of `experiment/by_hand/` had the same mistake, and I
+  looked for the packages that had it too: nipype, nltools, rapidtide and WORC.
 
 Eight could not be installed, or I did not know how to call them: pycox, kaplan-meier (npm), survMisc,
 rel, altmeta, epiR, maxcombo and TeachingSampling. They are not in the table.

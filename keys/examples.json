@@ -720,7 +720,7 @@
      },
      {
       "name": "The error of Hartung and Knapp, from how far the studies fall from the average",
-      "who": "PyMARE does it, unless told otherwise. It goes with any variance between studies, and here with that of this key: `test = \"knha\"` in metafor, `se(khartung)` in Stata, and `sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, with one degree of freedom fewer than studies.",
+      "who": "PyMARE does it, unless told otherwise. It goes with any variance between studies, and here with that of this key: `test = \"knha\"` in metafor, `se(khartung)` in Stata, and `sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, with one degree of freedom less than the number of studies.",
       "gives": {
        "mean": [
         0.3582294

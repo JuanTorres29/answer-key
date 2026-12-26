@@ -535,7 +535,7 @@ CONVENTIONS = {
             "PyMARE does it, unless told otherwise. It goes with any variance between studies, and "
             "here with that of this key: `test = \"knha\"` in metafor, `se(khartung)` in Stata, and "
             "`sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, "
-            "with one degree of freedom fewer than studies.",
+            "with one degree of freedom less than the number of studies.",
             _meta_hartung_knapp, apart=True,
         ),
     ],

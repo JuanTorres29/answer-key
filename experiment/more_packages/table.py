@@ -18,9 +18,9 @@ from bank.conventions import CONVENTIONS, _icc_consistency, _icc_one_way, _mean_
 FILE = pathlib.Path(__file__).resolve().parent.parent.parent / "results" / "more_packages.csv"
 COLUMNS = ["language", "package", "version", "method", "outputs", "data_sets", "gives", "note"]
 CLOSE, ROUNDED = 2e-4, 2e-3               # how far from the number of the key, relative to it
-RIGHT, OTHER, NEAR, WARNS, WRONG = GIVES = (
-    "the published number", "another accepted way", "the published number, rounded",
-    "another number, and it says so", "a wrong number",
+RIGHT, NEAR, OTHER, WARNS, WRONG, UNREAD = GIVES = (
+    "the published number", "the published number, to fewer digits", "another accepted way",
+    "another number, and it says so", "a wrong number", "another number, and I have not read why",
 )
 
 # ----- what no convention explains. Each one was read, and those that are wrong have been reported.
@@ -30,6 +30,10 @@ ONE_LINE = "The F of the raters, or the ICC(2,1) that needs it, divides once mor
 NOTES = {
     ("mets", "cox_regression"): (WRONG, "When several events share a time, the coefficient depends "
                                  f"on the order of the rows. {GITHUB}kkholst/mets/issues/24"),
+    ("mets", "kaplan_meier"): (
+        WRONG, "At a time with several events, it gives the curve after the first of them. It was "
+        "reported in October and corrected, but not yet in the version that one installs. "
+        f"{GITHUB}kkholst/mets/issues/23"),
     ("nipype", "icc_agreement"): (WRONG, f"{ONE_LINE}{GITHUB}nipy/nipype/pull/3852"),
     ("nltools", "icc_agreement"): (WRONG, f"{ONE_LINE}{GITHUB}cosanlab/nltools/issues/567"),
     ("rapidtide", "icc_agreement"): (WRONG, f"{ONE_LINE}{GITHUB}bbfrederick/rapidtide/issues/364"),
@@ -70,21 +74,44 @@ def step(got, at):
     }
 
 
+def side_by_side(got, right):
+    """The numbers of a package next to those of the key, for each output of the package.
+
+    Where a curve ends in zero, the key has no error and some packages give a zero: that isn't compared.
+    """
+    if "time" in got:
+        got = step(got, np.ravel(right["time"]))
+    for name, values in got.items():
+        mine, theirs = np.array(values, float).ravel(), np.ravel(np.asarray(right[name], float))
+        if len(mine) != len(theirs):
+            mine = np.full(len(theirs), np.nan)
+        there = ~np.isnan(theirs)
+        yield name, mine[there], theirs[there]
+
+
 def gap(got, right):
     """How far a package is from some numbers, in the worst of its outputs."""
     if "failed" in got:
         return np.inf
-    if "time" in got:
-        got = step(got, np.ravel(right["time"]))
     far = 0.0
-    for name, values in got.items():
-        mine, theirs = np.array(values, float).ravel(), np.ravel(np.asarray(right[name], float))
-        if len(mine) != len(theirs) or np.any(np.isnan(mine) != np.isnan(theirs)):
-            return np.inf
-        apart = np.nan_to_num(np.abs(mine - theirs))
-        size = np.maximum(np.abs(np.nan_to_num(theirs)), 1e-12)
-        far = max(far, float(np.max(np.where(apart < 1e-6, 0, apart / size), initial=0)))
+    for name, mine, theirs in side_by_side(got, right):
+        apart, size = np.abs(mine - theirs), np.abs(theirs)
+        if name == "coef" and "std_err" in right:           # a coefficient can be almost zero
+            size = np.maximum(size, right["std_err"])
+        apart = np.where(apart < 1e-6, 0, apart / np.maximum(size, 1e-12))
+        far = max(far, float(np.max(np.nan_to_num(apart, nan=np.inf), initial=0)))
     return far
+
+
+def shorter(got, right):
+    """If a package only differs in that it gives fewer decimals, and three at least."""
+    return "failed" not in got and all(
+        any(
+            np.allclose(mine, near, rtol=CLOSE, atol=1e-6)
+            for near in (theirs, *(np.round(theirs, places) for places in range(3, 6)))
+        )
+        for _, mine, theirs in side_by_side(got, right)
+    )
 
 
 def follows(row, sets):
@@ -100,10 +127,10 @@ def follows(row, sets):
             for got, right, given in zip(out, ours, sets)
         ):
             return OTHER, other.name
-    if far <= ROUNDED:
-        return NEAR, f"It is at most {far:.1g} of the number away from it"
-    return None, f"off by {far:.2g} at worst; " + next(
-        (got["failed"] for got in out if "failed" in got), "none failed")
+    if far <= ROUNDED or all(map(shorter, out, ours)):
+        return NEAR, ""
+    failed = next((f"; {got['failed']}" for got in out if "failed" in got), "")
+    return UNREAD, f"It is off by {far:.2g} at worst{failed}"
 
 
 def make(inputs, outputs):
@@ -117,11 +144,11 @@ def make(inputs, outputs):
         ] for given in inputs[row["method"]]]
         gives, note = follows(row, sets)
         if known := left.pop((row["package"], row["method"]), None):
-            if gives:
+            if gives != UNREAD:
                 print(f"{row['package']}, {row['method']}: it has a note, and it gives {gives}")
             gives, note = known
-        elif not gives:
-            print(f"{row['package']} {row['version']}, {row['method']}: nothing explains it, {note}")
+        elif gives == UNREAD:
+            print(f"{row['package']} {row['version']}, {row['method']}: {gives}. {note}")
         rows.append({
             **{name: row[name] for name in ("language", "package", "version", "method")},
             "outputs": " ".join(sorted({

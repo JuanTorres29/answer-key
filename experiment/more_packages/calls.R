@@ -16,6 +16,9 @@ calls <- list(
     s <- prodlim::prodlim(prodlim::Hist(time, event) ~ 1, data = follow(a))
     list(time = s$time, survival = s$surv, std_err = s$se.surv)
   }),
+  list("mets", "kaplan_meier", function(a) {
+    s <- mets::km(Surv(time, event) ~ 1, data = follow(a)); list(time = s$times, survival = s$surv)
+  }),
   list("nphRCT", "logrank_test", function(a) {
     s <- nphRCT::wlrt(Surv(time, event) ~ group, data = follow(a, group = factor(a$group)), method = "lr")
     list(statistic = s$z^2)

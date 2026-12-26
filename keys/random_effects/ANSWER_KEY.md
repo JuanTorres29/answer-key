@@ -25,7 +25,7 @@ Others are accepted too, and give other numbers. Say which one you follow, and t
 
 1. **Restricted maximum likelihood for the variance between studies.** metafor in R and `meta` in Stata do it, unless told otherwise. On example 1 it gives `mean` 0.3603854; `std_err` 0.1008428; `tau2` 0.03210686.
 2. **The variance between studies of Paule and Mandel.** statsmodels does it, unless told otherwise. On example 1 it gives `mean` 0.3659704; `std_err` 0.09224128; `tau2` 0.02271291.
-3. **The error of Hartung and Knapp, from how far the studies fall from the average.** PyMARE does it, unless told otherwise. It goes with any variance between studies, and here with that of this key: `test = "knha"` in metafor, `se(khartung)` in Stata, and `sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, with one degree of freedom fewer than studies. On example 1 it gives `std_err` 0.09021428.
+3. **The error of Hartung and Knapp, from how far the studies fall from the average.** PyMARE does it, unless told otherwise. It goes with any variance between studies, and here with that of this key: `test = "knha"` in metafor, `se(khartung)` in Stata, and `sd_eff_w_re_hksj` in what statsmodels returns. Its interval takes the t distribution, with one degree of freedom less than the number of studies. On example 1 it gives `std_err` 0.09021428.
 
 ### What to write in each program
 

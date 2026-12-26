@@ -90,7 +90,7 @@ def test_each_one_can_be_asked_for(method):
 
 def test_hartung_and_knapp_as_in_statsmodels():
     example, convention = ENTRIES["random_effects"].examples[0], CONVENTIONS["random_effects"][2]
-    pooled = combine_effects(*example.arguments(), method_re="dl")
+    pooled = combine_effects(*map(np.array, example.arguments()), method_re="dl")
     assert np.isclose(gives("random_effects", convention)["std_err"], pooled.sd_eff_w_re_hksj)
 
 
