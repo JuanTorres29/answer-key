@@ -108,6 +108,35 @@ worked example, and the one of [polars-statistics](https://github.com/DataZooDE/
 six patients and four judges of Shrout and Fleiss. Both examples are here, and any of the other skills can
 take one from [keys/](keys).
 
+## How often is it wrong in public code?
+
+All that is about assistants. To see what people keep, on 25 December 2026 I looked on GitHub for Python
+functions that do eight of these methods, by their name. Of 2,969 different ones, 490 ask a package for the
+calculation and 340 need something else that is not in their file. The other 2,139 do it by hand. I ran each
+one alone on a published example, or on made-up data for clustered errors, and I read every one that did not
+give the right number.
+
+| | In a file changed in 2026 | In one that nobody has changed since before |
+| --- | ---: | ---: |
+| Benjamini-Hochberg | 13 wrong of 409 | 15 wrong of 56 |
+| Intraclass correlation | 15 of 386 | 7 of 20 |
+| Kaplan-Meier | 4 of 190 | 3 of 11 |
+| The other five | 10 of 519 | 3 of 16 |
+| All | 42 of 1,504 (2.8%) | 28 of 103 (27%) |
+
+- **Of the old ones, one in four is wrong.** The date does not say who wrote each function, or with what
+  help. I compared the dates after counting, and not because I had planned to.
+- **The usual mistake is a step that is missing.** Of the 30 wrong ones of Benjamini-Hochberg, 18 leave
+  out the step that keeps the adjusted p-values in order, or take it from the wrong end.
+- **The right ones do not all give the same number.** Of 175 for clustered errors, 75 correct for a small
+  number of clusters as Stata does, 53 in a simpler way, and 25 do not correct. On the same regression, the
+  error goes from 0.163 to 0.174. In 66, no name, comment or docstring says which one it is.
+
+There are 1,630 in that count, with the 23 that have no date. Another 77 turned out to be something else,
+and my program could not call 432, because they want the data in a shape of their own. I read 40 of those,
+picked at random: 32 are the method, and two of them give a wrong number. The table has a row for each
+function and no names ([results](results/by_hand.csv), [how](experiment/by_hand/__init__.py)).
+
 ## One data set, four answers
 
 In 1972, David Cox presented the regression that carries his name with a trial on leukemia. Fitted
@@ -253,8 +282,9 @@ requests about programs came later, and the protocol says when and why. Every ex
 
 ## What it can't say
 
-- How often research code is wrong. These are counts from 16 methods and two assistants of the same
-  company.
+- How often published research is wrong. The functions of GitHub come from a search by name, four in five
+  are in projects started in 2026, and each one was tried on one or two examples.
+- How other assistants do. The study has two, of the same company.
 - How it goes with everyday methods. Four of the 16 were added because they are harder or less common,
   after a trial in which the other twelve went mostly well, and ten of the 21 misses are in those four.
 - That the assistants would keep quiet with more room. In the first part they had one sentence for the
@@ -277,6 +307,7 @@ python -m bank.page --run         # the R and the Python that the exam gives awa
 python -m bank.sheets --run       # and those that are only on the sheets
 python -m experiment.score        # judges the exchanges in runs/
 python -m experiment.summary      # the tables and the figure
+python -m experiment.by_hand.table   # what the functions of GitHub gave
 ```
 
 The first three take a minute and run on every change. The packages of R and Python have their own
@@ -294,7 +325,7 @@ the assistants: `python -m experiment.run --help`.
 | [methods/](methods) | One function per method, which gives every number in its key |
 | [r/](r) | The keys from R, and what ten of its packages give by default |
 | [docs/](docs) | [The page](https://juantorres29.github.io/answer-key/), with the exam and a sheet for each question |
-| [experiment/](experiment) | The study: requests, planted mistakes, judge |
+| [experiment/](experiment) | The study: requests, planted mistakes, judge, and the functions of GitHub |
 | [runs/](runs), [results/](results) | Every exchange, and what was counted |
 | [CANDIDATES.md](CANDIDATES.md) | Fifty-two methods that could come next, each with a number its source prints |
 
