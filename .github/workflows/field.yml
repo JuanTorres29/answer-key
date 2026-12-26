@@ -49,7 +49,24 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: others, path: results.enc, retention-days: 7}
+  line:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - env: {KEY: "${{ secrets.FIELD_KEY }}"}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in field/line.enc | tar xz -C /tmp
+      - run: pipx install uv > /dev/null; bash /tmp/l/line.sh > /dev/null 2>&1; true
+      - name: Keep the results
+        if: always()
+        env: {KEY: "${{ secrets.FIELD_KEY }}"}
+        run: tar cz -C /tmp o | openssl enc -aes-256-cbc -pbkdf2 -pass env:KEY -out results.enc
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: line, path: results.enc, retention-days: 7}
   wild:
+    if: false  # nothing new to try here
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
