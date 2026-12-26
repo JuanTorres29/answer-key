@@ -123,3 +123,11 @@ regression with ties, post-stratified means, two-way clustering and the one-year
 - 25 December 2026: Qwen ran out of time with 30 of its 48 exchanges done, ten methods in the three
   ways. By the rule above a round that is not whole does not count, so it is in no table or figure. The
   exchanges are in `runs/` and what they gave is in `results/write.csv`.
+- 26 December 2026, with the pilot finished: the functions that people keep on GitHub
+  (`experiment/by_hand/`). The names to look for, the data and the numbers that count as right were
+  written before the first one ran, except six studies for random effects, which came later. The
+  program that calls the functions was corrected three times, because it did not know how to give the
+  data to many of them, and each time all of them ran again. The
+  comparison by date was not planned. It came after counting, together with the stars of the project,
+  the year when it began and whether it has instructions for an assistant. None of those three
+  separates the right ones from the wrong ones as much as the date of the last change.
