@@ -26,9 +26,6 @@ calls <- list(
     d <- data.frame(tte = a$time, event = a$event, stratum = "All", treatment = ifelse(a$group == min(a$group), "control", "experimental"))
     s <- simtrial::wlr(simtrial::counting_process(d, arm = "experimental"), weight = simtrial::fh(0, 0)); list(statistic = s$z^2)
   }),
-  list("maxcombo", "logrank_test", function(a) {
-    s <- maxcombo::oogetdoublemaxcombotestpvalue; stop("not used")
-  }),
   list("survMisc", "logrank_test", function(a) {
     d <- as.data.frame(a); s <- survMisc::comp(survMisc::ten(Surv(time, event) ~ group, data = d))
     r <- attr(s, "lrt"); list(statistic = r$Z[1]^2)
@@ -51,6 +48,7 @@ calls <- list(
   }),
   list("timereg", "cox_regression", function(a) {
     d <- data.frame(time = a$time, event = a$event, a$X); n <- names(d)[-(1:2)]
+    suppressPackageStartupMessages(library(timereg))
     s <- timereg::cox.aalen(as.formula(paste("Surv(time, event) ~", paste0("prop(", n, ")", collapse = "+"))), data = d, robust = 0, n.sim = 0)
     list(coef = s$gamma, std_err = sqrt(diag(as.matrix(s$var.gamma))))
   }),
@@ -105,10 +103,13 @@ calls <- list(
   }),
   list("Epi", "mantel_haenszel", function(a) {
     T <- a$tables; k <- dim(T)[1]
-    s <- Epi::mh(cases = t(T[, , 1]), denom = t(T[, , 2]), compare = 1, levels = c(2, 1), by = NULL, cohort = FALSE); list(odds_ratio = s$ratio)
+    named <- function(m) { dimnames(m) <- list(row = c("a", "b"), table = as.character(seq_len(k))); m }
+    s <- Epi::mh(cases = named(t(T[, , 1])), denom = named(t(T[, , 2])), compare = "row", levels = c("b", "a"), cohort = FALSE); list(odds_ratio = c(s$ratio))
   }),
   list("epiDisplay", "mantel_haenszel", function(a) {
-    s <- epiDisplay::mhor(mhtable = aperm(a$tables, c(2, 3, 1)), graph = FALSE); list(odds_ratio = s$mh.or[1])
+    m <- aperm(a$tables, c(2, 3, 1)); dimnames(m) <- list(r = 1:2, c = 1:2, s = seq_len(dim(m)[3]))
+    s <- utils::capture.output(print(epiDisplay::mhor(mhtable = m, graph = FALSE))); v <- s[grep("M-H", s)][1]
+    list(odds_ratio = as.numeric(regmatches(v, gregexpr("[0-9]+\.?[0-9]*", v))[[1]])[1])
   }),
   list("FDRestimation", "benjamini_hochberg", function(a) list(adjusted = FDRestimation::p.fdr(pvalues = a$p, adjust.method = "BH")$`Results Matrix`[, "Adjusted p-values"])),
   list("sgof", "benjamini_hochberg", function(a) { s <- sgof::BH(a$p); list(adjusted = s$Adjusted.pvalues[rank(a$p, ties.method = "first")]) }),
@@ -127,7 +128,7 @@ calls <- list(
   }),
   list("multiwayvcov", "ols_two_way_cluster", function(a) { s <- lm(y ~ x, line(a)); from(s, coef(s), sqrt(diag(multiwayvcov::cluster.vcov(s, cbind(a$first, a$second))))) }),
   list("samplingbook", "stratified_mean", function(a) {
-    h <- names(a$stratum_size); s <- samplingbook::stratamean(y = a$y, h = a$stratum, Nh = unlist(a$stratum_size), wh = NULL, eae = FALSE)
+    s <- samplingbook::stratamean(y = a$y, h = a$stratum, Nh = as.numeric(unlist(a$stratum_size)[sort(unique(a$stratum))]))
     list(mean = s$mean, std_err = s$se)
   }),
   list("TeachingSampling", "stratified_mean", function(a) {

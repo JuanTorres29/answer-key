@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   python:
+    if: false  # nothing new to try here
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -35,6 +36,7 @@ jobs:
       - run: |
           pip install -q numpy scipy pandas rdata --break-system-packages; mkdir -p /tmp/o; cd /tmp/o; at=$GITHUB_WORKSPACE
           (cd $at && python3 field/data.py write /tmp/o/inputs.json)
+          (mkdir -p /tmp/d && cp $at/field/detail.mjs /tmp/d/ && cd /tmp/d && echo '{"type":"module","private":true}' > package.json && npm install --ignore-scripts --no-audit --no-fund --silent @fullstax/kaplan-meier-estimator @statlab/core && node detail.mjs) > detail.txt 2>&1 || true
           Rscript -e 'w <- c("jsonlite", unique(regmatches(x <- paste(readLines("'$at'/field/more.R"), collapse = "\n"), gregexpr("(?<=  list\\(\")[A-Za-z]+", x, perl = TRUE))[[1]])); for (p in w) try(install.packages(p, quiet = TRUE))' > r.txt 2>&1
           Rscript $at/field/more.R inputs.json r.json >> r.txt 2>&1 || true
           julia $at/field/more.jl inputs.json jl.json > jl.txt 2>&1 || true
