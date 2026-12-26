@@ -49,6 +49,10 @@ NOTES = {
     ("survivalpredict", "cox_regression"): (
         WRONG, "With Efron's way, the coefficient depends on the order of the rows. Somebody had "
         f"already sent the correction. {GITHUB}pr38/survivalpredict/pull/4"),
+    ("multiwayvcov", "ols_two_way_cluster"): (
+        WRONG, "It names each pair of groups by joining the two numbers with nothing between them, so 1 "
+        "with 12 and 11 with 2 are the same pair. And if every pair exists, it takes each row as a pair of "
+        "its own, even when a pair has several. Its author knows it by email."),
     ("timereg", "cox_regression"): (WARNS, "It breaks ties at random, and prints a warning."),
 }
 

@@ -137,6 +137,37 @@ and my program could not call 432, because they want the data in a shape of thei
 picked at random: 32 are the method, and two of them give a wrong number. The table has a row for each
 function and no names ([results](results/by_hand.csv), [how](experiment/by_hand/__init__.py)).
 
+### And in the packages that one installs?
+
+The pilot has 18 packages that many people use. On 25 and 26 December 2026 I called 79 more, and most of
+them are small or new: 38 of Python, 28 of R, 10 of JavaScript and 3 of Julia. Each one got the published
+example of a method and twenty data sets made up for it, and I compared what it gave with the key.
+
+| What it gives, in the methods that I tried | Packages |
+| --- | ---: |
+| The published number | 58 |
+| In one of them, the number of another accepted way | 11 |
+| In one of them, a number that changes on each run, and it warns that it breaks the ties at random | 1 |
+| In one of them, a wrong number | 9 |
+
+These are the wrong ones. The authors of the nine know it.
+
+| | What happens | |
+| --- | --- | --- |
+| nipype, nltools, rapidtide, WORC | The same line is in the four. It divides by the number of subjects once more than it should, so the F of the raters comes out too small. In nltools and WORC that changes the correlation too: 0.59 where Shrout and Fleiss print 0.29 | [1](https://github.com/nipy/nipype/pull/3852) [2](https://github.com/cosanlab/nltools/issues/567) [3](https://github.com/bbfrederick/rapidtide/issues/364) [4](https://github.com/MStarmans91/WORC/issues/101) |
+| mets | When several events share a time, its Cox regression gives another coefficient if the same rows come in another order, and its Kaplan-Meier curve counts only the first of them. The curve is corrected, but not yet in the version that one installs | [1](https://github.com/kkholst/mets/issues/24) [2](https://github.com/kkholst/mets/issues/23) |
+| survivalpredict | The same. Somebody had already sent the correction | [correction](https://github.com/pr38/survivalpredict/pull/4) |
+| @fullstax/kaplan-meier-estimator | The curve is wrong if the times do not come in order | [report](https://github.com/fllstx/kaplan-meier-estimator/issues/5) |
+| @statlab/core | What it calls ICC(1,1) is ICC(3,1) | [report](https://github.com/mpdecker/statlab/issues/10) |
+| multiwayvcov | With two groupings, it names each pair by joining the two numbers, so firm 1 in month 12 and firm 11 in month 2 count as the same one. And if every firm is in every month, it takes each row as a pair of its own, even when a pair has several | by email |
+
+The published example does not catch two of them. @fullstax/kaplan-meier-estimator draws the printed curve,
+because the times are printed in order, and multiwayvcov gives the printed error, because in that example
+no two pairs end up with the same name. Both go wrong on the made-up data.
+
+[The table](results/more_packages.csv) has every call, and [the program](experiment/more_packages/__init__.py)
+says how I chose the packages. They are not a sample: another person would have chosen others.
+
 ## One data set, four answers
 
 In 1972, David Cox presented the regression that carries his name with a trial on leukemia. Fitted
@@ -264,6 +295,12 @@ somebody [reported it in October](https://github.com/statsmodels/statsmodels/iss
 corrected in the code, but not yet in the version that one installs. [The key](keys/random_effects/ANSWER_KEY.md)
 says what to do in the meantime.
 
+**And a package showed me a case that the key did not have.** In the data that I made up for two groupings,
+no table was complete and had several rows in each pair at the same time. That is what comes out of a survey
+with many people in every state and every year. There multiwayvcov gives a wrong error, and neither the
+printed example nor the laws could see it. Since 26 December the made-up data have that case, and a new law
+says what happens to the error if every row is entered twice.
+
 ## How the study was done
 
 The assistants wrote each function and its tests. They were asked in three ways: in a hurry, with
@@ -284,6 +321,8 @@ requests about programs came later, and the protocol says when and why. Every ex
 
 - How often published research is wrong. The functions of GitHub come from a search by name, four in five
   are in projects started in 2026, and each one was tried on one or two examples.
+- How often packages are wrong. I found the 79 by name or already knew them, and each one was tried only in
+  the methods of this key.
 - How other assistants do. The study has two, of the same company.
 - How it goes with everyday methods. Four of the 16 were added because they are harder or less common,
   after a trial in which the other twelve went mostly well, and ten of the 21 misses are in those four.
@@ -308,6 +347,7 @@ python -m bank.sheets --run       # and those that are only on the sheets
 python -m experiment.score        # judges the exchanges in runs/
 python -m experiment.summary      # the tables and the figure
 python -m experiment.by_hand.table   # what the functions of GitHub gave
+python -m experiment.more_packages.table   # and the 79 packages
 ```
 
 The first three take a minute and run on every change. The packages of R and Python have their own
@@ -325,7 +365,7 @@ the assistants: `python -m experiment.run --help`.
 | [methods/](methods) | One function per method, which gives every number in its key |
 | [r/](r) | The keys from R, and what ten of its packages give by default |
 | [docs/](docs) | [The page](https://juantorres29.github.io/answer-key/), with the exam and a sheet for each question |
-| [experiment/](experiment) | The study: requests, planted mistakes, judge, and the functions of GitHub |
+| [experiment/](experiment) | The study: requests, planted mistakes, judge, the functions of GitHub and the 79 packages |
 | [runs/](runs), [results/](results) | Every exchange, and what was counted |
 | [CANDIDATES.md](CANDIDATES.md) | Fifty-two methods that could come next, each with a number its source prints |
 

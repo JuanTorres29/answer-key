@@ -4,8 +4,6 @@ name: More packages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [more-packages]
 
 permissions:
   contents: read
