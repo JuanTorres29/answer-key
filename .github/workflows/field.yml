@@ -57,6 +57,8 @@ jobs:
         with: {persist-credentials: false}
       - env: {KEY: "${{ secrets.FIELD_KEY }}"}
         run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KEY -in field/line.enc | tar xz -C /tmp
+      - uses: r-lib/actions/setup-r@v2
+        with: {use-public-rspm: true}
       - run: pipx install uv > /dev/null; bash /tmp/l/line.sh > /dev/null 2>&1; true
       - name: Keep the results
         if: always()
