@@ -50,6 +50,7 @@ jobs:
         if: always()
         with: {name: others, path: results.enc, retention-days: 7}
   wild:
+    if: false  # nothing new to try here
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -66,7 +67,6 @@ jobs:
         if: always()
         with: {name: wild, path: results.enc, retention-days: 7}
   detail:
-    if: false  # nothing new to try here
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -75,9 +75,10 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with: {use-public-rspm: true}
       - run: |
-          mkdir -p /tmp/o; Rscript -e 'install.packages(c("mets", "remotes"), quiet = TRUE)' > /tmp/o/install.txt 2>&1
+          mkdir -p /tmp/o; Rscript -e 'install.packages("mets", quiet = TRUE)' > /tmp/o/install.txt 2>&1
           Rscript field/detail.R > /tmp/o/cran.txt 2>&1 || true
-          Rscript -e 'remotes::install_github("kkholst/mets", quiet = TRUE, upgrade = "never")' >> /tmp/o/install.txt 2>&1 || true
+          git clone -q --depth 1 https://github.com/kkholst/mets /tmp/mets && git -C /tmp/mets log -1 --format='%h %ad' >> /tmp/o/install.txt
+          R CMD INSTALL --no-docs --no-test-load /tmp/mets >> /tmp/o/install.txt 2>&1 || true
           Rscript field/detail.R > /tmp/o/dev.txt 2>&1 || true
       - name: Keep the results
         if: always()
