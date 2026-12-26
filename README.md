@@ -159,7 +159,7 @@ These are the wrong ones. The authors of the nine know it.
 | survivalpredict | The same. Somebody had already sent the correction | [correction](https://github.com/pr38/survivalpredict/pull/4) |
 | @fullstax/kaplan-meier-estimator | The curve is wrong if the times do not come in order | [report](https://github.com/fllstx/kaplan-meier-estimator/issues/5) |
 | @statlab/core | What it calls ICC(1,1) is ICC(3,1) | [report](https://github.com/mpdecker/statlab/issues/10) |
-| multiwayvcov | With two groupings, it names each pair by joining the two numbers, so firm 1 in month 12 and firm 11 in month 2 count as the same one. And if every firm is in every month, it takes each row as a pair of its own, even when a pair has several | by email |
+| multiwayvcov | With two groupings, it names each pair by joining the two numbers, so firm 1 in month 12 and firm 11 in month 2 count as the same one. And if every firm is in every month, it takes each row as a pair of its own, even when a pair has several. [sandwich](https://cran.r-project.org/package=sandwich) replaced it, and its `vcovCL()` gives the right error on the same data | by email |
 
 The published example does not catch two of them. @fullstax/kaplan-meier-estimator draws the printed curve,
 because the times are printed in order, and multiwayvcov gives the printed error, because in that example
