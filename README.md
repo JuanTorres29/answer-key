@@ -168,6 +168,11 @@ no two pairs end up with the same name. Both go wrong on the made-up data.
 [The table](results/more_packages.csv) has every call, and [the program](experiment/more_packages/__init__.py)
 says how I chose the packages. They are not a sample: another person would have chosen others.
 
+The same work led to a correction outside the packages. [CAMIS](https://psiaims.github.io/CAMIS/) is the group of
+PHUSE and PSI that compares SAS, R and Python for the pharmaceutical industry, and two of its pages had numbers
+copied from SAS that did not agree with the rest of the page. It
+[accepted the correction](https://github.com/PSIAIMS/CAMIS/pull/649) on December 30, 2026.
+
 ## One data set, four answers
 
 In 1972, David Cox presented the regression that carries his name with a trial on leukemia. Fitted
