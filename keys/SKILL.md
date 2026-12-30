@@ -5,8 +5,8 @@ description: "Published numbers, conventions and laws for 16 statistical methods
 
 # How to use an answer key
 
-A key holds what is known about a statistical method from sources that have nothing to do with the
-code under test: published numbers, the conventions on which two right programs part ways, and
+A key holds what is known about a statistical method from sources that do not depend on who wrote
+the code under test: published numbers, the conventions on which two right programs part ways, and
 laws that hold on any data. Read the key of the method before you write anything.
 
 1. **Say that there was a choice.** Say it in the answer, not only in a comment of the code, and

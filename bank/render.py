@@ -23,8 +23,9 @@ KEYS = pathlib.Path(__file__).resolve().parent.parent / "keys"
 
 HEADER = """# Answer key: {title}
 
-What is known about this method from sources that have nothing to do with the code under
-test. If the code and this key disagree, the code is wrong until someone shows otherwise.
+What is known about this method from sources that do not depend on who wrote the code under
+test. If on these examples the code gives a number that is not here, it is wrong until someone
+shows otherwise. The number of another convention is not wrong, but say which one it follows.
 """
 
 
@@ -196,8 +197,8 @@ has requests in which a good answer says that there was a choice.
 
 SKILL = """# How to use an answer key
 
-A key holds what is known about a statistical method from sources that have nothing to do with the
-code under test: published numbers, the conventions on which two right programs part ways, and
+A key holds what is known about a statistical method from sources that do not depend on who wrote
+the code under test: published numbers, the conventions on which two right programs part ways, and
 laws that hold on any data. Read the key of the method before you write anything.
 
 1. **Say that there was a choice.** Say it in the answer, not only in a comment of the code, and

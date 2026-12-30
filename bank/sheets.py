@@ -22,9 +22,6 @@ from .page import QUESTIONS, ROOT, Answer, Question, each, end, of, one_question
 DOCS = ROOT / "docs"
 SITE = "https://juantorres29.github.io/answer-key/"
 CODE = "https://github.com/JuanTorres29/answer-key"
-WHY = "https://contra.com/s/Eer3XBNF-r-sas-or-stata-give-different-results-i-find-out-why"
-WORKBOOK = ("https://contra.com/products/"
-            "E5Tn0X9M-claims-reserve-workbook-ibnr-range-and-cash-flow-in-excel")
 INDEXNOW = "6f0d2b7c4e9148a3b5d17c60e2f39a84"    # with it, Bing and others hear of a new page
 LETTERS = "ABCD"
 
@@ -425,11 +422,6 @@ SHEETS = {
             "Standard errors are those of Mack’s method, with the last variance parameter from a "
             "log-linear regression.",
         ],
-        also=("In Excel", [
-            f"<a href=\"{WORKBOOK}\">This workbook</a> does the same calculation, with Mack’s rule "
-            "and every formula in view: you type the triangle, and out come the reserve, its range "
-            "and when it will be paid. $79.",
-        ]),
     ),
     "one_year_reserve_risk": Sheet(
         name="merz-wuthrich-one-year-reserve-risk", short="One-year reserve risk",
@@ -668,7 +660,7 @@ def one_sheet(method):
   <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="{CODE}/blob/main/keys/{method}/ANSWER_KEY.md">its answer key</a>. <a href="{CODE}#use-it">One line in a test</a> compares your function with it.</p>
 
   <p class="note">The data, and one of these answers, as printed by <a href="{known["source"][1]}">{safe(known["source"][0])}</a>. {where_from(method)}If a number is wrong, <a href="{CODE}/issues/new">tell me</a>.</p>
-  <p class="note">Your two numbers are not here? <a href="{WHY}">Send them to me</a> and I find out why, in two days and for $75. Juan Torres, Bogotá.</p>
+  <p class="note">Your two numbers are not here? <a href="{CODE}/issues/new">Write them to me</a> with the data, or with where to get them. When I find the reason, it goes on this sheet. Juan Torres, Bogotá.</p>
 </article>
 
 <nav class="sheet" aria-labelledby="sheet-title">
