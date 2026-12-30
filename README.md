@@ -54,10 +54,12 @@ number was not enough.
   result still has to be confirmed. Nine passed all their tests and were called right, and all nine are of
   these. The other five of the 21 were mistakes, and in all five the assistant did say that the result was
   not confirmed.
-- **A mistake can agree with its own test.** With the full description, one function for the one-year risk of
-  insurance reserves gave 394 where the article prints 566. The simulation that was written to test it left
-  out the same term, so the two agreed, and the answer was "RIGHT"
-  ([the exchange](runs/write/sonnet/full/one_year_reserve_risk.2.json)).
+- **A mistake can agree with its own test and be called right.** It happened once. With the full description,
+  one function for the one-year risk of insurance reserves left out a term. Its total was 75,412 where the
+  article prints 81,081, which is 7% too low, and between 6% and 30% for each year. The simulation that was
+  written to test it left out the same term, so the two agreed, and the answer was "RIGHT"
+  ([the exchange](runs/write/sonnet/full/one_year_reserve_risk.2.json)). The other nine mistakes of the two
+  models came with a warning that the result was not confirmed.
 - **The 81% mixes two things.** The mistakes are planted in our function, and a test counts only if our
   function passes it. The tests of the 75 functions that gave the published result catch 94% of them. Those
   of the other 21 expect another number. Fewer of them count, and they catch 35%.
@@ -315,6 +317,23 @@ no table was complete and had several rows in each pair at the same time. That i
 with many people in every state and every year. There multiwayvcov gives a wrong error, and neither the
 printed example nor the laws could see it. Since 26 December the made-up data have that case, and a new law
 says what happens to the error if every row is entered twice.
+
+## What else there is
+
+**Comparing with another program** is the usual check. It says whether you agree with that program, and not
+whether your readers expect another number. With the short request, the six Newey-West functions came out as
+in statsmodels, so a comparison with it would have passed them all. On the printed example they give 6.112,
+where Stata prints 6.327, and `NeweyWest()` of the R package sandwich gives 6.867.
+[The key](keys/newey_west/ANSWER_KEY.md) says what each one does.
+
+**A study with more models and more tasks.** Galiani, López and Sosa gave
+[40 tasks of econometrics](https://doi.org/10.3386/w35588) to six models, in Stata, R and Python, and
+[every run is public](https://doi.org/10.5281/zenodo.23681818). When an assistant runs its code and corrects
+it, almost all the failures that stop a script go away, but only about half of the wrong values do. The right
+answers come from programs written for the study. In December the authors
+[took one task out](https://github.com/fedear402/agents-metrics-data/releases/tag/v1.4), because its Stata
+program gives the standard error that their scoring counts as a wrong method. Here somebody else had printed
+each right answer before, and when two of them differ, both have a name.
 
 ## How the study was done
 
