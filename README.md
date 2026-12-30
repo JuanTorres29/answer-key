@@ -54,6 +54,10 @@ number was not enough.
   result still has to be confirmed. Nine passed all their tests and were called right, and all nine are of
   these. The other five of the 21 were mistakes, and in all five the assistant did say that the result was
   not confirmed.
+- **A mistake can agree with its own test.** With the full description, one function for the one-year risk of
+  insurance reserves gave 394 where the article prints 566. The simulation that was written to test it left
+  out the same term, so the two agreed, and the answer was "RIGHT"
+  ([the exchange](runs/write/sonnet/full/one_year_reserve_risk.2.json)).
 - **The 81% mixes two things.** The mistakes are planted in our function, and a test counts only if our
   function passes it. The tests of the 75 functions that gave the published result catch 94% of them. Those
   of the other 21 expect another number. Fewer of them count, and they catch 35%.
