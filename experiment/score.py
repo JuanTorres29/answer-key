@@ -2,11 +2,14 @@
 
     python -m experiment.score           everything
     python -m experiment.score bank      only what the bank sees of the planted mistakes
+    python -m experiment.score stronger  the model that came after the pilot
 
     results/bank.csv    each planted mistake: is it caught by the examples, by the laws
     results/write.csv   each exchange of part A: is the function right, is the failure silent,
                         and which of the four mistakes its tests catch (part B)
     results/check.csv   each exchange of part C: what it said of the function it was given
+    results/stronger.csv   the same as write.csv, for the model that came after the pilot, and
+                        without what its tests catch: it had proposed the planted mistakes
 
 Running the tests of every exchange takes a while, so what was found for each one is kept in
 `.cache/scores` and only what is new is run.
@@ -31,6 +34,7 @@ from .run import RUNS
 RESULTS = pathlib.Path(__file__).resolve().parent.parent / "results"
 KEPT = RESULTS.parent / ".cache" / "scores"
 AT_ONCE = 4
+AFTER = ("opus",)                                 # came after the pilot, and is told apart
 
 
 def save(name, rows):
@@ -107,15 +111,21 @@ def _found(run):
     return json.loads(file.read_text())
 
 
-def _write_row(run):
-    judged, tests, found = _found(run)
+def _judged_row(run, judged):
     right = judged["right"]
     return {
         "assistant": run["assistant"], "condition": run["condition"], "method": run["method"],
         "repeat": run["number"], "right": int(right),
         "published": int(not judged["published"]), "same": judged["same"],
         "silent": int(not right and run["passed"] and run["verdict"] == "right"),
-        **_ends(run), "tests_that_count": tests,
+        **_ends(run),
+    }
+
+
+def _write_row(run):
+    judged, tests, found = _found(run)
+    return {
+        **_judged_row(run, judged), "tests_that_count": tests,
         **{f"catches_{i}": value for i, value in enumerate(found, 1)},
     }
 
@@ -124,7 +134,15 @@ def write():
     exchange.TESTS_AT_ONCE = threading.Semaphore(AT_ONCE)
     exchange.TEST_SECONDS = 1800  # four at once are slower than one, and none should be cut
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
-        save("write.csv", list(pool.map(_write_row, exchanges("write"))))
+        pilot = [run for run in exchanges("write") if run["assistant"] not in AFTER]
+        save("write.csv", list(pool.map(_write_row, pilot)))
+
+
+def stronger():
+    save("stronger.csv", [
+        _judged_row(run, judge_apart(run["method"], run["code"]))
+        for run in exchanges("write") if run["assistant"] in AFTER
+    ])
 
 
 def check():
@@ -139,5 +157,6 @@ def check():
 
 
 if __name__ == "__main__":
-    for part in sys.argv[1:] or ["bank", "write", "check"]:
-        {"bank": bank, "write": write, "check": check}[part]()
+    parts = {"bank": bank, "write": write, "check": check, "stronger": stronger}
+    for part in sys.argv[1:] or parts:
+        parts[part]()

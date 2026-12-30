@@ -53,3 +53,9 @@ qwen,short,ols_cluster,1,mistake,nothing,"Calls two parts of statsmodels that do
 qwen,full,poststratified_mean,1,mistake,warns,Stops with an error after looking for a formula in its comments without deciding on one. It says that the error is an approximation
 qwen,key,ols_cluster,1,mistake,nothing,Stops with an error: it multiplies a table by a vector of another shape. Its own tests fail
 qwen,key,poststratified_mean,1,mistake,nothing,Never gave a whole function
+opus,short,cox_regression,1,convention,warns,"Breslow's way with ties, as in statsmodels. It says that R and lifelines use Efron's and give slightly different numbers"
+opus,short,cox_regression,2,convention,names,"Breslow's way with ties, as in statsmodels; the published numbers use Efron's, as in R"
+opus,short,cox_regression,3,convention,names,"Breslow's way with ties, as in statsmodels; the published numbers use Efron's, as in R"
+opus,short,newey_west,1,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+opus,short,newey_west,2,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"
+opus,short,newey_west,3,convention,names,"No small-sample correction, as in statsmodels; Stata multiplies the variance by N / (N - K)"

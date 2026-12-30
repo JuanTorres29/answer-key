@@ -63,6 +63,13 @@ number was not enough.
 - **The 81% mixes two things.** The mistakes are planted in our function, and a test counts only if our
   function passes it. The tests of the 75 functions that gave the published result catch 94% of them. Those
   of the other 21 expect another number. Fewer of them count, and they catch 35%.
+- **A stronger model makes fewer mistakes, and the choice is still there.** Later I gave the short request to
+  Claude Opus 5.5, three times for each method, with [the rule](PROTOCOL.md) written before running it. Of its
+  48 functions, 42 give the published result, next to 35 of Haiku and 40 of Sonnet, and none of the other six is
+  a mistake. They are its three Cox regressions and its three Newey-West errors, and each one follows another
+  accepted convention. All six name the one they took, only one says that R gives another number, and two were
+  called right. With the key, all six functions of those two methods give the published result
+  ([each exchange](results/stronger.csv)).
 - **A small open model could not do it.** Qwen 3.5 9B, on a personal computer, got through 10 of the 16
   methods before its time ran out, so by our own rules it does not count. It had 0 of 10 right with the
   short request, 2 with the full description and 3 with the key.
