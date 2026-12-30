@@ -1,7 +1,8 @@
 # Answer key: Benjamini-Hochberg adjusted p-values
 
-What is known about this method from sources that have nothing to do with the code under
-test. If the code and this key disagree, the code is wrong until someone shows otherwise.
+What is known about this method from sources that do not depend on who wrote the code under
+test. If on these examples the code gives a number that is not here, it is wrong until someone
+shows otherwise. The number of another convention is not wrong, but say which one it follows.
 
 ## Published example 1: The fifteen comparisons of the original article, section 3.2
 

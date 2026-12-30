@@ -23,8 +23,8 @@ make.
 This is an answer key that comes from somewhere else: what other people published. For each method it
 holds:
 
-- **Published examples:** data, and the numbers that someone else printed for them, often with
-  another program. The key says who, and where.
+- **Published examples:** data, and the numbers that someone else printed for them, most of the
+  time with R, Stata or SAS. The key says who, and where.
 - **Where right answers part:** the conventions that give other numbers, and who follows each one.
 - **Laws:** what must hold on any data, yours included.
 
@@ -43,14 +43,20 @@ what the two did together:
 | A description with every convention spelled out | 88 of 96 | 95% |
 | The short request and the key | 96 of 96 | 99% |
 
-That key was a first version: the printed examples and the laws, without the list of conventions. A
-function also had to agree with ours on random data, so copying the printed number was not enough.
+That key was a first version: the printed examples, the laws and the name of its own convention, without
+the list of the others. A function also had to agree with ours on random data, so copying the printed
+number was not enough.
 
-- **Most of what was not right was not a blunder.** Of the 21 functions that missed with the short
-  request, 16 follow another accepted convention. Eleven of those answers name the one they took, and
-  only two say that other programs give other numbers, or that the result still has to be confirmed.
-  Nine passed all their tests and were called right, and all nine are of these. The other five of the 21
-  were mistakes, and in all five the assistant did say that the result was not confirmed.
+- **The misses are in 6 of the 16 methods.** With the short request 21 functions did not give the published
+  result, and ten of them are in the four methods that I added because they are harder or less common.
+- **Most of them were not blunders.** Of those 21, 16 follow another accepted convention. Eleven of those
+  answers name the one they took, and only two say that other programs give other numbers, or that the
+  result still has to be confirmed. Nine passed all their tests and were called right, and all nine are of
+  these. The other five of the 21 were mistakes, and in all five the assistant did say that the result was
+  not confirmed.
+- **The 81% mixes two things.** The mistakes are planted in our function, and a test counts only if our
+  function passes it. The tests of the 75 functions that gave the published result catch 94% of them. Those
+  of the other 21 expect another number. Fewer of them count, and they catch 35%.
 - **A small open model could not do it.** Qwen 3.5 9B, on a personal computer, got through 10 of the 16
   methods before its time ran out, so by our own rules it does not count. It had 0 of 10 right with the
   short request, 2 with the full description and 3 with the key.
@@ -154,7 +160,7 @@ These are the wrong ones. The authors of the nine know it.
 
 | | What happens | |
 | --- | --- | --- |
-| nipype, nltools, rapidtide, WORC | The same line is in the four. It divides by the number of subjects once more than it should, so the F of the raters comes out too small. In nltools and WORC that changes the correlation too: 0.59 where Shrout and Fleiss print 0.29 | [1](https://github.com/nipy/nipype/pull/3852) [2](https://github.com/cosanlab/nltools/issues/567) [3](https://github.com/bbfrederick/rapidtide/issues/364) [4](https://github.com/MStarmans91/WORC/issues/101) |
+| nipype, nltools, rapidtide, WORC | The same line is in the four. It divides by the number of subjects once more than it should, so the F of the raters comes out too small. The maps that nipype saves do not use that F. In nltools and WORC the line changes the correlation too: 0.59 where Shrout and Fleiss print 0.29 | [1](https://github.com/nipy/nipype/pull/3852) [2](https://github.com/cosanlab/nltools/issues/567) [3](https://github.com/bbfrederick/rapidtide/issues/364) [4](https://github.com/MStarmans91/WORC/issues/101) |
 | mets | When several events share a time, its Cox regression gives another coefficient if the same rows come in another order, and its Kaplan-Meier curve counts only the first of them. The curve is corrected, but not yet in the version that one installs | [1](https://github.com/kkholst/mets/issues/24) [2](https://github.com/kkholst/mets/issues/23) |
 | survivalpredict | The same. Somebody had already sent the correction | [correction](https://github.com/pr38/survivalpredict/pull/4) |
 | @fullstax/kaplan-meier-estimator | The curve is wrong if the times do not come in order | [report](https://github.com/fllstx/kaplan-meier-estimator/issues/5) |

@@ -140,3 +140,9 @@ regression with ties, post-stratified means, two-way clustering and the one-year
 - 26 December 2026, because of what one of those packages does: the made-up data for clustering in two
   ways now have tables with several rows in each pair of groups, and the key has one more law. The 18
   functions of the pilot for that method and the 64 planted mistakes were judged again, and nothing changed.
+- 30 December 2026: the first lines of each key said that code that does not agree with it is wrong. They now
+  say that the number of another convention is not. They also said that the sources have nothing to do with
+  the code. Many of the numbers were printed by R, Stata or SAS, so now they say, as the skill does, that the
+  sources do not depend on who wrote the code. No exchange was run with the new words.
+- 30 December 2026: the summary also counts what the tests catch when the function gives the published
+  result. It was not planned. It came from reading the results again.

@@ -55,13 +55,15 @@ def writing():
             mine = runs[(runs.assistant == assistant) & (runs.condition == condition)]
             if mine.empty:
                 continue
-            wrong = mine[mine.right == 0]
+            right, wrong = mine[mine.right == 1], mine[mine.right == 0]
             row = {
                 "assistant": assistant, "condition": condition, "functions": len(mine),
                 "right": int(mine.right.sum()), "not_right": len(wrong),
                 "silent": int(wrong.silent.sum()),
                 "mistakes_tried": len(mine) * len(catches),
                 "mistakes_caught": int(mine[catches].to_numpy().sum()),
+                "tried_when_right": len(right) * len(catches),
+                "caught_when_right": int(right[catches].to_numpy().sum()),
             }
             if read is not None:
                 for kind in ("convention", "mistake"):
