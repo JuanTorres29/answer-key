@@ -70,7 +70,9 @@ def one(job):
     }
     path = where(*job)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8")
+    text = json.dumps(result, indent=1, ensure_ascii=False)
+    here = json.dumps(str(RUNS.parent), ensure_ascii=False)[1:-1]    # the folder of whoever runs it
+    path.write_text(text.replace(here, "PROJECT"), encoding="utf-8")
     return (
         f"{'/'.join(map(str, job)):50} {result['verdict']:7} "
         f"{'passes' if result['passed'] else 'FAILS'} in {len(result['turns'])} turns, "

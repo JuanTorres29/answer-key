@@ -146,3 +146,13 @@ regression with ties, post-stratified means, two-way clustering and the one-year
   sources do not depend on who wrote the code. No exchange was run with the new words.
 - 30 December 2026: the summary also counts what the tests catch when the function gives the published
   result. It was not planned. It came from reading the results again.
+- 30 December 2026, before running it: a review of the study asked whether a stronger model still has the
+  problem. Claude Opus 5.5 gets the short request, for the 16 methods, three times each: 48 exchanges, at
+  medium effort like the others. We report how many functions are right and, of those that are not, how many
+  warn. The methods in which it fails are run again with the key, three times each. If it fails in two of the 48
+  or fewer, the README will say that for these methods a stronger model hardly needs the key. It is reported
+  apart from the pilot. What its tests catch is not reported, because Opus 5.5 proposed the planted mistakes.
+- 30 December 2026, after running it: it failed in six of the 48, the three Cox regressions and the three
+  Newey-West errors, so those two methods were run again with the key as it is today, which lists the other
+  conventions. The six that failed were read with the same rules as those of the pilot. They are in
+  `experiment/reading.csv`, and the exchanges are in `results/stronger.csv`.

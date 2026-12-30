@@ -18,6 +18,7 @@ SYSTEM = "You are a coding assistant working with a researcher."
 ASSISTANTS = {
     "sonnet": "claude-sonnet-5-5",
     "haiku": "claude-haiku-5-5",
+    "opus": "claude-opus-5-5",                    # after the pilot, only in part A
     "qwen": "ollama/qwen3.5:9b",
 }
 
