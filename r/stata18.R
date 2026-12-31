@@ -7,6 +7,7 @@
 if (dir.exists(".rlib")) .libPaths(c(".rlib", .libPaths()))
 suppressMessages(library(fixest))
 library(sandwich)
+library(estimatr)
 
 gave <- read.csv("stata18/gave.csv")
 regress_two <- read.csv("stata18/regress_two.csv")
@@ -42,6 +43,15 @@ apart <- function(what, got, command) {
   cat(sprintf("%-58s %s than %s\n", what, said, command))
 }
 
+# The factor that the page gives for the usual call, worked out from N, K, F and G.
+times <- function(factor, got, command, N, K = 3, F = NA, G = NA, near = 1e-9) {
+  if (!grepl(paste0("`", factor, "` times"), page, fixed = TRUE)) stop("not in the page: ", factor)
+  by_hand <- eval(parse(text = factor), list(N = N, K = K, F = F, G = G))
+  off <- max(abs(beside(got, command) / by_hand - 1))
+  if (is.na(off) || off > near) stop(factor, " is off by ", signif(off, 2), " in ", command)
+  cat(sprintf("%-58s %.4f times %s\n", factor, by_hand, command))
+}
+
 # When an eigenvalue of the variance comes out below zero, Stata sets it to zero. fixest does it too,
 # and says so in a message. In sandwich you have to ask for it, with fix = TRUE.
 errors <- function(...) suppressWarnings(suppressMessages(se(feols(...))))
@@ -57,6 +67,8 @@ command <- "regress y x1 x2, vce(robust)"
 pooled <- lm(y ~ x1 + x2, panel)
 same("fixest, vcov = \"hetero\"", errors(y ~ x1 + x2, panel, vcov = "hetero"), command)
 same("sandwich, vcovHC(type = \"HC1\")", sqrt(diag(vcovHC(pooled, type = "HC1"))), command)
+same("estimatr, lm_robust(se_type = \"stata\")",
+     lm_robust(y ~ x1 + x2, panel, se_type = "stata")$std.error, command)
 apart("sandwich, vcovHC() as it is", sqrt(diag(vcovHC(pooled))), command)
 command <- "xtreg y x1 x2, fe vce(robust)"
 same("fixest, cluster = ~id", errors(y ~ x1 + x2 | id, panel, cluster = ~id), command)
@@ -65,6 +77,8 @@ apart("fixest, vcov = \"hetero\"", errors(y ~ x1 + x2 | id, panel, vcov = "heter
 command <- "regress y d x1 x2 x3, vce(cluster g)"
 same("fixest", errors(y ~ d + x1 + x2 + x3, other, cluster = ~g), command)
 same("sandwich", sqrt(diag(vcovCL(long, cluster = other$g))), command)
+same("estimatr, lm_robust(se_type = \"stata\")",
+     lm_robust(y ~ d + x1 + x2 + x3, other, clusters = g, se_type = "stata")$std.error, command)
 
 # Fixed effects that lie inside the groups: fixest leaves them out of K, and lm counts them when each
 # one is a dummy. After a logit, sandwich multiplies by G / (G - 1) and nothing more.
@@ -86,8 +100,12 @@ command <- "xtreg y x1 x2, fe vce(cluster st)"
 same("fixest, with the effects after the bar",
      errors(y ~ x1 + x2 | id, panel, cluster = ~st), command)
 dummies <- lm(y ~ x1 + x2 + factor(id), panel)
-apart("sandwich, with one dummy for each effect",
-      sqrt(diag(vcovCL(dummies, cluster = panel$st))), command)
+counted <- sqrt(diag(vcovCL(dummies, cluster = panel$st)))
+apart("sandwich, with one dummy for each effect", counted, command)
+times("sqrt((N - K) / (N - K - F + 1))", counted, command, N = nrow(panel), F = length(unique(panel$id)))
+apart("estimatr, lm_robust(se_type = \"stata\")",
+      lm_robust(y ~ x1 + x2, panel, fixed_effects = ~id, clusters = st, se_type = "stata")$std.error,
+      command)
 
 # Some effects have a single row. fixest and reghdfe leave those rows out, and xtreg and areg count
 # them.
@@ -104,27 +122,55 @@ same("fixest, ssc(K.fixef = \"full\"), fixef.rm = \"none\"",
 dummies <- lm(y ~ x1 + x2 + factor(firm), absorb)
 same("sandwich, with one dummy for each effect",
      sqrt(diag(vcovCL(dummies, cluster = absorb$firm))), command)
+same("estimatr, lm_robust(se_type = \"stata\")",
+     lm_robust(y ~ x1 + x2, absorb, fixed_effects = ~firm, clusters = firm, se_type = "stata")$std.error,
+     command)
 apart("fixest, with the effects after the bar",
       errors(y ~ x1 + x2 | firm, absorb, cluster = ~firm), command)
+times("sqrt((N - K - F + 1) / (N - K))",
+      errors(y ~ x1 + x2 | firm, absorb, cluster = ~firm, fixef.rm = "none"), command,
+      N = nrow(absorb), F = length(unique(absorb$firm)))
 binary <- read.csv("stata18/logit.csv")
 yes <- glm(bb ~ x1 + sec0, binomial, binary, control = list(epsilon = 1e-14))
 same("sandwich, after glm", sqrt(diag(vcovCL(yes, cluster = binary$cl))),
      "logit bb x1 sec0, vce(cluster cl)")
-apart("fixest, feglm(family = binomial)",
-      se(feglm(bb ~ x1 + sec0, binary, binomial, cluster = ~cl, glm.tol = 1e-12)),
-      "logit bb x1 sec0, vce(cluster cl)")
+command <- "logit bb x1 sec0, vce(cluster cl)"
+other_way <- se(feglm(bb ~ x1 + sec0, binary, binomial, cluster = ~cl, glm.tol = 1e-12))
+apart("fixest, feglm(family = binomial)", other_way, command)
+# feglm stops one step before glm does, so here the match is to six digits.
+times("sqrt((N - 1) / (N - K))", other_way, command, N = nrow(binary), near = 1e-6)
 
 # With instruments, Stata multiplies by nothing unless it is told `small`, and fixest does.
 two_stages <- function(...) errors(y ~ x1 + x2 + x3 | d ~ z1 + z2, other, ...)
+robust_iv <- function(...) {
+  iv_robust(y ~ d + x1 + x2 + x3 | z1 + z2 + x1 + x2 + x3, other, ...)$std.error
+}
 command <- "ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(robust)"
 same("fixest, vcov = \"hetero\", ssc = ssc(K.adj = FALSE)",
      two_stages(vcov = "hetero", ssc = ssc(K.adj = FALSE)), command)
+same("estimatr, iv_robust(se_type = \"HC0\")", robust_iv(se_type = "HC0"), command)
 apart("fixest, vcov = \"hetero\"", two_stages(vcov = "hetero"), command)
+times("sqrt(N / (N - K))", two_stages(vcov = "hetero"), command, N = nrow(other), K = 5)
 same("fixest, vcov = \"hetero\"", two_stages(vcov = "hetero"), paste(command, "small"))
+same("estimatr, iv_robust(se_type = \"stata\")", robust_iv(se_type = "stata"), paste(command, "small"))
 command <- "ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(cluster g)"
 same("fixest, ssc = ssc(K.adj = FALSE, G.adj = FALSE)", two_stages(cluster = ~g, ssc = none), command)
+same("estimatr, iv_robust(se_type = \"CR0\")", robust_iv(clusters = g, se_type = "CR0"), command)
 apart("fixest, as it is", two_stages(cluster = ~g), command)
+times("sqrt(G / (G - 1) * (N - 1) / (N - K))", two_stages(cluster = ~g), command,
+      N = nrow(other), K = 5, G = length(unique(other$g)))
 same("fixest, as it is", two_stages(cluster = ~g), paste(command, "small"))
+same("estimatr, iv_robust(se_type = \"stata\")", robust_iv(clusters = g, se_type = "stata"),
+     paste(command, "small"))
+
+# For the p-values, fixest takes the t with G - 1 degrees of freedom with instruments too. Without
+# `small`, Stata takes the normal.
+by_group <- feols(y ~ x1 + x2 + x3 | d ~ z1 + z2, other, cluster = ~g)
+from_t <- 2 * pt(-abs(tstat(by_group)), length(unique(other$g)) - 1)
+if (max(abs(pvalue(by_group) - from_t)) > 1e-9) stop("fixest does not take the t with G - 1")
+if (!grepl(sprintf("with 12 groups, the critical value at 5%% is %.2f", qt(0.975, 11)), page, fixed = TRUE)) {
+  stop("the page has another critical value")
+}
 
 # With two groupings, ivreg2 leaves an eigenvalue below zero as it comes out, and so does fixest
 # with vcov_fix = FALSE.
