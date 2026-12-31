@@ -22,6 +22,7 @@ One thing came out that was not in the key. In the second row, with eight groups
 sum of the three parts has an eigenvalue below 0. Stata sets it to 0, as its manual says. reghdfe, cgmreg
 and fixest do so too, sandwich when you ask for it with `fix = TRUE`, and statsmodels and cluster2 do not.
 
-What is said of cluster2 and cgmreg is not here: it comes from reading their code.
+What is said of cluster2 and cgmreg, and of reghdfe and ivreg2 with one grouping, is not here: it comes from
+their code or their help.
 
 The data and the numbers are copied from StatsPAI, with [its license](LICENSE).
