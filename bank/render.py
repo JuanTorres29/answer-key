@@ -16,7 +16,7 @@ from . import data
 from .check import call, printed
 from .conventions import CONVENTIONS, FOLLOWS
 from .entries import ENTRIES
-from .options import WARNINGS
+from .options import IN_STATA_18, STATA_18, WARNINGS
 from .options import rows as options
 
 KEYS = pathlib.Path(__file__).resolve().parent.parent / "keys"
@@ -121,6 +121,10 @@ def programs(name):
         text += f" What is said of {listed(read)} comes from the manual."
     if added:
         text += f" What is said of {listed(added)} comes from what their authors publish."
+    if name in IN_STATA_18:
+        ran = listed([f"`{command}`" for command in IN_STATA_18[name]])
+        text += f" For {ran} we also compared it with [what Stata 18 gave]({STATA_18}) on other "
+        text += "data."
     text += "\n\n| Program | As it is | Follows | To follow another |\n| --- | --- | --- | --- |\n"
     for (program, language, code), (plain, *more) in calls.items():
         where = program if program == language else f"{language}, {program}"

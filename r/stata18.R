@@ -1,14 +1,5 @@
-# Errors clustered by two variables: what Stata 18 gave, against what the key says to write in R.
-#
-# We do not have Stata. The authors of StatsPAI (MIT license) made these 600 rows and ran in Stata 18
-#
-#   regress y x1 x2, vce(cluster a b)
-#   regress y x1 x2 [aw=w], vce(cluster a b)
-#   vcemway regress y x1 x2, cluster(a b) vmcfactor(minimum)
-#
-# The first two give each part of the variance its own factor. The third gives one factor to the
-# three, as reghdfe does. The numbers of Stata are those in the tests of StatsPAI:
-# https://github.com/brycewang-stanford/StatsPAI/blob/0f1a33a5b4b56e3062f26eed6c11e23b5e95da18/tests/test_b6_regress_twoway_cluster_df.py
+# What Stata 18 gave, against what the key says to write in R. The data and the numbers of Stata come
+# from the tests of StatsPAI: see stata18/README.md.
 #
 #   Rscript r/requirements.R
 #   Rscript r/stata18.R
@@ -17,29 +8,47 @@ if (dir.exists(".rlib")) .libPaths(c(".rlib", .libPaths()))
 suppressMessages(library(fixest))
 library(sandwich)
 
-rows <- read.csv("r/stata18.csv")
-own <- c(7.3150587512089, 0.050112202130134, 2.7135526626085)
-weighted <- c(7.4047107866246, 0.078623974918422, 3.0619244055743)
-one <- c(7.3446845861699, 0.051200815525734, 2.6870678937299)
+gave <- read.csv("stata18/gave.csv")
+regress_two <- read.csv("stata18/regress_two.csv")
+reghdfe_two <- read.csv("stata18/reghdfe_two.csv")
+other <- read.csv("stata18/other.csv")
+other <- other[order(other$t), ]
 
-same <- function(what, got, stata) {
-  off <- max(abs(unname(got) / stata - 1))
-  if (off > 1e-9) stop(what, " is off by ", signif(off, 2))
-  cat(sprintf("%-62s as Stata 18\n", what))
+same <- function(what, got, command) {
+  stata <- gave[gave$command == command, ]
+  if (!nrow(stata)) stop("Stata did not run ", command)
+  names(got) <- sub("^\\(Intercept\\)$", "_cons", names(got))
+  off <- max(abs(got[stata$coefficient] / stata$std_err - 1))
+  if (is.na(off) || off > 1e-9) stop(what, " is off by ", signif(off, 2), " from ", command)
+  cat(sprintf("%-58s as %s\n", what, command))
 }
 
-# With these eight groups an eigenvalue of the variance comes out below zero. Stata sets it to zero.
-# fixest does it too, and says so in a message. In sandwich you have to ask for it.
-clustered <- function(...) suppressWarnings(suppressMessages(se(feols(y ~ x1 + x2, rows, ...))))
-fit <- lm(y ~ x1 + x2, rows)
-by_both <- rows[c("a", "b")]
+# When an eigenvalue of the variance comes out below zero, Stata sets it to zero. fixest does it too,
+# and says so in a message. In sandwich you have to ask for it, with fix = TRUE.
+errors <- function(...) suppressWarnings(suppressMessages(se(feols(...))))
+own <- ssc(G.df = "conventional")
+fit <- lm(y ~ x1 + x2, regress_two)
+weighted <- lm(y ~ x1 + x2, regress_two, weights = w)
+both <- regress_two[c("a", "b")]
+long <- lm(y ~ d + x1 + x2 + x3, other)
 
+command <- "regress y d x1 x2 x3, vce(cluster g)"
+same("fixest", errors(y ~ d + x1 + x2 + x3, other, cluster = ~g), command)
+same("sandwich", sqrt(diag(vcovCL(long, cluster = other$g))), command)
+
+command <- "regress y x1 x2, vce(cluster a b)"
 same("fixest, ssc = ssc(G.df = \"conventional\")",
-     clustered(cluster = ~a + b, ssc = ssc(G.df = "conventional")), own)
-same("fixest, ssc = ssc(G.df = \"conventional\"), with weights",
-     clustered(cluster = ~a + b, ssc = ssc(G.df = "conventional"), weights = ~w), weighted)
-same("fixest, as it is: one factor for the three parts",
-     clustered(cluster = ~a + b), one)
-same("sandwich, fix = TRUE", sqrt(diag(vcovCL(fit, cluster = by_both, fix = TRUE))), own)
-same("sandwich, with weights",
-     sqrt(diag(vcovCL(lm(y ~ x1 + x2, rows, weights = w), cluster = by_both))), weighted)
+     errors(y ~ x1 + x2, regress_two, cluster = ~a + b, ssc = own), command)
+same("sandwich, fix = TRUE", sqrt(diag(vcovCL(fit, cluster = both, fix = TRUE))), command)
+
+command <- "regress y x1 x2 [aw=w], vce(cluster a b)"
+same("fixest, ssc = ssc(G.df = \"conventional\"), weights = ~w",
+     errors(y ~ x1 + x2, regress_two, cluster = ~a + b, ssc = own, weights = ~w), command)
+same("sandwich", sqrt(diag(vcovCL(weighted, cluster = both))), command)
+
+command <- "reghdfe y x, noabsorb vce(cluster g1 g2)"
+same("fixest, as it is", errors(y ~ x, reghdfe_two, cluster = ~g1 + g2), command)
+
+command <- "newey y d x1 x2 x3, lag(4)"
+same("sandwich, NeweyWest(prewhite = FALSE, adjust = TRUE)",
+     sqrt(diag(NeweyWest(long, lag = 4, prewhite = FALSE, adjust = TRUE))), command)
