@@ -358,6 +358,12 @@ task$eval()
 choice. There the target is a regular expression, and it is lenient: naming another way, or the option
 that picks it, anywhere in the answer counts as saying it.
 
+### If the number comes from Stata and you work in R
+
+The coefficients agree and the standard errors may not. [One table](keys/stata_in_r.md) has the call in R that
+gives the errors of twelve commands of Stata, from `regress` with `vce(robust)` to `ivregress` with clusters.
+Each call was compared with what Stata 18 gave.
+
 ## Does the key catch a mistake?
 
 Four mistakes were planted in each of the 16 functions in [methods/](methods), 64 in all, by a model that

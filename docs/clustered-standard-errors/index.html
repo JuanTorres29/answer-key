@@ -84,6 +84,7 @@
   <p>The coefficient is the same, and the error is not. On made-up data of 500 counties over five years, <a href="https://github.com/JuanTorres29/answer-key/tree/main/stata18">Stata 18 gave</a> 0.0058 with <code>xtdidregress</code> and 0.0065 with <code>didregress</code>. With two rows for each person, the second is 1.41 times the first.</p>
   <p><a href="https://doi.org/10.3368/jhr.50.2.317">Cameron and Miller</a> recommend leaving them out. In statsmodels, multiply the error by √((N − K) / (N − K + F)), where F is the number of fixed effects inside the groups, less 1.</p>
   <p>After a logit, Stata and sandwich multiply by G / (G − 1) only. statsmodels and <code>feglm</code> multiply by (N − 1) / (N − K) too.</p>
+  <p>If your number comes from Stata and you work in R, <a href="https://github.com/JuanTorres29/answer-key/blob/main/keys/stata_in_r.md">one table</a> has the call for each command, also with instruments.</p>
 
   <h2>Run it</h2>
   <h3>In R</h3>

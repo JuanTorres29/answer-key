@@ -363,6 +363,8 @@ SHEETS = {
             "where F is the number of fixed effects inside the groups, less 1.",
             "After a logit, Stata and sandwich multiply by G / (G − 1) only. statsmodels and "
             "<code>feglm</code> multiply by (N − 1) / (N − K) too.",
+            f'If your number comes from Stata and you work in R, <a href="{CODE}/blob/main/keys/'
+            'stata_in_r.md">one table</a> has the call for each command, also with instruments.',
         ]),
     ),
     "ols_two_way_cluster": Sheet(

@@ -3,7 +3,13 @@
 We do not have Stata. What the key says of its commands comes from the manual, and from what the authors of
 the other commands publish. The authors of [StatsPAI](https://github.com/brycewang-stanford/StatsPAI) do
 have it, and their tests keep the data and what Stata 18 gave. Here are the results that we found for the
-commands that cluster the errors, and for `newey`. All of them agree with the key to nine digits.
+commands that cluster the errors, for `newey` and for some that go with them. All of them agree with the key
+to nine digits.
+
+If you have a standard error of Stata and you work in R, start with
+[the calls that give the same one](../keys/stata_in_r.md).
+
+## What Stata gave, command by command
 
 | In Stata 18 | What the key says that it does | Rows and groups |
 | --- | --- | --- |
@@ -31,6 +37,21 @@ called as the key says.
 The counties are made up. The states are those of Cheng and Hoekstra (2013), as StatsPAI keeps them. On the
 counties, pyfixest 0.70.1 and `felm` (lfe 3.1.1, with the years as dummies) give what `xtdidregress` gives. We
 ran those two by hand, and no test repeats them.
+
+## Robust errors, panels and instruments
+
+| In Stata 18 | What we found that it does | Rows and groups |
+| --- | --- | --- |
+| [`regress y x1 x2, vce(robust)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_panel_ssc_stata.do) | The factor N / (N - K), that is, HC1 | 540 rows |
+| [`xtreg y x1 x2, fe vce(robust)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_panel_ssc_stata.do) | One group for each panel, and K leaves out the effects | The same rows, 90 panels |
+| [`xtreg y x1 x2, fe vce(cluster st)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_panel_ssc_stata.do) | K leaves out the effects | The same rows, 15 groups of panels |
+| [`xtreg y x z, fe vce(cluster id)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_xtreg_singletons.do) | The same, and the panels with a single row, 10 of its 60, count too | 190 rows |
+| [`reghdfe y x1 x2, absorb(firm year) vce(cluster firm)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_panel_glmm_stata.do) | K leaves out the effects of the firms. Those with a single row, 6 of its 156, go out first | 1,200 rows |
+| [`areg y x1 x2, absorb(firm) vce(cluster firm)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_option_values_panel_Stata.do) | K counts the effects of the firms, and all the rows stay | The same rows |
+| [`ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(robust)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/stata_parity/option_parity/92_vce_menu.do) | No factor | 360 rows |
+| [`ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(robust) small`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/stata_parity/option_parity/92_vce_menu.do) | The factor N / (N - K) | The same rows |
+| [`ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(cluster g)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/stata_parity/option_parity/92_vce_menu.do) | No factor | The same rows, 12 groups |
+| [`ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(cluster g) small`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/stata_parity/option_parity/92_vce_menu.do) | One factor, G / (G - 1) (N - 1) / (N - K) | The same rows, 12 groups |
 
 ## With few groups in one of the groupings
 
