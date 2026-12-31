@@ -56,8 +56,10 @@ deviations, which the tables of the study keep in the same place: they are 31 of
   fourth, 184 to 209 countries fit. The file has 222, before leaving out the rows with missing data.
 - **It can move a star.** In the second paper, the coefficients 0.134 (0.050) and -0.016 (0.006) have two. With
   the standard errors of GPT-5.4, 0.0567 and 0.0068, they would have one.
-- **The authors of the study saw it too.** Their notes on the second paper say that statsmodels corrects for a
-  finite sample and the original does not. What this adds is the count, and which program does what.
+- **The error analysis of the study saw it too.** Of the 1,636 divergences in their file, I found four that name
+  this correction. Two are in Table 3 of the second paper, where the analysis blames the paper for not saying
+  it. The other two (Table 2 of 10.1111/ajps.12646 and Table 4 of 10.1257/app.20200482) come out as unexplained,
+  by the rule in the code of the study. What this adds is the count, and which program does what.
 
 Neither choice about the fixed effects is odd. In Stata, `xtreg, fe` and `reghdfe` leave them out, and `areg`
 and `didregress` count them. [Cameron and Miller](https://doi.org/10.3368/jhr.50.2.317) recommend leaving them
