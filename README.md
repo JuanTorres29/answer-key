@@ -145,13 +145,13 @@ published papers in Python, without the code of the authors, and
 printed, with a standard error beside them. There are 2,727 of them. In 783 (29%) the standard error is not
 the printed one.
 
-At least 131 of those 783 follow another convention. With that of the paper, they round to the printed number:
+At least 129 of those 783 follow another convention. With that of the paper, they round to the printed number:
 
 | What differs | Standard errors | Right as they came | Right with the convention of the paper |
 | --- | ---: | ---: | ---: |
-| Fixed effects that lie inside the groups. The paper leaves them out of K, and the system counts them (three papers) | 80 | 21 | 80 |
+| Fixed effects that lie inside the groups. The paper leaves them out of K, and the system counts them (three papers) | 78 | 21 | 78 |
 | Clustered errors after a logit. The system has one more factor, (N - 1) / (N - K) (one paper) | 88 | 47 | 88 |
-| Standard deviations, with N - 1 in the paper and N in the system (one paper) | 81 | 50 | 81 |
+| Weighted standard deviations, with N - 1 in the paper and N in the system (one paper) | 81 | 50 | 81 |
 
 No paper is wrong here, and a right coefficient does not warn of any of this. These are my calculations, and
 the authors of the study have not checked them. [How it was done](experiment/redone) has each column, what luck

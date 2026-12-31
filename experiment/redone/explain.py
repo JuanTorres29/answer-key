@@ -56,7 +56,9 @@ CASES = [
     ("convention", "10.1017_s0003055421000691", "Table 3", [0, 1, 2],
      [CODEX, OPENCODE, GLM, GLM_SWE],
      (NESTED[0].format("felm in R"), NESTED[1]), nested(2019, 3), (300, 435)),
-    ("convention", "10.1111_ajps.12646", "Table 1", [2, 5, 8], [CLAUDE, GLM_SWE],
+    # GLM-5 with SWE-agent has the same two errors in the last column, but its code groups them by
+    # municipality and not by region and year, so it is not here
+    ("convention", "10.1111_ajps.12646", "Table 1", [2, 5, 8], [CLAUDE],
      (NESTED[0].format("felm in R"), NESTED[1]), nested(25642, 4), (12000, 13600)),
     ("convention", "10.1093_ej_ueab065", "Table 3", [0, 1, 2, 3], [CODEX3, CODEX, OPENCODE],
      (NESTED[0].format("reghdfe in Stata"), NESTED[1]), nested(6128, 160), (100, 300)),

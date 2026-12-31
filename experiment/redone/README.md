@@ -43,12 +43,12 @@ command of the paper and the code of the system.
 | [10.1086/714778](https://doi.org/10.1086/714778), Table 2, column 4 | `logit, vce(cluster ccode)` in Stata: G / (G - 1) | statsmodels: also (N - 1) / (N - K) | 1.013 | 44 | 28 | 44 |
 | The same, column 5 | The same | The same | 1.017 | 44 | 19 | 44 |
 | [10.1017/s0003055421000691](https://doi.org/10.1017/s0003055421000691), Table 3, columns 1 to 3 | `felm` in R, with the districts as fixed effects and as groups: they do not count in K | One dummy for each district, and they count | 1.125 | 24 | 0 | 24 |
-| [10.1111/ajps.12646](https://doi.org/10.1111/ajps.12646), Table 1, columns 3, 6 and 9 | `felm`, with municipalities that lie inside the regions: they do not count | They count | 1.415 | 8 | 0 | 8 |
+| [10.1111/ajps.12646](https://doi.org/10.1111/ajps.12646), Table 1, columns 3, 6 and 9 | `felm`, with municipalities that lie inside the regions: they do not count | They count | 1.415 | 6 | 0 | 6 |
 | [10.1093/ej/ueab065](https://doi.org/10.1093/ej/ueab065), Table 3, columns 1 to 4 | `reghdfe` in Stata, with the countries as fixed effects and as groups: they do not count | One dummy for each country, and they count | 1.017 | 48 | 21 | 48 |
-| [10.1111/ajps.12614](https://doi.org/10.1111/ajps.12614), Table 1, column 1 | Standard deviations with N - 1 | With N | 0.998 | 81 | 50 | 81 |
+| [10.1111/ajps.12614](https://doi.org/10.1111/ajps.12614), Table 1, column 1 | Weighted standard deviations, with N - 1 | With N | 0.998 | 81 | 50 | 81 |
 
-In these six rows, 131 standard errors that were wrong become the printed ones. The last row is of standard
-deviations, which the tables of the study keep in the same place: they are 31 of the 131.
+In these six rows, 129 standard errors that were wrong become the printed ones. The last row is of standard
+deviations, which the tables of the study keep in the same place: they are 31 of the 129.
 
 - **The first two factors come from what the paper prints,** N and K. The next three also need the number of
   fixed effects, which the paper does not print. For the second paper, 419 to 424 districts fit, and the logs
@@ -70,14 +70,16 @@ In Table 2 of 10.1093/ej/ueab065 both sides of each border are of the same langu
 in one dummy for the family of each side, so every dummy went in twice. statsmodels counts all the columns in
 K, also the repeated ones, and Stata drops them. That makes 26 standard errors of the first five columns about
 3.5% larger. The paper does not print how many families there are: with 101 to 106 of them, all 26 become the
-printed ones. It is not a convention, so they are not in the 131.
+printed ones. It is not a convention, so they are not in the 129.
 
 ## What we do not count
 
 One factor also fits in columns where the reason is another. In one paper the table has standard deviations and
 the system gave the error of the mean. In another the errors come from random draws. In a third the system used
 linearmodels, which has no factor for few groups, and how much that moves each error cannot be worked out
-without the data. In others there are two or three coefficients, too few to say.
+without the data. In the third paper of the table, another system has two of the same errors as Claude, but its
+code groups them by municipality and not by region and year, so they are not here. In others there are two or
+three coefficients, too few to say.
 
 ## To run it again
 
