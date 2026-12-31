@@ -18,6 +18,20 @@ commands that cluster the errors, and for `newey`. All of them agree with the ke
 statsmodels and with the functions of the key, and [the one in R](../r/stata18.R) with fixest and sandwich,
 called as the key says.
 
+## With fixed effects inside the groups, and after a logit
+
+| In Stata 18 | What the key says that it does | Rows and groups |
+| --- | --- | --- |
+| [`xtdidregress (lemp) (d), group(countyreal) time(year)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_didregress_mpdta_Stata.do) | K leaves out the effects of the counties | 2,500 rows, 500 groups |
+| [`didregress (lemp) (d), group(countyreal) time(year)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_didregress_mpdta_Stata.do) | K counts them | The same rows |
+| [`xtreg l_homicide post unemployrt i.year, fe vce(cluster sid)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_factor_terms_Stata.do) | K leaves out the effects of the states | 550 rows, 50 groups |
+| [`reghdfe l_homicide post unemployrt i.year, absorb(sid) vce(cluster sid)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_factor_terms_Stata.do) | The same | The same rows |
+| [`logit bb x1 sec0, vce(cluster cl)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_large_mean_control.do) | G / (G - 1), and nothing more | 240 rows, 12 groups |
+
+The counties are made up. The states are those of Cheng and Hoekstra (2013), as StatsPAI keeps them. On the
+counties, pyfixest 0.70.1 and `felm` (lfe 3.1.1, with the years as dummies) give what `xtdidregress` gives. We
+ran those two by hand, and no test repeats them.
+
 ## With few groups in one of the groupings
 
 The sum of the three parts can then have an eigenvalue below 0, and even give a variable a variance below 0.

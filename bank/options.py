@@ -192,8 +192,8 @@ OPTIONS = [
 
 
 # ----- what to know before using one of those options. For random_effects, `results/packages.csv`
-# ----- has the law that it breaks, and `experiment/below_zero.py` counts how often. For
-# ----- ols_two_way_cluster, `tests/test_stata18.py` compares the numbers.
+# ----- has the law that it breaks, and `experiment/below_zero.py` counts how often. For the
+# ----- two of clustered errors, `tests/test_stata18.py` compares the numbers.
 
 WARNINGS = {
     "kaplan_meier": "The 95% interval of the curve is a choice too. `survfit` in R works it out on "
@@ -204,6 +204,19 @@ WARNINGS = {
     "In R, `conf.type = \"log-log\"` gives that of Stata. Say which one you give. The curve is "
     "not in the middle of either, so before you call the interval of somebody else wrong, try "
     "both.",
+    "ols_cluster": "With fixed effects there is one more choice. When each of them lies inside one "
+    "group (one for each person, with the errors grouped by person or by something larger), "
+    "programs differ on whether they count in K. `xtreg, fe`, `xtdidregress` and `reghdfe` in "
+    "Stata, `feols` and `felm` in R and pyfixest in Python leave them out, as [Cameron and Miller]"
+    "(https://doi.org/10.3368/jhr.50.2.317) recommend. `areg` and `didregress` in Stata count "
+    "them, and so do `lm` in R and statsmodels when each one goes in as a dummy. The coefficient "
+    "is the same. On made-up data of 500 counties over five years, Stata 18 gave an error of "
+    "0.0058 with `xtdidregress` and of 0.0065 with `didregress`. With two rows for each person, "
+    "the second is 1.41 times the first. To leave them out in statsmodels, multiply the error by "
+    "sqrt((N - K) / (N - K + F)), where F is the number of fixed effects inside the groups, less "
+    "1. statsmodels also counts a column that repeats another, and R and Stata drop it.\n\n"
+    "After a logit, `vce(cluster g)` in Stata and `vcovCL` in R multiply by G / (G - 1) only, and "
+    "statsmodels and `feglm` by (N - 1) / (N - K) too.",
     "ols_two_way_cluster": "With few groups in one of the groupings, the sum of the three parts can "
     "have an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In "
     "sandwich you add `fix = TRUE`. statsmodels, cluster2 and ivreg2 leave it. On data with eight "

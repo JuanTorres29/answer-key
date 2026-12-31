@@ -50,6 +50,10 @@ We ran the calls of R and Python on the published examples. What is said of Stat
 | Stata, reghdfe | `reghdfe y x, vce(cluster g)` | This key | 1: no option |
 | Stata, ivreg2 | `ivreg2 y x, cluster(g)` | 1 | This key: `small` |
 
+With fixed effects there is one more choice. When each of them lies inside one group (one for each person, with the errors grouped by person or by something larger), programs differ on whether they count in K. `xtreg, fe`, `xtdidregress` and `reghdfe` in Stata, `feols` and `felm` in R and pyfixest in Python leave them out, as [Cameron and Miller](https://doi.org/10.3368/jhr.50.2.317) recommend. `areg` and `didregress` in Stata count them, and so do `lm` in R and statsmodels when each one goes in as a dummy. The coefficient is the same. On made-up data of 500 counties over five years, Stata 18 gave an error of 0.0058 with `xtdidregress` and of 0.0065 with `didregress`. With two rows for each person, the second is 1.41 times the first. To leave them out in statsmodels, multiply the error by sqrt((N - K) / (N - K + F)), where F is the number of fixed effects inside the groups, less 1. statsmodels also counts a column that repeats another, and R and Stata drop it.
+
+After a logit, `vce(cluster g)` in Stata and `vcovCL` in R multiply by G / (G - 1) only, and statsmodels and `feglm` by (N - 1) / (N - K) too.
+
 ## Laws: true for any data
 
 1. If every observation is its own group, `std_err` is White's heteroskedasticity-robust standard error times sqrt(N / (N - K)).

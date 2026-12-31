@@ -1,0 +1,9 @@
+system,pairs,right_coefficient,wrong_standard_error
+claude-opus-4-6 claude-code,2880,524,109
+gpt-5.3-codex codex,2616,413,153
+gpt-5.4 codex,2624,625,150
+gpt-5.4 opencode,2595,582,128
+gpt-5.4 swe-agent,1598,175,75
+z-ai_glm-5 opencode,2119,187,76
+z-ai_glm-5 swe-agent,1816,221,92
+all,16248,2727,783
