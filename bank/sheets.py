@@ -18,6 +18,7 @@ import sys
 
 from .options import rows
 from .page import QUESTIONS, ROOT, Answer, Question, each, end, of, one_question, run
+from .render import listed
 
 DOCS = ROOT / "docs"
 SITE = "https://juantorres29.github.io/answer-key/"
@@ -46,7 +47,7 @@ MORE = {
         answers=[
             Answer("With the factor for few groups, G / (G − 1) × (N − 1) / (N − K).",
                    "if Stata, statsmodels, sandwich or fixest is grading"),
-            Answer("Without the factor.", "if linearmodels is grading"),
+            Answer("Without the factor.", "if linearmodels or ivreg2 is grading"),
         ],
         why="The formula adds up the errors of each group, and it is exact only with a great many "
             "groups. With few it comes out too small. The factor makes up for a part of that, and "
@@ -54,7 +55,6 @@ MORE = {
         outputs={"the standard error of x": of("std_err", 1),
                  "the standard error of the constant": of("std_err")},
         source=("M. Petersen", f"{PETERSEN}.htm"),
-        write={0: [("Stata", "regress y x, vce(cluster g)")]},
         r="""library(sandwich)
 data("PetersenCL")    # the package brings the data
 
@@ -77,10 +77,10 @@ print(model.fit(cov_type="cluster", cov_kwds=by_year).bse["x"])    # 0.03167234
         output="the standard error of x", decimals=4,
         answers=[
             Answer("Each part with its own factor for few groups.",
-                   "if statsmodels, sandwich or Petersen is grading"),
+                   "if Stata, statsmodels or sandwich is grading"),
             Answer("One factor for the three parts, that of the grouping with fewer groups.",
-                   "if fixest or pyfixest is grading"),
-            Answer("Without any factor.", "if linearmodels is grading"),
+                   "if reghdfe, fixest or pyfixest is grading"),
+            Answer("Without any factor.", "if linearmodels or ivreg2 is grading"),
         ],
         why="The variance is a sum of three parts: by firm, plus by year, minus by both at once. "
             "Each part has a number of groups of its own, 500, 10 and 5,000, so there are several "
@@ -88,7 +88,6 @@ print(model.fit(cov_type="cluster", cov_kwds=by_year).bse["x"])    # 0.03167234
         outputs={"the standard error of x": of("std_err", 1),
                  "the standard error of the constant": of("std_err")},
         source=("M. Petersen", f"{PETERSEN}.htm"),
-        write={0: [("Stata, cluster2 of Petersen", "cluster2 y x, fcluster(g) tcluster(h)")]},
         r="""library(fixest)
 data("PetersenCL", package = "sandwich")
 
@@ -333,7 +332,7 @@ SHEETS = {
         title="Clustered standard errors: why R, Stata and Python give different numbers",
         heading="Clustered by year: 0.0334 with the factor, 0.0317 without it",
         summary="Stata, statsmodels, sandwich and fixest correct for having few groups, and "
-                "linearmodels does not. What to write in R and Python to get each number.",
+                "linearmodels does not. What to write in each one to get each number.",
         lede="Same rows, same regression, ten years as groups. Most programs correct for having "
              "few groups. linearmodels, in Python, does not unless you ask.",
         which=[
@@ -352,16 +351,20 @@ SHEETS = {
     ),
     "ols_two_way_cluster": Sheet(
         name="two-way-clustered-standard-errors", short="Two-way clustered errors",
-        title="Two-way clustered standard errors: why fixest, sandwich and statsmodels differ",
+        title="Two-way clustered standard errors: why Stata, fixest and ivreg2 differ",
         heading="Clustered by firm and year: 0.0536, 0.0553 or 0.0525",
-        summary="sandwich and statsmodels correct each part of the variance, fixest uses "
-                "one factor for the three, and linearmodels none. How to get each one.",
+        summary="Stata 18, sandwich and statsmodels correct each part of the variance, reghdfe "
+                "and fixest use one factor for the three, and ivreg2 none. How to get each one.",
         lede="All of them add the variance by firm to that by year and take away that by both. "
              "They part in how they correct for having few groups.",
         which=[
-            "Either of the first two, if you say which. The single factor of fixest is the more "
-            "cautious one here. The other matches Petersen’s own program, and what was published "
-            "with it.",
+            "Either of the first two, if you say which. The single factor of reghdfe and fixest is "
+            "the more cautious one here. The other is that of Petersen’s program, and of Stata’s "
+            "own command since version 18.",
+            "In Stata it depends on the command. By their formulas, on these data "
+            "<code>regress</code> gives 0.0536, <code>reghdfe</code> 0.0553, and "
+            "<code>ivreg2</code> 0.0525 unless you add <code>small</code>. So in the paper name the "
+            "command, and not only Stata.",
             "Without any factor the error comes out too small. There are only ten years, however "
             "many firms there may be.",
         ],
@@ -556,8 +559,6 @@ MANUALS = {                                      # behind the calls that `option
     "kaplan_meier": {"SAS": "https://support.sas.com/documentation/onlinedoc/stat/131/lifetest.pdf",
                      "Stata": "https://www.stata.com/manuals/ststs.pdf"},
     "logrank_test": {"SAS": "https://support.sas.com/documentation/onlinedoc/stat/131/lifetest.pdf"},
-    "ols_cluster": {"Stata": "https://www.stata.com/manuals/rregress.pdf"},
-    "ols_two_way_cluster": {"cluster2": f"{PETERSEN.rsplit('/', 1)[0]}/se_programming.htm"},
 }
 
 
@@ -569,12 +570,12 @@ def where_from(method):
             if row["source"].startswith("We ran "):
                 ran[row["source"].removeprefix("We ran ").rstrip(".")] = True
             else:
-                read[row["language"]] = re.split(r",? ", row["source"])[0]
+                read[row["program"]] = re.split(r",? ", row["source"])[0]
     text = "We ran the R and the Python" if question(method)["python"] else "We ran the R"
     text += f" of this page: {', '.join(ran)}. " if ran else " of this page. "
     if read:
         names = [f'<a href="{url}">{name}</a>' for name, url in read.items()]
-        text += f"What it says of {' and '.join(names)} comes from what they publish. "
+        text += f"What it says of {listed(names)} comes from what they publish. "
     return text
 
 

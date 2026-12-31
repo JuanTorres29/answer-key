@@ -34,11 +34,11 @@ What this key follows. With the factor G / (G - 1) (N - 1) / (N - K), as in Stat
 
 Others are accepted too, and give other numbers. Say which one you follow, and tell whoever uses the result that there are others.
 
-1. **No factor for few groups.** linearmodels does it, unless told otherwise. On example 2 it gives `std_err` 0.02218437, 0.03167234.
+1. **No factor for few groups.** linearmodels does it, and so does `ivreg2` in Stata, unless told otherwise. On example 2 it gives `std_err` 0.02218437, 0.03167234.
 
 ### What to write in each program
 
-We ran the calls of R and Python on the published examples.
+We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual. What is said of reghdfe and ivreg2 comes from what their authors publish.
 
 | Program | As it is | Follows | To follow another |
 | --- | --- | --- | --- |
@@ -46,6 +46,9 @@ We ran the calls of R and Python on the published examples.
 | R, fixest | `feols(y ~ x, data, cluster = ~g)` | This key | 1: `ssc = ssc(K.adj = FALSE, G.adj = FALSE)` |
 | Python, statsmodels | `OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g})` | This key | 1: `cov_kwds={"groups": g, "use_correction": False}` |
 | Python, linearmodels | `IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g)` | 1 | This key: `debiased=True` |
+| Stata | `regress y x, vce(cluster g)` | This key | 1: no option |
+| Stata, reghdfe | `reghdfe y x, vce(cluster g)` | This key | 1: no option |
+| Stata, ivreg2 | `ivreg2 y x, cluster(g)` | 1 | This key: `small` |
 
 ## Laws: true for any data
 

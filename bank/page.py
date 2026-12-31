@@ -488,6 +488,9 @@ PLACES = {
         'OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g@})',
     ("ols_cluster", "linearmodels"):
         'IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g@)',
+    ("ols_cluster", "Stata"): "regress y x, vce(cluster g)@",
+    ("ols_cluster", "reghdfe"): "reghdfe y x, vce(cluster g)@",
+    ("ols_cluster", "ivreg2"): "ivreg2 y x, cluster(g)@",
     ("ols_two_way_cluster", "sandwich"): "vcovCL(fit, cluster = data.frame(g, h)@)",
     ("ols_two_way_cluster", "fixest"): "feols(y ~ x, data, cluster = ~g + h@)",
     ("ols_two_way_cluster", "statsmodels"):
@@ -495,6 +498,11 @@ PLACES = {
     ("ols_two_way_cluster", "linearmodels"):
         'IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g_and_h@)',
     ("ols_two_way_cluster", "pyfixest"): 'feols("y ~ x", data, vcov={"CRV1": "g + h"}@)',
+    ("ols_two_way_cluster", "Stata"): "regress y x, vce(cluster g h)@",
+    ("ols_two_way_cluster", "cluster2"): "cluster2 y x, fcluster(g) tcluster(h)@",
+    ("ols_two_way_cluster", "cgmreg"): "cgmreg y x, cluster(g h)@",
+    ("ols_two_way_cluster", "reghdfe"): "reghdfe y x, vce(cluster g h)@",
+    ("ols_two_way_cluster", "ivreg2"): "ivreg2 y x, cluster(g h)@",
     ("newey_west", "sandwich"): "NeweyWest(fit, lag = 3@)",
     ("newey_west", "statsmodels"):
         'OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": 3@})',
@@ -514,6 +522,8 @@ def written(row):
         return [row["call"], "", ""]
     if row["language"] == "Stata" and add.startswith(row["call"].split()[0]):
         return [add, "", ""]                       # it is another call, and not an option
+    if row["language"] == "Stata" and "," in before:
+        return [before, f" {add}", after]          # one comma is enough for all the options
     if row["language"] == "SPSS":
         return [before, add.removeprefix("/ICC"), after]
     if row["language"] == "SAS":

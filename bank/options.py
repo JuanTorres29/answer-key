@@ -5,7 +5,8 @@
     Rscript r/options.R              the same with what is R
 
 To run a row is to call the package on the published examples and see which convention gives its
-number. The rows of Stata, SAS and SPSS come from their manuals: we do not have those programs.
+number. The rows of Stata, SAS and SPSS come from their manuals, and those of the commands that
+people write for Stata from their help or their code: we do not have those programs.
 """
 
 import csv
@@ -56,6 +57,11 @@ SAS = "https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, optio
 SPSS = ("https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/"
         "Articles/whichicc.htm")
 STATA = "https://www.stata.com/manuals/{}.pdf"
+CLUSTER2 = "https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/se_programming.htm"
+CGMREG = "https://cameron.econ.ucdavis.edu/research/cgmreg.ado"
+IVREG2 = "http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp, small sample corrections"
+REGHDFE = ("https://github.com/sergiocorreia/reghdfe/blob/29b2b203f534413369d675d0c0f674d61291f536"
+           "/current-code/Regression.mata#L477-L484")
 
 # ----- what a program does by default: method, program, call, answer, and where it says so. When
 # ----- the last one is missing, we ran it: `results/packages.csv` and `results/packages_r.csv`.
@@ -103,6 +109,24 @@ DEFAULTS = [
      "credibility"),
 ]
 
+# ----- the same, for what people use in Stata to cluster the errors. It came after the questions
+# ----- of `questions.py` had been asked, so no question is about it.
+
+LATER = [
+    ("ols_cluster", "Stata", "regress y x, vce(cluster g)", "yes",
+     STATA.format("rregress") + ", formula 6"),
+    ("ols_cluster", "reghdfe", "reghdfe y x, vce(cluster g)", "yes", REGHDFE),
+    ("ols_cluster", "ivreg2", "ivreg2 y x, cluster(g)", "no", IVREG2),
+    ("ols_two_way_cluster", "Stata", "regress y x, vce(cluster g h)", "one for each",
+     STATA.format("rregress") + ", formulas 6 and 13"),
+    ("ols_two_way_cluster", "cluster2", "cluster2 y x, fcluster(g) tcluster(h)", "one for each",
+     CLUSTER2),
+    ("ols_two_way_cluster", "cgmreg", "cgmreg y x, cluster(g h)", "one for each", CGMREG),
+    ("ols_two_way_cluster", "reghdfe", "reghdfe y x, vce(cluster g h)", "the same", REGHDFE),
+    ("ols_two_way_cluster", "ivreg2", "ivreg2 y x, cluster(g h)", "none", IVREG2),
+]
+WRITTEN_FOR = dict.fromkeys(["cluster2", "cgmreg", "reghdfe", "ivreg2"], "Stata")
+
 # ----- method, program, what to add to the call, and the convention that it gives: None for the
 # ----- one of the key, or a place in CONVENTIONS. Then, for Python, the same as arguments of the
 # ----- function in `packages.py`; for what we could not run, where it says so.
@@ -135,6 +159,7 @@ OPTIONS = [
     ("ols_cluster", "fixest", "ssc = ssc(K.adj = FALSE, G.adj = FALSE)", 0),
     ("ols_cluster", "statsmodels", CORRECT.format("g"), 0, {"use_correction": False}),
     ("ols_cluster", "linearmodels", "debiased=True", KEY, {"debiased": True}),
+    ("ols_cluster", "ivreg2", "small", KEY, IVREG2),
     ("ols_two_way_cluster", "sandwich", 'type = "HC0", cadjust = FALSE', 1),
     ("ols_two_way_cluster", "fixest", 'ssc = ssc(G.df = "conventional")', KEY),
     ("ols_two_way_cluster", "fixest", "ssc = ssc(K.adj = FALSE, G.adj = FALSE)", 1),
@@ -145,6 +170,7 @@ OPTIONS = [
      {"ssc": {"G_df": "conventional"}}),
     ("ols_two_way_cluster", "pyfixest", "ssc=ssc(k_adj=False, G_adj=False)", 1,
      {"ssc": {"k_adj": False, "G_adj": False}}),
+    ("ols_two_way_cluster", "ivreg2", "small", 0, IVREG2),
     ("newey_west", "sandwich", "prewhite = FALSE", 0),
     ("newey_west", "sandwich", "prewhite = FALSE, adjust = TRUE", KEY),
     ("newey_west", "statsmodels", 'cov_kwds={"maxlags": 3, "use_correction": True}', KEY,
@@ -188,11 +214,12 @@ def name_of(method, place):
 
 
 def rows():
-    """Every call of DEFAULTS, first as it is and then with each of its options."""
+    """Every call of DEFAULTS and of LATER, first as it is and then with each of its options."""
     out = []
-    for method, program, code, answer, *source in DEFAULTS:
-        known = measured().get((method, program))
-        language = known["language"] if known else program
+    ran = measured()
+    for method, program, code, answer, *source in DEFAULTS + LATER:
+        known = ran.get((method, program))
+        language = known["language"] if known else WRITTEN_FOR.get(program, program)
         kept = [("", LABELS[method][answer], *source)] + [
             option[2:] for option in OPTIONS if option[:2] == (method, program)
         ]

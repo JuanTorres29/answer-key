@@ -97,6 +97,18 @@ def test_what_the_factor_for_few_groups_adds():
         says("newey_west", f"{100 * (np.sqrt(periods / (periods - 2)) - 1):.1f}%")
 
 
+def test_what_each_command_of_stata_gives():
+    own, one, none = (answer["text"] for answer in question("ols_two_way_cluster")["answers"])
+    says("ols_two_way_cluster", f"<code>regress</code> gives {own}, <code>reghdfe</code> {one}, "
+         f"and <code>ivreg2</code> {none} unless you add <code>small</code>")
+    written = {
+        line["program"]: "".join(line["parts"])
+        for line in question("ols_two_way_cluster")["answers"][1]["write"]
+    }
+    assert written["Stata, reghdfe"] == "reghdfe y x, vce(cluster g h)"
+    assert written["Stata, ivreg2"] == "ivreg2 y x, cluster(g h) small"
+
+
 @pytest.mark.parametrize("method", ORDER)
 def test_a_sheet_stands_on_its_own(method):
     page = files()[f"{SHEETS[method].name}/index.html"]
