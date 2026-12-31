@@ -34,3 +34,8 @@ With few digits the ranges are wide, and one number may fit by luck. For every c
 - The columns with a single coefficient cannot be tested, and we will say how many they are.
 
 If few pass, we will say that too.
+
+## What changed after the first run
+
+1. Some systems wrote their numbers with three or four decimals, and the first run took them as exact. Now their rounding counts too, like that of the paper. With it one factor fits in 125 columns and not in 120, and luck would give 62 and not 60.
+2. Reading the code, we found a cause that is not a convention: a column that the system entered twice. We count it apart.

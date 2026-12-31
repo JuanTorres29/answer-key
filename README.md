@@ -136,6 +136,29 @@ I do not have Stata: the two numbers come from the formula that each command pub
 formulas with [what Stata 18 gave the authors of StatsPAI](stata18) on other data, and they agree to nine
 digits.
 
+### When they redo a paper
+
+[Kohler and four colleagues](https://arxiv.org/abs/2604.21965) had seven systems redo the tables of 48
+published papers in Python, without the code of the authors, and
+[published everything that came out](https://zenodo.org/records/22070275). With
+[a plan](experiment/redone/PLAN.md) written before opening it, I looked at the coefficients that came out as
+printed, with a standard error beside them. There are 2,727 of them. In 783 (29%) the standard error is not
+the printed one.
+
+At least 131 of those 783 follow another convention. With that of the paper, they round to the printed number:
+
+| What differs | Standard errors | Right as they came | Right with the convention of the paper |
+| --- | ---: | ---: | ---: |
+| Fixed effects that lie inside the groups. The paper leaves them out of K, and the system counts them (three papers) | 80 | 21 | 80 |
+| Clustered errors after a logit. The system has one more factor, (N - 1) / (N - K) (one paper) | 88 | 47 | 88 |
+| Standard deviations, with N - 1 in the paper and N in the system (one paper) | 81 | 50 | 81 |
+
+No paper is wrong here, and a right coefficient does not warn of any of this. These are my calculations, and
+the authors of the study have not checked them. [How it was done](experiment/redone) has each column, what luck
+would give, and 26 more errors that come from a column entered twice. The first two choices are now in
+[the key of clustered errors](keys/ols_cluster/ANSWER_KEY.md), and it agrees with
+[what Stata 18 gave](stata18).
+
 ### What the public skills say
 
 An assistant can also be taught, and many people share the skills that they write for theirs. On 25

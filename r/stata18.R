@@ -36,6 +36,27 @@ command <- "regress y d x1 x2 x3, vce(cluster g)"
 same("fixest", errors(y ~ d + x1 + x2 + x3, other, cluster = ~g), command)
 same("sandwich", sqrt(diag(vcovCL(long, cluster = other$g))), command)
 
+# Fixed effects that lie inside the groups: fixest leaves them out of K, and lm counts them when each
+# one is a dummy. After a logit, sandwich multiplies by G / (G - 1) and nothing more.
+counties <- read.csv("stata18/counties.csv")
+same("fixest, with the effects after the bar",
+     errors(lemp ~ d | countyreal + year, counties, cluster = ~countyreal),
+     "xtdidregress (lemp) (d), group(countyreal) time(year)")
+dummies <- lm(lemp ~ d + factor(year) + factor(countyreal), counties)
+same("sandwich, with one dummy for each effect",
+     sqrt(diag(vcovCL(dummies, cluster = counties$countyreal))),
+     "didregress (lemp) (d), group(countyreal) time(year)")
+states <- read.csv("stata18/states.csv")
+for (command in c("xtreg l_homicide post unemployrt i.year, fe vce(cluster sid)",
+                  "reghdfe l_homicide post unemployrt i.year, absorb(sid) vce(cluster sid)")) {
+  same("fixest, with the effects after the bar",
+       errors(l_homicide ~ post + unemployrt | sid + year, states, cluster = ~sid), command)
+}
+binary <- read.csv("stata18/logit.csv")
+yes <- glm(bb ~ x1 + sec0, binomial, binary, control = list(epsilon = 1e-14))
+same("sandwich, after glm", sqrt(diag(vcovCL(yes, cluster = binary$cl))),
+     "logit bb x1 sec0, vce(cluster cl)")
+
 command <- "regress y x1 x2, vce(cluster a b)"
 same("fixest, ssc = ssc(G.df = \"conventional\")",
      errors(y ~ x1 + x2, regress_two, cluster = ~a + b, ssc = own), command)

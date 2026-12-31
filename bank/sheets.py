@@ -348,6 +348,22 @@ SHEETS = {
             "(N − K) for few clusters.",
             "Standard errors are clustered by year, without a correction for few clusters.",
         ],
+        also=("With fixed effects, look at what K counts", [
+            "Say that each person has a fixed effect, and the errors are clustered by person or by "
+            "something larger. <code>xtreg, fe</code>, <code>reghdfe</code>, <code>feols</code>, "
+            "<code>felm</code> and <code>pyfixest</code> leave those effects out of K. "
+            "<code>areg</code> and <code>didregress</code> in Stata count them, and so do "
+            "<code>lm</code> and statsmodels when each one goes in as a dummy.",
+            "The coefficient is the same, and the error is not. On made-up data of 500 counties "
+            f'over five years, <a href="{STATA_18}">Stata 18 gave</a> 0.0058 with '
+            "<code>xtdidregress</code> and 0.0065 with <code>didregress</code>. With two rows for "
+            "each person, the second is 1.41 times the first.",
+            "<a href=\"https://doi.org/10.3368/jhr.50.2.317\">Cameron and Miller</a> recommend "
+            "leaving them out. In statsmodels, multiply the error by √((N − K) / (N − K + F)), "
+            "where F is the number of fixed effects inside the groups, less 1.",
+            "After a logit, Stata and sandwich multiply by G / (G − 1) only. statsmodels and "
+            "<code>feglm</code> multiply by (N − 1) / (N − K) too.",
+        ]),
     ),
     "ols_two_way_cluster": Sheet(
         name="two-way-clustered-standard-errors", short="Two-way clustered errors",

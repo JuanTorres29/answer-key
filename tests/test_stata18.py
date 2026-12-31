@@ -10,7 +10,7 @@ import pathlib
 import numpy as np
 import pandas as pd
 import pytest
-from statsmodels.api import OLS, WLS, add_constant
+from statsmodels.api import OLS, WLS, Logit, add_constant
 
 from bank import cross_check
 from bank.conventions import CONVENTIONS
@@ -18,6 +18,7 @@ from bank.conventions import CONVENTIONS
 HERE = pathlib.Path(__file__).resolve().parent.parent
 FOLDER = HERE / "stata18"
 KEY = (HERE / "keys/ols_two_way_cluster/ANSWER_KEY.md").read_text(encoding="utf-8")
+ONE_WAY = (HERE / "keys/ols_cluster/ANSWER_KEY.md").read_text(encoding="utf-8")
 ONE_FACTOR, NO_FACTOR = (other.function for other in CONVENTIONS["ols_two_way_cluster"])
 with open(FOLDER / "gave.csv", encoding="utf-8", newline="") as lines:
     GAVE = list(csv.DictReader(lines))
@@ -44,6 +45,46 @@ def test_regress_with_one_grouping_and_newey():
     same("regress y d x1 x2 x3, vce(cluster g)",
          cross_check.ols_cluster(y, X, rows["g"])["std_err"])
     same("newey y d x1 x2 x3, lag(4)", cross_check.newey_west(y, X, 4)["std_err"])
+
+
+def with_dummies(name, y, regressors, group):
+    """statsmodels with one dummy for each group and each year: its errors, and those that leave the
+    groups out of K."""
+    rows = pd.read_csv(FOLDER / name)
+    dummies = pd.get_dummies(rows[[group, "year"]].astype(str), drop_first=True, dtype=float)
+    X = add_constant(pd.concat([rows[regressors], dummies], axis=1))
+    how = {"cov_type": "cluster", "cov_kwds": {"groups": rows[group]}}
+    errors, (n, k) = OLS(rows[y], X).fit(**how).bse, X.shape
+    return errors, errors * np.sqrt((n - k) / (n - k + rows[group].nunique() - 1))
+
+
+def test_fixed_effects_inside_the_groups():
+    counted, left_out = with_dummies("counties.csv", "lemp", ["d"], "countyreal")
+    same("didregress (lemp) (d), group(countyreal) time(year)", counted)
+    same("xtdidregress (lemp) (d), group(countyreal) time(year)", left_out)
+    said = f"{left_out['d']:.4f} with `xtdidregress` and of {counted['d']:.4f} with `didregress`"
+    assert said in ONE_WAY
+
+    _, left_out = with_dummies("states.csv", "l_homicide", ["post", "unemployrt"], "sid")
+    same("xtreg l_homicide post unemployrt i.year, fe vce(cluster sid)", left_out)
+    same("reghdfe l_homicide post unemployrt i.year, absorb(sid) vce(cluster sid)", left_out)
+
+
+def test_logit_with_groups():
+    rows = pd.read_csv(FOLDER / "logit.csv")
+    X = add_constant(rows[["x1", "sec0"]])
+    fit = Logit(rows["bb"], X).fit(
+        disp=0, method="newton", tol=1e-12, cov_type="cluster", cov_kwds={"groups": rows["cl"]})
+    same("logit bb x1 sec0, vce(cluster cl)", fit.bse * np.sqrt((len(X) - 3) / (len(X) - 1)))
+
+
+@pytest.mark.filterwarnings("ignore:The design matrix is rank-deficient")
+def test_statsmodels_counts_a_column_that_repeats_another():
+    rows, y, X = table("other.csv", "d", "x1", "x2", "x3")
+    how = {"cov_type": "cluster", "cov_kwds": {"groups": rows["g"]}}
+    once, twice = OLS(y, X).fit(**how), OLS(y, X.assign(again=X["x3"])).fit(**how)
+    n, k = X.shape
+    assert twice.bse["d"] / once.bse["d"] == pytest.approx(np.sqrt((n - k) / (n - k - 1)))
 
 
 def test_regress_with_two_groupings():

@@ -1,0 +1,8 @@
+kind,paper,table,columns,systems,in_the_paper,in_the_system,factor,groups_that_fit,standard_errors,right_as_they_came,right_with_the_factor
+convention,10.1086/714778,Table 2,4,4,"logit, vce(cluster) in Stata: G / (G - 1)",statsmodels: G / (G - 1) (N - 1) / (N - K),1.0130,,44,28,44
+convention,10.1086/714778,Table 2,5,4,"logit, vce(cluster) in Stata: G / (G - 1)",statsmodels: G / (G - 1) (N - 1) / (N - K),1.0168,,44,19,44
+convention,10.1017/s0003055421000691,Table 3,1 2 3,4,felm in R: the fixed effects inside the groups do not count in K,"one dummy for each fixed effect, and all of them count in K",1.1246,419 to 424,24,0,24
+convention,10.1111/ajps.12646,Table 1,3 6 9,2,felm in R: the fixed effects inside the groups do not count in K,"one dummy for each fixed effect, and all of them count in K",1.4150,12766 to 12900,8,0,8
+convention,10.1093/ej/ueab065,Table 3,1 2 3 4,3,reghdfe in Stata: the fixed effects inside the groups do not count in K,"one dummy for each fixed effect, and all of them count in K",1.0169,184 to 209,48,21,48
+convention,10.1111/ajps.12614,Table 1,1,4,standard deviation with N - 1,standard deviation with N,0.9979,,81,50,81
+repeated column,10.1093/ej/ueab065,Table 2,1 2 3 4 5,3,"reghdfe in Stata: the language family of the two sides, once","the family of each side, and statsmodels counts both",1.0347,101 to 106,26,0,26
