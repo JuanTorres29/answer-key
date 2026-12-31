@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clustered standard errors: why R, Stata and Python give different numbers</title>
-<meta name="description" content="Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in R and Python to get each number.">
+<meta name="description" content="Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in each one to get each number.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Every answer is right">
 <meta property="og:title" content="Clustered by year: 0.0334 with the factor, 0.0317 without it">
-<meta property="og:description" content="Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in R and Python to get each number.">
+<meta property="og:description" content="Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in each one to get each number.">
 <meta property="og:url" content="https://juantorres29.github.io/answer-key/clustered-standard-errors/">
 <meta property="og:image" content="https://juantorres29.github.io/answer-key/cover.png">
 <meta property="og:image:alt" content="A test question with four answers, all of them marked and all of them right">
@@ -18,7 +18,7 @@
 <link rel="preload" href="../fonts/schola-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/schola-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../page.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Clustered standard errors: why R, Stata and Python give different numbers", "description": "Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in R and Python to get each number.", "url": "https://juantorres29.github.io/answer-key/clustered-standard-errors/", "image": "https://juantorres29.github.io/answer-key/cover.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Torres", "url": "https://github.com/JuanTorres29"}, "isPartOf": {"@type": "WebSite", "name": "Every answer is right", "url": "https://juantorres29.github.io/answer-key/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Clustered standard errors: why R, Stata and Python give different numbers", "description": "Stata, statsmodels, sandwich and fixest correct for having few groups, and linearmodels does not. What to write in each one to get each number.", "url": "https://juantorres29.github.io/answer-key/clustered-standard-errors/", "image": "https://juantorres29.github.io/answer-key/cover.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Torres", "url": "https://github.com/JuanTorres29"}, "isPartOf": {"@type": "WebSite", "name": "Every answer is right", "url": "https://juantorres29.github.io/answer-key/"}}</script>
 </head>
 <body>
 <main class="exam one">
@@ -42,13 +42,15 @@
       <tr><th scope="row">Python, statsmodels</th><td><code>OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g})</code></td></tr>
       <tr><th scope="row">Python, linearmodels</th><td><code>IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g<mark>, debiased=True</mark>)</code></td></tr>
       <tr><th scope="row">Stata</th><td><code>regress y x, vce(cluster g)</code></td></tr>
+      <tr><th scope="row">Stata, reghdfe</th><td><code>reghdfe y x, vce(cluster g)</code></td></tr>
+      <tr><th scope="row">Stata, ivreg2</th><td><code>ivreg2 y x, cluster(g)<mark> small</mark></code></td></tr>
       </table>
       </div>
     </li>
     <li>
       <p class="answer"><svg class="oval" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true"><ellipse cx="19" cy="12" rx="16" ry="10"/><text x="19" y="12.6">B</text><path class="lead" pathLength="1" d="M3.3 15.8L9.1 5.5L8.2 20.0L14.0 3.5L13.3 20.6L19.4 2.2L18.5 21.4L24.6 3.3L24.4 19.9L29.8 3.7L29.1 18.6L34.5 8.8"/></svg><span class="value">0.0317</span></p>
       <svg class="tick" width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path pathLength="1" d="M3 15.5C6 18 8 21 10 25C13 16 18 8 26 2"/></svg>
-      <p class="verdict">Right, if linearmodels is grading.</p>
+      <p class="verdict">Right, if linearmodels or ivreg2 is grading.</p>
       <div class="how">
       <h3>Without the factor.</h3>
       <table class="write">
@@ -56,6 +58,7 @@
       <tr><th scope="row">R, fixest</th><td><code>feols(y ~ x, data, cluster = ~g<mark>, ssc = ssc(K.adj = FALSE, G.adj = FALSE)</mark>)</code></td></tr>
       <tr><th scope="row">Python, statsmodels</th><td><code>OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": g<mark>, "use_correction": False</mark>})</code></td></tr>
       <tr><th scope="row">Python, linearmodels</th><td><code>IV2SLS(y, X, None, None).fit(cov_type="clustered", clusters=g)</code></td></tr>
+      <tr><th scope="row">Stata, ivreg2</th><td><code>ivreg2 y x, cluster(g)</code></td></tr>
       </table>
       </div>
     </li>
@@ -104,7 +107,7 @@ print(model.fit(cov_type="cluster", cov_kwds=by_year).bse["x"])    # 0.03167234<
   <h2>Check your own function</h2>
   <p>The published numbers of this method, the other conventions and the laws that hold on any data are in <a href="https://github.com/JuanTorres29/answer-key/blob/main/keys/ols_cluster/ANSWER_KEY.md">its answer key</a>. <a href="https://github.com/JuanTorres29/answer-key#use-it">One line in a test</a> compares your function with it.</p>
 
-  <p class="note">The data, and one of these answers, as printed by <a href="https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/test_data.htm">M. Petersen</a>. We ran the R and the Python of this page: sandwich 3.1.3, fixest 0.14.2, statsmodels 0.15.0, linearmodels 7.1. What it says of <a href="https://www.stata.com/manuals/rregress.pdf">Stata</a> comes from what they publish. If a number is wrong, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
+  <p class="note">The data, and one of these answers, as printed by <a href="https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/test_data.htm">M. Petersen</a>. We ran the R and the Python of this page: sandwich 3.1.3, fixest 0.14.2, statsmodels 0.15.0, linearmodels 7.1. What it says of <a href="https://www.stata.com/manuals/rregress.pdf">Stata</a>, <a href="https://github.com/sergiocorreia/reghdfe/blob/29b2b203f534413369d675d0c0f674d61291f536/current-code/Regression.mata#L477-L484">reghdfe</a> and <a href="http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp">ivreg2</a> comes from what they publish. If a number is wrong, <a href="https://github.com/JuanTorres29/answer-key/issues/new">tell me</a>.</p>
   <p class="note">Your two numbers are not here? <a href="https://github.com/JuanTorres29/answer-key/issues/new">Write them to me</a> with the data, or with where to get them. When I find the reason, it goes on this sheet. Juan Torres, Bogotá.</p>
 </article>
 

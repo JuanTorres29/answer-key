@@ -455,8 +455,8 @@ FOLLOWS = {
         "package sandwich.",
     "ols_two_way_cluster":
         "The variance by the first grouping, plus that by the second, minus that by both at "
-        "once, each with its own factor G / (G - 1) (N - 1) / (N - K), as in `cluster2` of "
-        "Petersen for Stata and in statsmodels.",
+        "once, each with its own factor G / (G - 1) (N - 1) / (N - K), as in `regress` of Stata "
+        "since version 18, in `cluster2` of Petersen and in statsmodels.",
     "newey_west":
         "The weights of Bartlett, the lags that it is given and the factor N / (N - K), as "
         "`newey` in Stata.",
@@ -581,19 +581,20 @@ CONVENTIONS = {
     "ols_cluster": [
         Convention(
             "No factor for few groups",
-            "linearmodels does it, unless told otherwise.",
+            "linearmodels does it, and so does `ivreg2` in Stata, unless told otherwise.",
             _cluster_plain, example=1,
         ),
     ],
     "ols_two_way_cluster": [
         Convention(
             "One factor for the three parts, that of the grouping with fewer groups",
-            "fixest in R and pyfixest do it, unless told otherwise.",
+            "`reghdfe` in Stata does it. fixest in R and pyfixest do it too, unless told "
+            "otherwise.",
             _two_way(factor=True),
         ),
         Convention(
             "No factor for few groups",
-            "linearmodels does it, unless told otherwise.",
+            "linearmodels does it, and so does `ivreg2` in Stata, unless told otherwise.",
             _two_way(factor=False),
         ),
     ],

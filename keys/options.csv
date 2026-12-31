@@ -68,3 +68,13 @@ one_year_reserve_risk,ChainLadder,R,CDR(MackChainLadder(triangle)),,The last var
 one_year_reserve_risk,ChainLadder,R,CDR(MackChainLadder(triangle)),"est.sigma = ""Mack""",The last variance parameter by Mack's own rule,We ran ChainLadder 0.2.21.
 buhlmann_straub,actuar,R,"cm(~group, data, ratios = r1:r12, weights = w1:w12)",,"A collective premium weighted by credibility, and unbiased variances",We ran actuar 3.3.7.
 buhlmann_straub,actuar,R,"cm(~group, data, ratios = r1:r12, weights = w1:w12)","method = ""iterative""",The variance between groups by iteration (Bichsel and Straub),We ran actuar 3.3.7.
+ols_cluster,Stata,Stata,"regress y x, vce(cluster g)",,The factor G / (G - 1) (N - 1) / (N - K),"https://www.stata.com/manuals/rregress.pdf, formula 6"
+ols_cluster,reghdfe,Stata,"reghdfe y x, vce(cluster g)",,The factor G / (G - 1) (N - 1) / (N - K),https://github.com/sergiocorreia/reghdfe/blob/29b2b203f534413369d675d0c0f674d61291f536/current-code/Regression.mata#L477-L484
+ols_cluster,ivreg2,Stata,"ivreg2 y x, cluster(g)",,No factor for few groups,"http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp, small sample corrections"
+ols_cluster,ivreg2,Stata,"ivreg2 y x, cluster(g)",small,The factor G / (G - 1) (N - 1) / (N - K),"http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp, small sample corrections"
+ols_two_way_cluster,Stata,Stata,"regress y x, vce(cluster g h)",,Each part of the variance with its own factor,"https://www.stata.com/manuals/rregress.pdf, formulas 6 and 13"
+ols_two_way_cluster,cluster2,Stata,"cluster2 y x, fcluster(g) tcluster(h)",,Each part of the variance with its own factor,https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/se_programming.htm
+ols_two_way_cluster,cgmreg,Stata,"cgmreg y x, cluster(g h)",,Each part of the variance with its own factor,https://cameron.econ.ucdavis.edu/research/cgmreg.ado
+ols_two_way_cluster,reghdfe,Stata,"reghdfe y x, vce(cluster g h)",,"One factor for the three parts, that of the grouping with fewer groups",https://github.com/sergiocorreia/reghdfe/blob/29b2b203f534413369d675d0c0f674d61291f536/current-code/Regression.mata#L477-L484
+ols_two_way_cluster,ivreg2,Stata,"ivreg2 y x, cluster(g h)",,No factor for few groups,"http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp, small sample corrections"
+ols_two_way_cluster,ivreg2,Stata,"ivreg2 y x, cluster(g h)",small,"One factor for the three parts, that of the grouping with fewer groups","http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp, small sample corrections"

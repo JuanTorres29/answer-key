@@ -97,7 +97,7 @@ def _changes(convention, example):
     return "; ".join(parts)
 
 
-def _listed(words):
+def listed(words):
     return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
 
 
@@ -114,17 +114,20 @@ def programs(name):
         return ""
     ran = [one for one in ("R", "Python") if any(one == language for _, language, _ in calls)]
     read = [program for program, language, _ in calls if program == language]
+    added = [program for program, language, _ in calls if language not in (program, *ran)]
     text = "\n### What to write in each program\n\n"
-    text += f"We ran the calls of {_listed(ran)} on the published examples."
+    text += f"We ran the calls of {listed(ran)} on the published examples."
     if read:
-        text += f" What is said of {_listed(read)} comes from the manual."
+        text += f" What is said of {listed(read)} comes from the manual."
+    if added:
+        text += f" What is said of {listed(added)} comes from what their authors publish."
     text += "\n\n| Program | As it is | Follows | To follow another |\n| --- | --- | --- | --- |\n"
     for (program, language, code), (plain, *more) in calls.items():
         where = program if program == language else f"{language}, {program}"
         others = [f"{label[row['place']]}: `{row['add']}`" for row in more]
         known = {row["place"] for row in (plain, *more)}
         if missing := [label[place] for place in label if place not in known]:
-            others.append(f"{_listed(missing)}: no option")
+            others.append(f"{listed(missing)}: no option")
         text += f"| {where} | `{code}` | {label[plain['place']]} | {'. '.join(others)} |\n"
     return text + (f"\n{WARNINGS[name]}\n" if name in WARNINGS else "")
 

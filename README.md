@@ -285,7 +285,7 @@ which is what the study did. Three data sets are too large to print and belong t
 
 **To get in one program the number of another,** [keys/options.csv](keys/options.csv) says what to
 write in each one. We ran what is R and Python on the published examples; the rest comes from the
-manuals.
+manuals, or from what the authors of a command publish.
 
 **To test an assistant, or a skill,** there are 74 questions with a known answer in
 [keys/questions.csv](keys/questions.csv). Sixteen give the data and ask for a number that the source
