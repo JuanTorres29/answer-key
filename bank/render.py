@@ -145,7 +145,8 @@ def conventions(name):
         gives = _changes(other, ENTRIES[name].examples[other.example])
         text += f"{number}. **{other.name}.** {other.who} "
         text += f"On example {other.example + 1} it gives {gives}.\n"
-    return text + programs(name)
+    warning = f"\n{WARNINGS[name]}\n" if name in WARNINGS else ""
+    return text + (programs(name) or warning)
 
 
 def key(entry, name=None):
