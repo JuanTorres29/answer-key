@@ -362,7 +362,8 @@ that picks it, anywhere in the answer counts as saying it.
 
 The coefficients agree and the standard errors may not. [One table](keys/stata_in_r.md) has the call in R that
 gives the errors of twelve commands of Stata, from `regress` with `vce(robust)` to `ivregress` with clusters.
-Each call was compared with what Stata 18 gave.
+Each call was compared with what Stata 18 gave. The table also says what the usual call gives, and by which
+factor it differs.
 
 ## Does the key catch a mistake?
 
