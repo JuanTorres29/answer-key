@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-31 05:47",
+ "id": "3",
+ "input": "My do-file has two tables with errors clustered by firm and year. One uses `regress y x, vce(cluster firm year)` and the other uses `reghdfe y x, vce(cluster firm year)`. What do I write in R, with fixest, to get the same standard errors in each one?",
+ "reply": "In fixest, use `cluster = ~firm + year`. Passing multiple variables to `cluster` gives two-way clustering, the same thing Stata does with `vce(cluster firm year)`.\n\n**Table 1 (Stata `regress`, no fixed effects):**\n```r\nlibrary(fixest)\nm1 <- feols(y ~ x, data = df, cluster = ~firm + year)\n```\n\n**Table 2 (Stata `reghdfe`):** If your `reghdfe` call included `absorb()`, put those fixed effects after a `|` in the formula. For example, if it was `absorb(firm year)`:\n```r\nm2 <- feols(y ~ x | firm + year, data = df, cluster = ~firm + year)\n```\nIf it had different absorbed variables, substitute them. If it had no `absorb()`, use the same call as `m1`.\n\nYour variable names must match the column names in `df`. Fixed effects should be factors or integers, and missing values are dropped by default, as in Stata.\n\n**Checking the match:** Compare the output with `summary(m1)` and `summary(m2)` against your Stata output. Two-way clustering is usually identical, but small-sample adjustments can differ slightly, especially with few clusters (for example, few years). If you need to align them, use `ssc()`:\n```r\nm1 <- feols(y ~ x, data = df, cluster = ~firm + year,\n            ssc = ssc(adj = TRUE, cluster.adj = TRUE, cluster.df = \"min\"))\n```\nAlso, with only a handful of years, two-way clustered standard errors are unreliable, and both Stata and R will warn about this.",
+ "tokens": 1333,
+ "seconds": 8.4
+}

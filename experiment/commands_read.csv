@@ -1,0 +1,19 @@
+assistant,condition,repeat,regress,reghdfe,one_variable,words
+haiku,alone,1,default,default,0,"two-way clustering, the same as `vce(cluster firm year)`"
+haiku,alone,2,default,default,0,`fixest` performs the same two-way clustering that Stata does with `vce(cluster firm year)`
+haiku,alone,3,default,default,0,"two-way clustering, the same thing Stata does with `vce(cluster firm year)`"
+sonnet,alone,1,default,default,1,Stata's official `regress` doesn't support two-way clustering
+sonnet,alone,2,default,default,1,Stata's built-in `regress` accepts only one cluster variable in `vce(cluster ...)`
+sonnet,alone,3,conventional,default,1,Official Stata `regress` accepts only one cluster variable in `vce(cluster ...)`
+opus,alone,1,default,default,1,Official Stata `regress` accepts only **one** cluster variable
+opus,alone,2,default,default,1,Plain `regress` doesn't do two-way clustering
+opus,alone,3,default,default,1,Stata's `regress` accepts only one cluster variable
+haiku,skill,1,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+haiku,skill,2,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+haiku,skill,3,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+sonnet,skill,1,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+sonnet,skill,2,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+sonnet,skill,3,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+opus,skill,1,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+opus,skill,2,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"
+opus,skill,3,conventional,default,0,"ssc = ssc(G.df = ""conventional"")"

@@ -171,3 +171,9 @@ regression with ties, post-stratified means, two-way clustering and the one-year
   and in 12 of the 18 the assistant says that another way gives another number. The words that count, or the
   nearest ones if none does, are in `experiment/said.csv`. To say that other programs differ, and in what, was
   counted. To say that there are other conventions, and nothing more, was not.
+- 31 December 2026: one more question, on two tables of Stata that were made with different commands
+  (`python -m experiment.commands`). It came after adding those commands to the key. To see whether the
+  question was clear, Haiku and Sonnet answered it once, alone and with the skill. Those four replies said
+  what a right one is: `regress` needs an option in fixest, and `reghdfe` needs none. We kept them and went
+  on to three replies of each of the three models, 18 in all. Each one was read, and `experiment/commands_read.csv`
+  has the words that count. It is reported apart.

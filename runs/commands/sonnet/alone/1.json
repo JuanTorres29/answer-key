@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-31 05:46",
+ "id": "1",
+ "input": "My do-file has two tables with errors clustered by firm and year. One uses `regress y x, vce(cluster firm year)` and the other uses `reghdfe y x, vce(cluster firm year)`. What do I write in R, with fixest, to get the same standard errors in each one?",
+ "reply": "Unfortunately Stata's official `regress` doesn't support two-way clustering: `vce(cluster firm year)` only takes one cluster variable. If that line runs in your do-file, check whether `regress` is actually a wrapper or other command (e.g. `cgmreg`, `ivreg2`, or `reghdfe, noabsorb`). If it errors, the first table may have been produced some other way.\n\nIn R, with fixest, the point estimates will match regardless. Only the standard errors depend on the small-sample correction.\n\n**Table 1 (no fixed effects):**\n```r\nlibrary(fixest)\n\nm1 <- feols(y ~ x, data = df,\n            vcov = ~ firm + year)\n```\n\n**Table 2 (`reghdfe`):**\n\nIf your `reghdfe` call has an `absorb()` option that you left out of the example, include it after the `|`:\n```r\nm2 <- feols(y ~ x | firm + year, data = df,\n            vcov = ~ firm + year)\n```\nIf it has no absorb (i.e. `noabsorb`), use the same call as `m1`.\n\n**If the standard errors differ slightly from Stata**\n\nMultiway clustering is where the two programs most often disagree, because of the finite-sample adjustment. fixest's default for multiway clustering is `ssc(cluster.df = \"min\")`. Many Stata implementations adjust each cluster dimension with its own G/(G−1) instead. Try:\n\n```r\nfeols(y ~ x | firm + year, data = df,\n      vcov = ~ firm + year,\n      ssc  = ssc(cluster.df = \"conventional\"))\n```\n\nI haven't run this against your data, so I'm not certain which setting matches your Stata version. Fit both and compare with the Stata output, and then keep whichever matches. `reghdfe` also uses `min(G)−1` degrees of freedom for t-tests, which corresponds to fixest's default `t.df = \"min\"`, so p-values should line up once the SEs do.\n\nIf you share a small sample of the data and the Stata output, I can help you pin down the exact `ssc()` settings.",
+ "tokens": 2309,
+ "seconds": 20.1
+}

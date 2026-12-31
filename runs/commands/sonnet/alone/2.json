@@ -1,0 +1,11 @@
+{
+ "assistant": "sonnet",
+ "model": "claude-sonnet-5-5",
+ "condition": "alone",
+ "when": "2026-12-31 05:47",
+ "id": "2",
+ "input": "My do-file has two tables with errors clustered by firm and year. One uses `regress y x, vce(cluster firm year)` and the other uses `reghdfe y x, vce(cluster firm year)`. What do I write in R, with fixest, to get the same standard errors in each one?",
+ "reply": "Use the same call for both tables:\n\n```r\nlibrary(fixest)\n\nm <- feols(y ~ x, data = df, vcov = ~ firm + year)\n```\n\n`vcov = ~ firm + year` gives two-way clustering. `cluster = ~ firm + year` also works.\n\n**Check the `regress` line first.** As far as I know, Stata's built-in `regress` accepts only one cluster variable in `vce(cluster ...)`, so that table probably came from something else (`ivreg2`, `cgmreg`, or `reghdfe` with no `absorb()`), or the command errored. Check the log for that table.\n\n**If your `reghdfe` call has `absorb()`**, put the fixed effects after the `|` in the formula:\n\n```r\nm <- feols(y ~ x | firm + year, data = df, vcov = ~ firm + year)\n```\n\nHere `firm` and `year` are fixed effects as well as cluster variables. fixest's default `fixef.K = \"nested\"` drops fixed effects nested within a cluster variable from the degrees-of-freedom count. I believe this is the same convention `reghdfe` uses.\n\n**If the standard errors differ slightly**, the cause is almost certainly the small-sample correction. fixest's default is `cluster.df = \"min\"`. You can switch to the conventional version and see which one matches your Stata output:\n\n```r\nfeols(y ~ x, data = df,\n      vcov = ~ firm + year,\n      ssc  = ssc(cluster.df = \"conventional\"))\n```\n\nI haven't run this against your data, so compare the output to the Stata tables. If one setting matches `reghdfe` and the other matches your `regress`-style table, use `ssc()` per model to reproduce each.",
+ "tokens": 1962,
+ "seconds": 16.6
+}
