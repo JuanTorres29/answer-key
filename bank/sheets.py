@@ -16,7 +16,7 @@ import json
 import re
 import sys
 
-from .options import rows
+from .options import STATA_18, rows
 from .page import QUESTIONS, ROOT, Answer, Question, each, end, of, one_question, run
 from .render import listed
 
@@ -365,6 +365,9 @@ SHEETS = {
             "<code>regress</code> gives 0.0536, <code>reghdfe</code> 0.0553, and "
             "<code>ivreg2</code> 0.0525 unless you add <code>small</code>. So in the paper name the "
             "command, and not only Stata.",
+            "We do not have Stata. On other data, for which the authors of StatsPAI published "
+            f'<a href="{STATA_18}">what <code>regress</code> gave in Stata 18</a>, fixest with the '
+            "option above gives the same numbers.",
             "Without any factor the error comes out too small. There are only ten years, however "
             "many firms there may be.",
         ],

@@ -76,7 +76,9 @@ jobs:
           CRAN: https://packagemanager.posit.co/cran/__linux__/noble/2026-12-24
 
       - name: What to write in R to get the other numbers
-        run: Rscript r/options.R
+        run: |
+          Rscript r/options.R
+          Rscript r/stata18.R
 
       - name: The keys that can be used from R
         run: Rscript r/test_agrees.R
