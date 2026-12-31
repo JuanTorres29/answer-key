@@ -221,6 +221,13 @@ PHUSE and PSI that compares SAS, R and Python for the pharmaceutical industry, a
 copied from SAS that did not agree with the rest of the page. It
 [accepted the correction](https://github.com/PSIAIMS/CAMIS/pull/649) on December 30, 2026.
 
+It also led to one in a package that was not among these. [StatsPAI](https://github.com/brycewang-stanford/StatsPAI)
+is made for coding assistants, and it runs Stata commands in Python. When one asked for errors clustered by
+two variables, it used only the first and did not say so. On the example in Stata's manual, one error was
+0.0046 where the manual prints 0.0184. I reported it on December 31, and they
+[confirmed it and corrected it](https://github.com/brycewang-stanford/StatsPAI/issues/63) that day, here and in
+other commands that did the same. The correction comes in the version after 1.69.0.
+
 ## One data set, four answers
 
 In 1972, David Cox presented the regression that carries his name with a trial on leukemia. Fitted

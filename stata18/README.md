@@ -18,9 +18,25 @@ commands that cluster the errors, and for `newey`. All of them agree with the ke
 statsmodels and with the functions of the key, and [the one in R](../r/stata18.R) with fixest and sandwich,
 called as the key says.
 
-One thing came out that was not in the key. In the second row, with eight groups in one of the groupings, the
-sum of the three parts has an eigenvalue below 0. Stata sets it to 0, as its manual says. reghdfe, cgmreg
-and fixest do so too, sandwich when you ask for it with `fix = TRUE`, and statsmodels and cluster2 do not.
+## With few groups in one of the groupings
+
+The sum of the three parts can then have an eigenvalue below 0, and even give a variable a variance below 0.
+It happens in the second row above, with eight groups in one of the groupings. Stata sets that eigenvalue
+to 0, as its manual says. reghdfe, cgmreg and fixest do so too, sandwich when you ask for it with
+`fix = TRUE`, and statsmodels, cluster2 and ivreg2 do not.
+
+What is left after that is not one answer. Here one of the groupings has six groups:
+
+| In Stata 18 | Error of `z` |
+| --- | ---: |
+| [`areg y x z, absorb(region) vce(cluster mover t)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_multiway_repair.do) | 0.0099 |
+| [`areg y big z, absorb(region) vce(cluster mover t)`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_multiway_repair.do), where `big` is 1,000 times `x`, plus 5 | 0.00098 |
+| [`reghdfe y x z, absorb(region) cluster(mover t) keepsingletons`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_multiway_repair.do) | 0.0093 |
+| [`ivreg2 y z (x = iv), cluster(mover t) small`](https://github.com/brycewang-stanford/StatsPAI/blob/a30769d78d0d9ea23f267732a897221995560296/tests/reference_parity/_fixtures/_generate_iv_multiway_raw.do) | None, because its variance is -0.0015 |
+
+In the first two rows only the units of `x` change, and the error of `z` becomes ten times smaller: `areg`
+sets the eigenvalue to 0 in the units of the data. reghdfe first divides each variable by its standard
+deviation, so a change of units does not move it. The data are in `few_groups.csv`.
 
 What is said of cluster2 and cgmreg, and of reghdfe and ivreg2 with one grouping, is not here: it comes from
 their code or their help.
