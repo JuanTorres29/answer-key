@@ -15,7 +15,8 @@ laws that hold on any data. Read the key of the method before you write anything
    whoever asked has not read it.
 2. **To get the number of another program,** find both in the table of what to write in each one.
    Two options with the same name may not be the same method. If the table says that there is no
-   option, say so, and do not offer the nearest one as if it were equal.
+   option, say so, and do not offer the nearest one as if it were equal. For a standard error of
+   Stata that has to come out of R, look first in [stata_in_r.md](stata_in_r.md).
 3. **Test with the published numbers and with the laws,** and not with numbers that you worked out
    from the same code.
 4. **If the code and the key do not agree,** find first which convention the code follows. Do not

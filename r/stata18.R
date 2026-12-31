@@ -13,24 +13,54 @@ regress_two <- read.csv("stata18/regress_two.csv")
 reghdfe_two <- read.csv("stata18/reghdfe_two.csv")
 other <- read.csv("stata18/other.csv")
 other <- other[order(other$t), ]
+panel <- read.csv("stata18/panel.csv")
+absorb <- read.csv("stata18/absorb.csv")
+one_row <- read.csv("stata18/one_row.csv")
+page <- paste(readLines("keys/stata_in_r.md"), collapse = " ")
 
-same <- function(what, got, command) {
+# The errors of the call, each one divided by that of Stata.
+beside <- function(got, command) {
   stata <- gave[gave$command == command, ]
   if (!nrow(stata)) stop("Stata did not run ", command)
-  names(got) <- sub("^\\(Intercept\\)$", "_cons", names(got))
-  off <- max(abs(got[stata$coefficient] / stata$std_err - 1))
+  names(got) <- sub("^\\(Intercept\\)$", "_cons", sub("^fit_", "", names(got)))
+  got[stata$coefficient] / stata$std_err
+}
+
+same <- function(what, got, command) {
+  off <- max(abs(beside(got, command) - 1))
   if (is.na(off) || off > 1e-9) stop(what, " is off by ", signif(off, 2), " from ", command)
   cat(sprintf("%-58s as %s\n", what, command))
+}
+
+# The usual call, where it does not give the errors of Stata: how far the farthest one is, and
+# that keys/stata_in_r.md says so.
+apart <- function(what, got, command) {
+  ratio <- beside(got, command)
+  far <- ratio[which.max(abs(ratio - 1))]
+  said <- paste0(signif(100 * abs(far - 1), 2), "% ", if (far > 1) "larger" else "smaller")
+  if (is.na(far) || !grepl(said, page, fixed = TRUE)) stop(what, ": ", said, ", ", command)
+  cat(sprintf("%-58s %s than %s\n", what, said, command))
 }
 
 # When an eigenvalue of the variance comes out below zero, Stata sets it to zero. fixest does it too,
 # and says so in a message. In sandwich you have to ask for it, with fix = TRUE.
 errors <- function(...) suppressWarnings(suppressMessages(se(feols(...))))
 own <- ssc(G.df = "conventional")
+none <- ssc(K.adj = FALSE, G.adj = FALSE)
 fit <- lm(y ~ x1 + x2, regress_two)
 weighted <- lm(y ~ x1 + x2, regress_two, weights = w)
 both <- regress_two[c("a", "b")]
 long <- lm(y ~ d + x1 + x2 + x3, other)
+
+# What Stata calls robust is HC1, and after xtreg it is one group for each panel.
+command <- "regress y x1 x2, vce(robust)"
+pooled <- lm(y ~ x1 + x2, panel)
+same("fixest, vcov = \"hetero\"", errors(y ~ x1 + x2, panel, vcov = "hetero"), command)
+same("sandwich, vcovHC(type = \"HC1\")", sqrt(diag(vcovHC(pooled, type = "HC1"))), command)
+apart("sandwich, vcovHC() as it is", sqrt(diag(vcovHC(pooled))), command)
+command <- "xtreg y x1 x2, fe vce(robust)"
+same("fixest, cluster = ~id", errors(y ~ x1 + x2 | id, panel, cluster = ~id), command)
+apart("fixest, vcov = \"hetero\"", errors(y ~ x1 + x2 | id, panel, vcov = "hetero"), command)
 
 command <- "regress y d x1 x2 x3, vce(cluster g)"
 same("fixest", errors(y ~ d + x1 + x2 + x3, other, cluster = ~g), command)
@@ -52,15 +82,65 @@ for (command in c("xtreg l_homicide post unemployrt i.year, fe vce(cluster sid)"
   same("fixest, with the effects after the bar",
        errors(l_homicide ~ post + unemployrt | sid + year, states, cluster = ~sid), command)
 }
+command <- "xtreg y x1 x2, fe vce(cluster st)"
+same("fixest, with the effects after the bar",
+     errors(y ~ x1 + x2 | id, panel, cluster = ~st), command)
+dummies <- lm(y ~ x1 + x2 + factor(id), panel)
+apart("sandwich, with one dummy for each effect",
+      sqrt(diag(vcovCL(dummies, cluster = panel$st))), command)
+
+# Some effects have a single row. fixest and reghdfe leave those rows out, and xtreg and areg count
+# them.
+command <- "xtreg y x z, fe vce(cluster id)"
+same("fixest, fixef.rm = \"none\"",
+     errors(y ~ x + z | id, one_row, cluster = ~id, fixef.rm = "none"), command)
+apart("fixest, as it is", errors(y ~ x + z | id, one_row, cluster = ~id), command)
+command <- "reghdfe y x1 x2, absorb(firm year) vce(cluster firm)"
+same("fixest, as it is", errors(y ~ x1 + x2 | firm + year, absorb, cluster = ~firm), command)
+command <- "areg y x1 x2, absorb(firm) vce(cluster firm)"
+same("fixest, ssc(K.fixef = \"full\"), fixef.rm = \"none\"",
+     errors(y ~ x1 + x2 | firm, absorb, cluster = ~firm, ssc = ssc(K.fixef = "full"),
+            fixef.rm = "none"), command)
+dummies <- lm(y ~ x1 + x2 + factor(firm), absorb)
+same("sandwich, with one dummy for each effect",
+     sqrt(diag(vcovCL(dummies, cluster = absorb$firm))), command)
+apart("fixest, with the effects after the bar",
+      errors(y ~ x1 + x2 | firm, absorb, cluster = ~firm), command)
 binary <- read.csv("stata18/logit.csv")
 yes <- glm(bb ~ x1 + sec0, binomial, binary, control = list(epsilon = 1e-14))
 same("sandwich, after glm", sqrt(diag(vcovCL(yes, cluster = binary$cl))),
      "logit bb x1 sec0, vce(cluster cl)")
+apart("fixest, feglm(family = binomial)",
+      se(feglm(bb ~ x1 + sec0, binary, binomial, cluster = ~cl, glm.tol = 1e-12)),
+      "logit bb x1 sec0, vce(cluster cl)")
+
+# With instruments, Stata multiplies by nothing unless it is told `small`, and fixest does.
+two_stages <- function(...) errors(y ~ x1 + x2 + x3 | d ~ z1 + z2, other, ...)
+command <- "ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(robust)"
+same("fixest, vcov = \"hetero\", ssc = ssc(K.adj = FALSE)",
+     two_stages(vcov = "hetero", ssc = ssc(K.adj = FALSE)), command)
+apart("fixest, vcov = \"hetero\"", two_stages(vcov = "hetero"), command)
+same("fixest, vcov = \"hetero\"", two_stages(vcov = "hetero"), paste(command, "small"))
+command <- "ivregress 2sls y x1 x2 x3 (d = z1 z2), vce(cluster g)"
+same("fixest, ssc = ssc(K.adj = FALSE, G.adj = FALSE)", two_stages(cluster = ~g, ssc = none), command)
+apart("fixest, as it is", two_stages(cluster = ~g), command)
+same("fixest, as it is", two_stages(cluster = ~g), paste(command, "small"))
+
+# With two groupings, ivreg2 leaves an eigenvalue below zero as it comes out, and so does fixest
+# with vcov_fix = FALSE.
+fit_iv <- feols(y ~ x1 + x2 + x3 | d ~ z1 + z2, other)
+as_it_comes <- function(...) {
+  sqrt(diag(suppressWarnings(vcov(fit_iv, vcov = ~g + yr, vcov_fix = FALSE, ...))))
+}
+command <- "ivreg2 y x1 x2 x3 (d = z1 z2), cluster(g yr)"
+same("fixest, ssc = none, vcov_fix = FALSE", as_it_comes(ssc = none), command)
+same("fixest, vcov_fix = FALSE", as_it_comes(), paste(command, "small"))
 
 command <- "regress y x1 x2, vce(cluster a b)"
 same("fixest, ssc = ssc(G.df = \"conventional\")",
      errors(y ~ x1 + x2, regress_two, cluster = ~a + b, ssc = own), command)
 same("sandwich, fix = TRUE", sqrt(diag(vcovCL(fit, cluster = both, fix = TRUE))), command)
+apart("fixest, as it is", errors(y ~ x1 + x2, regress_two, cluster = ~a + b), command)
 
 command <- "regress y x1 x2 [aw=w], vce(cluster a b)"
 same("fixest, ssc = ssc(G.df = \"conventional\"), weights = ~w",
@@ -69,7 +149,10 @@ same("sandwich", sqrt(diag(vcovCL(weighted, cluster = both))), command)
 
 command <- "reghdfe y x, noabsorb vce(cluster g1 g2)"
 same("fixest, as it is", errors(y ~ x, reghdfe_two, cluster = ~g1 + g2), command)
+apart("sandwich, as it is",
+      sqrt(diag(vcovCL(lm(y ~ x, reghdfe_two), cluster = reghdfe_two[c("g1", "g2")]))), command)
 
 command <- "newey y d x1 x2 x3, lag(4)"
 same("sandwich, NeweyWest(prewhite = FALSE, adjust = TRUE)",
      sqrt(diag(NeweyWest(long, lag = 4, prewhite = FALSE, adjust = TRUE))), command)
+apart("sandwich, NeweyWest() as it is", sqrt(diag(NeweyWest(long, lag = 4))), command)

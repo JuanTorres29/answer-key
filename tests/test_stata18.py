@@ -47,25 +47,47 @@ def test_regress_with_one_grouping_and_newey():
     same("newey y d x1 x2 x3, lag(4)", cross_check.newey_west(y, X, 4)["std_err"])
 
 
-def with_dummies(name, y, regressors, group):
-    """statsmodels with one dummy for each group and each year: its errors, and those that leave the
-    groups out of K."""
+def with_dummies(name, y, regressors, unit, group=None, others=(), alone=True):
+    """statsmodels with one dummy for each unit, and for the years if there are any: its errors, and
+    those that leave the units out of K. `alone` keeps the units that have a single row."""
     rows = pd.read_csv(FOLDER / name)
-    dummies = pd.get_dummies(rows[[group, "year"]].astype(str), drop_first=True, dtype=float)
+    if not alone:
+        rows = rows[rows.groupby(unit)[unit].transform("size") > 1]
+    dummies = pd.get_dummies(rows[[unit, *others]].astype(str), drop_first=True, dtype=float)
     X = add_constant(pd.concat([rows[regressors], dummies], axis=1))
-    how = {"cov_type": "cluster", "cov_kwds": {"groups": rows[group]}}
+    how = {"cov_type": "cluster", "cov_kwds": {"groups": rows[group or unit]}}
     errors, (n, k) = OLS(rows[y], X).fit(**how).bse, X.shape
-    return errors, errors * np.sqrt((n - k) / (n - k + rows[group].nunique() - 1))
+    return errors, errors * np.sqrt((n - k) / (n - k + rows[unit].nunique() - 1))
+
+
+def test_robust_is_hc1_and_after_xtreg_one_group_for_each_panel():
+    rows, y, X = table("panel.csv", "x1", "x2")
+    same("regress y x1 x2, vce(robust)", OLS(y, X).fit(cov_type="HC1").bse)
+    same("xtreg y x1 x2, fe vce(robust)", with_dummies("panel.csv", "y", ["x1", "x2"], "id")[1])
+    same("xtreg y x1 x2, fe vce(cluster st)", with_dummies("panel.csv", "y", ["x1", "x2"], "id", "st")[1])
+
+
+def test_the_effects_with_a_single_row():
+    """xtreg and areg count those rows, and reghdfe leaves them out."""
+    said = (FOLDER / "README.md").read_text(encoding="utf-8")
+    for name, unit in (("one_row.csv", "id"), ("absorb.csv", "firm")):
+        sizes = pd.read_csv(FOLDER / name).groupby(unit).size()
+        assert f"{(sizes == 1).sum()} of its {len(sizes)}" in said
+    same("xtreg y x z, fe vce(cluster id)", with_dummies("one_row.csv", "y", ["x", "z"], "id")[1])
+    same("areg y x1 x2, absorb(firm) vce(cluster firm)",
+         with_dummies("absorb.csv", "y", ["x1", "x2"], "firm")[0])
+    same("reghdfe y x1 x2, absorb(firm year) vce(cluster firm)",
+         with_dummies("absorb.csv", "y", ["x1", "x2"], "firm", others=["year"], alone=False)[1])
 
 
 def test_fixed_effects_inside_the_groups():
-    counted, left_out = with_dummies("counties.csv", "lemp", ["d"], "countyreal")
+    counted, left_out = with_dummies("counties.csv", "lemp", ["d"], "countyreal", others=["year"])
     same("didregress (lemp) (d), group(countyreal) time(year)", counted)
     same("xtdidregress (lemp) (d), group(countyreal) time(year)", left_out)
     said = f"{left_out['d']:.4f} with `xtdidregress` and of {counted['d']:.4f} with `didregress`"
     assert said in ONE_WAY
 
-    _, left_out = with_dummies("states.csv", "l_homicide", ["post", "unemployrt"], "sid")
+    _, left_out = with_dummies("states.csv", "l_homicide", ["post", "unemployrt"], "sid", others=["year"])
     same("xtreg l_homicide post unemployrt i.year, fe vce(cluster sid)", left_out)
     same("reghdfe l_homicide post unemployrt i.year, absorb(sid) vce(cluster sid)", left_out)
 
@@ -108,7 +130,7 @@ def test_reghdfe():
     same("reghdfe y x, noabsorb vce(cluster g1 g2)", dict(zip(X, errors, strict=True)))
 
 
-def test_ivreg2():
+def two_stages():
     """With instruments the same functions serve: the regressors are what the instruments predict,
     and y changes so that the residuals are those of the regression with the regressors as they are.
     """
@@ -117,9 +139,24 @@ def test_ivreg2():
     fitted = np.asarray(Z @ np.linalg.lstsq(Z, X, rcond=None)[0])
     coef = np.linalg.solve(fitted.T @ X.to_numpy(), fitted.T @ y)
     moved = fitted @ coef + (y - X.to_numpy() @ coef)
+    return rows, moved.to_numpy(), fitted, list(X)
+
+
+def test_ivreg2():
+    rows, moved, fitted, names = two_stages()
     for command, function in (("cluster(g yr) small", ONE_FACTOR), ("cluster(g yr)", NO_FACTOR)):
-        errors = function(moved.to_numpy(), fitted, rows["g"], rows["yr"])["std_err"]
-        same(f"ivreg2 y x1 x2 x3 (d = z1 z2), {command}", dict(zip(X, errors, strict=True)))
+        errors = function(moved, fitted, rows["g"], rows["yr"])["std_err"]
+        same(f"ivreg2 y x1 x2 x3 (d = z1 z2), {command}", dict(zip(names, errors, strict=True)))
+
+
+def test_ivregress_multiplies_by_nothing_unless_it_is_told_small():
+    rows, moved, fitted, names = two_stages()
+    groups = {"cov_type": "cluster", "cov_kwds": {"groups": rows["g"], "use_correction": False}}
+    for command, how in (("vce(robust)", {"cov_type": "HC0"}), ("vce(robust) small", {"cov_type": "HC1"}),
+                         ("vce(cluster g)", groups),
+                         ("vce(cluster g) small", {"cov_type": "cluster", "cov_kwds": {"groups": rows["g"]}})):
+        errors = OLS(moved, fitted).fit(**how).bse
+        same(f"ivregress 2sls y x1 x2 x3 (d = z1 z2), {command}", dict(zip(names, errors, strict=True)))
 
 
 def three_parts(X, left, inverse, a, b, k, one_factor):
