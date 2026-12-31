@@ -42,6 +42,8 @@ We ran the calls of R and Python on the published examples. What is said of Stat
 | Stata, reghdfe | `reghdfe y x, vce(cluster g h)` | 1 | This key and 2: no option |
 | Stata, ivreg2 | `ivreg2 y x, cluster(g h)` | 2 | 1: `small`. This key: no option |
 
+We do not have Stata, but the authors of StatsPAI do, and its tests keep [what `regress` gave in Stata 18](https://github.com/brycewang-stanford/StatsPAI/blob/0f1a33a5b4b56e3062f26eed6c11e23b5e95da18/tests/test_b6_regress_twoway_cluster_df.py) on other data, with `vce(cluster a b)`. fixest with `ssc = ssc(G.df = "conventional")` gives the same standard errors, to nine digits. One of the groupings there has only eight groups, and the sum of the three parts gets an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it: on those data, one of the errors of statsmodels is 2% smaller.
+
 ## Laws: true for any data
 
 1. Exchanging the two groupings changes nothing.

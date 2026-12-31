@@ -132,6 +132,11 @@ Without the key, Sonnet and Opus said it every time, and Haiku wrote the same co
 one question, and it was not planned: I had just read in the manual that Stata had changed, to add its
 commands to the key ([each reply](results/commands.csv)).
 
+I do not have Stata. The two numbers come from the formulas that each command publishes. The authors of
+StatsPAI do have it, and on the data of [one of its tests](https://github.com/brycewang-stanford/StatsPAI/blob/0f1a33a5b4b56e3062f26eed6c11e23b5e95da18/tests/test_b6_regress_twoway_cluster_df.py)
+fixest, with the option that the key says, gives what `regress` gave in Stata 18, to nine digits
+([the comparison](r/stata18.R)).
+
 ### What the public skills say
 
 An assistant can also be taught, and many people share the skills that they write for theirs. On 25

@@ -87,6 +87,7 @@
   <h2>Which one to use</h2>
   <p>Either of the first two, if you say which. The single factor of reghdfe and fixest is the more cautious one here. The other is that of Petersen’s program, and of Stata’s own command since version 18.</p>
   <p>In Stata it depends on the command. By their formulas, on these data <code>regress</code> gives 0.0536, <code>reghdfe</code> 0.0553, and <code>ivreg2</code> 0.0525 unless you add <code>small</code>. So in the paper name the command, and not only Stata.</p>
+  <p>We do not have Stata. On other data, for which the authors of StatsPAI published <a href="https://github.com/brycewang-stanford/StatsPAI/blob/0f1a33a5b4b56e3062f26eed6c11e23b5e95da18/tests/test_b6_regress_twoway_cluster_df.py">what <code>regress</code> gave in Stata 18</a>, fixest with the option above gives the same numbers.</p>
   <p>Without any factor the error comes out too small. There are only ten years, however many firms there may be.</p>
 
   <h2>How to say it in a paper</h2>
