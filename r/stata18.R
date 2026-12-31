@@ -45,7 +45,13 @@ apart <- function(what, got, command) {
 
 # The factor that the page gives for the usual call, worked out from N, K, F and G.
 times <- function(factor, got, command, N, K = 3, F = NA, G = NA, near = 1e-9) {
-  if (!grepl(paste0("`", factor, "` times"), page, fixed = TRUE)) stop("not in the page: ", factor)
+  known <- Filter(Negate(is.na), list(N = N, K = K, F = F, G = G))
+  known <- paste(names(known), "=", format(unlist(known), big.mark = ",", trim = TRUE))
+  known <- paste(paste(head(known, -1), collapse = ", "), "and", tail(known, 1))
+  start <- regexpr(paste0("`", factor, "` times: "), page, fixed = TRUE)
+  if (start < 0) stop("not in the page: ", factor)
+  row <- trimws(sub("[|].*", "", substring(page, start)))
+  if (!endsWith(row, paste("with", known))) stop("the page has other values for ", factor, ": ", known)
   by_hand <- eval(parse(text = factor), list(N = N, K = K, F = F, G = G))
   off <- max(abs(beside(got, command) / by_hand - 1))
   if (is.na(off) || off > near) stop(factor, " is off by ", signif(off, 2), " in ", command)

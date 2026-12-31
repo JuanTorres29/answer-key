@@ -1,7 +1,8 @@
 # When the coefficient is right and the standard error is not
 
 Benjamin Kohler, David Zollikofer, Johanna Einsiedler, Alexander Hoyle and Elliott Ash had seven systems redo
-the tables of 48 published papers. The systems got the methods and the data, not the code of the authors, and
+the tables of 48 published papers, which people had already found reproducible through the work of the
+[Institute for Replication](https://www.i4replication.org). The systems got the methods and the data, not the code of the authors, and
 they wrote Python ([paper](https://arxiv.org/abs/2604.21965)). Everything that came out is
 [on Zenodo](https://zenodo.org/records/22070275), under CC BY 4.0. [The plan](PLAN.md) was written before
 opening it.
