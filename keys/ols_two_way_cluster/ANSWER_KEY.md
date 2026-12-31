@@ -42,7 +42,7 @@ We ran the calls of R and Python on the published examples. What is said of Stat
 | Stata, reghdfe | `reghdfe y x, vce(cluster g h)` | 1 | This key and 2: no option |
 | Stata, ivreg2 | `ivreg2 y x, cluster(g h)` | 2 | 1: `small`. This key: no option |
 
-With few groups in one of the groupings, the sum of the three parts can have an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it. On data with eight groups in one of them, one of the errors of statsmodels is 2% smaller than that of Stata.
+With few groups in one of the groupings, the sum of the three parts can have an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In sandwich you add `fix = TRUE`. statsmodels, cluster2 and ivreg2 leave it. On data with eight groups in one of them, one of the errors of statsmodels is 2% smaller than that of Stata. What is left after setting it to 0 can depend on the units of the data. On data with six groups in one of them, `areg` in Stata 18 gave 0.0099 as the error of one variable, and 0.00098 when the other variable was multiplied by 1,000. reghdfe divides each variable by its standard deviation first, so a change of units does not move its errors. When this happens, say so with the result.
 
 ## Laws: true for any data
 

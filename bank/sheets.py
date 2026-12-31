@@ -370,6 +370,12 @@ SHEETS = {
             "<code>reghdfe</code> and <code>ivreg2</code> do what is said here.",
             "Without any factor the error comes out too small. There are only ten years, however "
             "many firms there may be.",
+            "With very few groups in one of the two, such as six years, look twice. The variance can "
+            "come out below zero, and each program does something else then. <code>ivreg2</code> "
+            "gives no error, and that of Stata’s <code>areg</code> can change with the units of the "
+            f'other variables: in <a href="{STATA_18}#with-few-groups-in-one-of-the-groupings">an '
+            "example from Stata 18</a> it goes from 0.0099 to "
+            "0.00098 when another variable is multiplied by 1,000.",
         ],
         say=[
             "Standard errors are clustered by firm and by year, and each part of the variance has "

@@ -198,8 +198,13 @@ OPTIONS = [
 WARNINGS = {
     "ols_two_way_cluster": "With few groups in one of the groupings, the sum of the three parts can "
     "have an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In "
-    "sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it. On data with eight groups in "
-    "one of them, one of the errors of statsmodels is 2% smaller than that of Stata.",
+    "sandwich you add `fix = TRUE`. statsmodels, cluster2 and ivreg2 leave it. On data with eight "
+    "groups in one of them, one of the errors of statsmodels is 2% smaller than that of Stata. "
+    "What is left after setting it to 0 can depend on the units of the data. On data with six "
+    "groups in one of them, `areg` in Stata 18 gave 0.0099 as the error of one variable, and "
+    "0.00098 when the other variable was multiplied by 1,000. reghdfe divides each variable by its "
+    "standard deviation first, so a change of units does not move its errors. When this happens, "
+    "say so with the result.",
     "random_effects": "Careful with `method_re=\"dl\"` in statsmodels 0.12 to 0.15.0. When the "
     "studies differ less than chance alone would make them differ, the variance between studies "
     "of this method is 0, and there it comes out negative. `sd_eff_w_re` is then wrong, nine "

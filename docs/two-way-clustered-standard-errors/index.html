@@ -89,6 +89,7 @@
   <p>In Stata it depends on the command. By their formulas, on these data <code>regress</code> gives 0.0536, <code>reghdfe</code> 0.0553, and <code>ivreg2</code> 0.0525 unless you add <code>small</code>. So in the paper name the command, and not only Stata.</p>
   <p>We do not have Stata, but we compared these formulas with <a href="https://github.com/JuanTorres29/answer-key/tree/main/stata18">what Stata 18 gave the authors of StatsPAI</a> on other data. <code>regress</code>, <code>reghdfe</code> and <code>ivreg2</code> do what is said here.</p>
   <p>Without any factor the error comes out too small. There are only ten years, however many firms there may be.</p>
+  <p>With very few groups in one of the two, such as six years, look twice. The variance can come out below zero, and each program does something else then. <code>ivreg2</code> gives no error, and that of Stata’s <code>areg</code> can change with the units of the other variables: in <a href="https://github.com/JuanTorres29/answer-key/tree/main/stata18#with-few-groups-in-one-of-the-groupings">an example from Stata 18</a> it goes from 0.0099 to 0.00098 when another variable is multiplied by 1,000.</p>
 
   <h2>How to say it in a paper</h2>
   <dl class="say-it">
