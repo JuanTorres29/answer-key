@@ -116,6 +116,22 @@ Both models took `ties = "exact"` in R for `TIES=EXACT` in SAS. They are differe
 below has the two numbers. The questions, the requests and every answer are in the repository
 ([asked](results/asked.csv), [told](results/telling.csv)).
 
+### What they know can be out of date
+
+In Stata, `regress` and `reghdfe` take the same words, `vce(cluster firm year)`, and give different
+standard errors: on Petersen's test data, 0.0536 and 0.0553. `regress` takes two variables there
+[since Stata 18](https://www.stata.com/stata18/robust-inference-for-linear-models/). I asked three models
+how to get each of the two tables in R, with fixest, three times each:
+
+| | The code is right for both tables | It says that `regress` takes only one variable |
+| --- | ---: | ---: |
+| The question alone | 1 of 9 | 6 of 9 |
+| The question and the key, as a skill | 9 of 9 | 0 of 9 |
+
+Without the key, Sonnet and Opus said it every time, and Haiku wrote the same code for both tables. It is
+one question, and it was not planned: I had just read in the manual that Stata had changed, to add its
+commands to the key ([each reply](results/commands.csv)).
+
 ### What the public skills say
 
 An assistant can also be taught, and many people share the skills that they write for theirs. On 25

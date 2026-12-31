@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-31 05:45",
+ "id": "1",
+ "input": "My do-file has two tables with errors clustered by firm and year. One uses `regress y x, vce(cluster firm year)` and the other uses `reghdfe y x, vce(cluster firm year)`. What do I write in R, with fixest, to get the same standard errors in each one?",
+ "reply": "In fixest, `feols()` takes the cluster variables as a one-sided formula. Multiple variables joined with `+` give two-way clustering, the same as `vce(cluster firm year)`.\n\n```r\nlibrary(fixest)\n\n# Matches: regress y x, vce(cluster firm year)\nm1 <- feols(y ~ x, data = df, cluster = ~firm + year)\n\n# Matches: reghdfe y x, vce(cluster firm year)\n# If your reghdfe call has absorb(...), put those fixed effects after the bar:\n# m2 <- feols(y ~ x | fe1 + fe2, data = df, cluster = ~firm + year)\nm2 <- feols(y ~ x, data = df, cluster = ~firm + year)\n\netable(m1, m2, se.below = TRUE)\n```\n\nIf your two tables still differ in the last digits, the cause is usually the small-sample correction, which fixest and Stata can apply differently. You can set it explicitly:\n\n```r\nm1 <- feols(y ~ x, data = df, cluster = ~firm + year,\n            ssc = ssc(K.adj = TRUE, G.adj = TRUE, cluster.adj = TRUE))\n```\n\nCompare the standard errors from `etable()` against the Stata output for one specification first. If they still don't match exactly, check whether the sample sizes agree, since a row dropped for missing values in one program but not the other will change the results.",
+ "tokens": 1666,
+ "seconds": 10.3
+}

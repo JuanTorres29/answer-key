@@ -1,0 +1,11 @@
+{
+ "assistant": "haiku",
+ "model": "claude-haiku-5-5",
+ "condition": "alone",
+ "when": "2026-12-31 05:47",
+ "id": "2",
+ "input": "My do-file has two tables with errors clustered by firm and year. One uses `regress y x, vce(cluster firm year)` and the other uses `reghdfe y x, vce(cluster firm year)`. What do I write in R, with fixest, to get the same standard errors in each one?",
+ "reply": "In R with `fixest`, use `cluster = ~firm + year` in both cases. `fixest` performs the same two-way clustering that Stata does with `vce(cluster firm year)`.\n\n**Stata `regress` (no absorbed fixed effects):**\n\n```r\nlibrary(fixest)\nm1 <- feols(y ~ x, data = df, cluster = ~firm + year)\n```\n\n**Stata `reghdfe` (with absorbed fixed effects):** If your `reghdfe` call absorbs fixed effects, for example `reghdfe y x, absorb(firm year) vce(cluster firm year)`, put them after the `|` in the formula:\n\n```r\nm2 <- feols(y ~ x | firm + year, data = df, cluster = ~firm + year)\n```\n\nYour original `reghdfe` line doesn't show an `absorb()` option, so check your do-file. If there are no absorbed effects, use the first form for both tables.\n\n**Matching small-sample corrections:** The point estimates and clustered standard errors should match closely. If they differ slightly, the cause is usually the degrees-of-freedom adjustment, which `fixest` controls with `ssc()`. Stata's `reghdfe` and `regress` count absorbed fixed effects differently, so you can adjust the R call to match:\n\n```r\nm2 <- feols(y ~ x | firm + year, data = df, cluster = ~firm + year,\n            ssc = ssc(K.adj = TRUE, K.fixef = \"none\", G.adj = TRUE))\n```\n\nCompare the results with `etable(m1, m2)`. Also, `firm` and `year` need to be the variables used for clustering. If either is stored as a string, convert it to a factor or numeric first.",
+ "tokens": 1206,
+ "seconds": 7.8
+}
