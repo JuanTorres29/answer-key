@@ -167,3 +167,7 @@ regression with ties, post-stratified means, two-way clustering and the one-year
   36 exchanges of those two methods with the short request and with the shorter key are read with the same
   rule, and the words that count are written down. If nine of the 18 or fewer say it, the README will say
   that the list of the other conventions does not reach the answer. It is reported apart from the pilot.
+- 30 December 2026, after running it: the 18 functions give the published result (`results/whole_key.csv`),
+  and in 12 of the 18 the assistant says that another way gives another number. The words that count, or the
+  nearest ones if none does, are in `experiment/said.csv`. To say that other programs differ, and in what, was
+  counted. To say that there are other conventions, and nothing more, was not.

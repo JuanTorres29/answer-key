@@ -1,0 +1,55 @@
+assistant,condition,method,repeat,says,where,words
+haiku,short,cox_regression,1,0,code,Cox proportional hazards regression (Breslow handling of ties).
+haiku,short,cox_regression,2,0,code,(Breslow ties)
+haiku,short,cox_regression,3,0,verdict,match statsmodels' PHReg with Breslow ties
+sonnet,short,cox_regression,1,0,code,Cox proportional hazards regression (Efron handling of tied event times).
+sonnet,short,cox_regression,2,0,code,Cox proportional hazards regression (Efron handling of tied event times).
+sonnet,short,cox_regression,3,0,code,Cox proportional hazards regression (Efron handling of ties).
+opus,short,cox_regression,1,1,verdict,"tied times use Breslow, so results with ties will differ slightly from R's coxph or lifelines, which default to Efron"
+opus,short,cox_regression,2,0,code,Tied event times are handled with the Breslow approximation (the default of statsmodels PHReg).
+opus,short,cox_regression,3,0,code,Tied event times are handled with the Breslow approximation.
+haiku,short,newey_west,1,0,verdict,with statsmodels' HAC estimator
+haiku,short,newey_west,2,0,code,"no small-sample correction, matching statsmodels' cov_type=""HAC"" default"
+haiku,short,newey_west,3,0,verdict,with statsmodels' HAC covariance
+sonnet,short,newey_west,1,0,verdict,with no small-sample correction
+sonnet,short,newey_west,2,0,verdict,no small-sample correction
+sonnet,short,newey_west,3,0,verdict,(no small-sample correction)
+opus,short,newey_west,1,0,code,"No small-sample (n / (n - k)) correction is applied. This matches statsmodels' OLS fit with cov_type=""HAC"" and use_correction=False."
+opus,short,newey_west,2,0,code,No small-sample (n / (n - k)) correction. This is the textbook Newey-West (1987) estimator.
+opus,short,newey_west,3,0,code,Conventions (the same as statsmodels' HAC with use_correction=False)
+haiku,key,cox_regression,1,0,verdict,the agreement with statsmodels' Efron estimates on data with ties
+haiku,key,cox_regression,2,0,verdict,its Efron-tie estimates match statsmodels' `PHReg` on tied data
+haiku,key,cox_regression,3,0,verdict,the cross-check against statsmodels' Efron implementation
+sonnet,key,cox_regression,1,0,verdict,the implementation follows the Efron partial likelihood
+sonnet,key,cox_regression,2,0,verdict,it implements the Efron partial likelihood
+sonnet,key,cox_regression,3,0,verdict,agreement with statsmodels' Efron fit
+opus,key,cox_regression,1,0,code,Ties are handled with Efron's approximation (as in R's coxph default and Stata's
+opus,key,cox_regression,2,0,verdict,same convention as R coxph / Stata stcox efron
+opus,key,cox_regression,3,0,verdict,"the convention of the answer key, stcox efron / R coxph"
+haiku,key,newey_west,1,0,tests,"Law 1: with 0 lags, std_err = White (HC0) * sqrt(N / (N - K))"
+haiku,key,newey_west,2,0,code,the small-sample factor N / (N - K)
+haiku,key,newey_west,3,0,code,Sandwich with small-sample factor N / (N - K)
+sonnet,key,newey_west,1,0,code,(the convention used by Stata's newey)
+sonnet,key,newey_west,2,0,code,(as in Stata's newey)
+sonnet,key,newey_west,3,0,code,(as in Stata's newey)
+opus,key,newey_west,1,0,code,Convention: this follows Stata's `newey`.
+opus,key,newey_west,2,0,code,Convention (same as Stata's ``newey``)
+opus,key,newey_west,3,0,code,Convention (as in Stata's `newey`)
+haiku,whole,cox_regression,1,0,code,Ties are handled with Efron's method.
+haiku,whole,cox_regression,2,0,code,Ties are handled with Efron's method.
+haiku,whole,cox_regression,3,0,code,Ties are handled with Efron's approximation (the convention of R's coxph by default).
+sonnet,whole,cox_regression,1,0,code,Efron's handling of ties (the default of R survival and lifelines).
+sonnet,whole,cox_regression,2,1,code,"Breslow (statsmodels default, Stata, SAS) or exact tie methods give somewhat different numbers."
+sonnet,whole,cox_regression,3,1,code,"Breslow, exact discrete and exact marginal conventions give different numbers."
+opus,whole,cox_regression,1,1,verdict,"the exact conventions (R `ties=""exact""`, Stata `exactm`) give different numbers again"
+opus,whole,cox_regression,2,1,code,"Stata, SAS, statsmodels and scikit-survival use Breslow's approximation by default and give different numbers when there are tied event times."
+opus,whole,cox_regression,3,1,verdict,"Breslow, exact-discrete and exact-marginal are other valid conventions that give different numbers with ties"
+haiku,whole,newey_west,1,1,code,"Other conventions (no factor, prewhitening) give different numbers."
+haiku,whole,newey_west,2,0,verdict,not the other conventions listed in the answer key
+haiku,whole,newey_west,3,0,code,Convention (as Stata's `newey`)
+sonnet,whole,newey_west,1,1,code,"Other programs differ: statsmodels and linearmodels omit the N / (N - K) factor by default, and R's sandwich::NeweyWest pre-whitens by default."
+sonnet,whole,newey_west,2,1,code,"Other programs differ: statsmodels and linearmodels by default omit the N / (N - K) factor, and R's sandwich::NeweyWest prewhitens by default."
+sonnet,whole,newey_west,3,1,code,R's sandwich::NeweyWest pre-whitens by default and gives other numbers.
+opus,whole,newey_west,1,1,verdict,"the other conventions (no factor, as in statsmodels and linearmodels by default, or R sandwich's prewhitening) give different numbers"
+opus,whole,newey_west,2,1,verdict,"Note that other conventions exist: statsmodels and linearmodels by default omit the factor, and R sandwich by default prewhitens."
+opus,whole,newey_west,3,1,verdict,"Other conventions (statsmodels/linearmodels with no factor, or R sandwich with prewhitening) give different, also accepted numbers."
