@@ -38,7 +38,7 @@ Others are accepted too, and give other numbers. Say which one you follow, and t
 
 ### What to write in each program
 
-We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual. What is said of reghdfe and ivreg2 comes from what their authors publish.
+We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual. What is said of reghdfe and ivreg2 comes from what their authors publish. For `regress` we also compared it with [what Stata 18 gave](https://github.com/JuanTorres29/answer-key/tree/main/stata18) on other data.
 
 | Program | As it is | Follows | To follow another |
 | --- | --- | --- | --- |

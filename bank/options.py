@@ -57,10 +57,13 @@ SAS = "https://support.sas.com/documentation/onlinedoc/stat/131/phreg.pdf, optio
 SPSS = ("https://public.dhe.ibm.com/software/analytics/spss/support/Stats/Docs/Statistics/"
         "Articles/whichicc.htm")
 STATA = "https://www.stata.com/manuals/{}.pdf"
-STATA_18 = (    # we do not have Stata: the tests of a package whose authors do keep what it gave
-    "https://github.com/brycewang-stanford/StatsPAI/blob/0f1a33a5b4b56e3062f26eed6c11e23b5e95da18/tests/"
-    "test_b6_regress_twoway_cluster_df.py"
-)
+# we do not have Stata, and the authors of StatsPAI do: what these commands gave them is in stata18/
+STATA_18 = "https://github.com/JuanTorres29/answer-key/tree/main/stata18"
+IN_STATA_18 = {
+    "ols_cluster": ["regress"],
+    "ols_two_way_cluster": ["regress", "reghdfe", "ivreg2"],
+    "newey_west": ["newey"],
+}
 CLUSTER2 = "https://www.kellogg.northwestern.edu/faculty/petersen/htm/papers/se/se_programming.htm"
 CGMREG = "https://cameron.econ.ucdavis.edu/research/cgmreg.ado"
 IVREG2 = "http://fmwww.bc.edu/repec/bocode/i/ivreg2.sthlp, small sample corrections"
@@ -190,16 +193,13 @@ OPTIONS = [
 
 # ----- what to know before using one of those options. For random_effects, `results/packages.csv`
 # ----- has the law that it breaks, and `experiment/below_zero.py` counts how often. For
-# ----- ols_two_way_cluster, `r/stata18.R` and `tests/test_stata18.py` compare the numbers.
+# ----- ols_two_way_cluster, `tests/test_stata18.py` compares the numbers.
 
 WARNINGS = {
-    "ols_two_way_cluster": "We do not have Stata, but the authors of StatsPAI do, and its tests "
-    f"keep [what `regress` gave in Stata 18]({STATA_18}) on other data, with "
-    "`vce(cluster a b)`. fixest with `ssc = ssc(G.df = \"conventional\")` gives the same standard "
-    "errors, to nine digits. One of the groupings there has only eight groups, and the sum of the "
-    "three parts gets an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and "
-    "fixest. In sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it: on those data, "
-    "one of the errors of statsmodels is 2% smaller.",
+    "ols_two_way_cluster": "With few groups in one of the groupings, the sum of the three parts can "
+    "have an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In "
+    "sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it. On data with eight groups in "
+    "one of them, one of the errors of statsmodels is 2% smaller than that of Stata.",
     "random_effects": "Careful with `method_re=\"dl\"` in statsmodels 0.12 to 0.15.0. When the "
     "studies differ less than chance alone would make them differ, the variance between studies "
     "of this method is 0, and there it comes out negative. `sd_eff_w_re` is then wrong, nine "

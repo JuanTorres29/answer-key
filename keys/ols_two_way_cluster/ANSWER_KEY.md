@@ -27,7 +27,7 @@ Others are accepted too, and give other numbers. Say which one you follow, and t
 
 ### What to write in each program
 
-We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual. What is said of cluster2, cgmreg, reghdfe and ivreg2 comes from what their authors publish.
+We ran the calls of R and Python on the published examples. What is said of Stata comes from the manual. What is said of cluster2, cgmreg, reghdfe and ivreg2 comes from what their authors publish. For `regress`, `reghdfe` and `ivreg2` we also compared it with [what Stata 18 gave](https://github.com/JuanTorres29/answer-key/tree/main/stata18) on other data.
 
 | Program | As it is | Follows | To follow another |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ We ran the calls of R and Python on the published examples. What is said of Stat
 | Stata, reghdfe | `reghdfe y x, vce(cluster g h)` | 1 | This key and 2: no option |
 | Stata, ivreg2 | `ivreg2 y x, cluster(g h)` | 2 | 1: `small`. This key: no option |
 
-We do not have Stata, but the authors of StatsPAI do, and its tests keep [what `regress` gave in Stata 18](https://github.com/brycewang-stanford/StatsPAI/blob/0f1a33a5b4b56e3062f26eed6c11e23b5e95da18/tests/test_b6_regress_twoway_cluster_df.py) on other data, with `vce(cluster a b)`. fixest with `ssc = ssc(G.df = "conventional")` gives the same standard errors, to nine digits. One of the groupings there has only eight groups, and the sum of the three parts gets an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it: on those data, one of the errors of statsmodels is 2% smaller.
+With few groups in one of the groupings, the sum of the three parts can have an eigenvalue below 0. Stata sets it to 0, and so do reghdfe, cgmreg and fixest. In sandwich you add `fix = TRUE`. statsmodels and cluster2 leave it. On data with eight groups in one of them, one of the errors of statsmodels is 2% smaller than that of Stata.
 
 ## Laws: true for any data
 
