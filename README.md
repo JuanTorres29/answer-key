@@ -52,14 +52,14 @@ number was not enough.
 - **Most of them were not blunders.** Of those 21, 16 follow another accepted convention. Eleven of those
   answers name the one they took, and only two say that other programs give other numbers, or that the
   result still has to be confirmed. Nine passed all their tests and were called right, and all nine are of
-  these. The other five of the 21 were mistakes, and in all five the assistant did say that the result was
-  not confirmed.
+  these. The other five of the 21 were mistakes, and in all five the assistant said that it was not sure:
+  four times because nothing had confirmed the result, and once for a reason that was not the mistake.
 - **A mistake can agree with its own test and be called right.** It happened once. With the full description,
   one function for the one-year risk of insurance reserves left out a term. Its total was 75,412 where the
   article prints 81,081, which is 7% too low, and between 6% and 30% for each year. The simulation that was
   written to test it left out the same term, so the two agreed, and the answer was "RIGHT"
-  ([the exchange](runs/write/sonnet/full/one_year_reserve_risk.2.json)). The other nine mistakes of the two
-  models came with a warning that the result was not confirmed.
+  ([the exchange](runs/write/sonnet/full/one_year_reserve_risk.2.json)). In the other nine mistakes of the
+  two models the answer was "UNSURE".
 - **The 81% mixes two things.** The mistakes are planted in our function, and a test counts only if our
   function passes it. The tests of the 75 functions that gave the published result catch 94% of them. Those
   of the other 21 expect another number. Fewer of them count, and they catch 35%.
@@ -68,8 +68,17 @@ number was not enough.
   48 functions, 42 give the published result, next to 35 of Haiku and 40 of Sonnet, and none of the other six is
   a mistake. They are its three Cox regressions and its three Newey-West errors, and each one follows another
   accepted convention. All six name the one they took, only one says that R gives another number, and two were
-  called right. With the key, all six functions of those two methods give the published result
-  ([each exchange](results/stronger.csv)).
+  called right. With the first version of the key, all six functions of those two methods give the published
+  result ([each exchange](results/stronger.csv)).
+- **It is not a matter of rounding.** Of the 25 functions of the three models that follow another convention,
+  23 move a published number by 3% to 47%. The other two move it by 2% and by less than 0.001%.
+- **With the whole key they also say it, but not all of them.** By a mistake of mine, Opus had got the first
+  version of the key too, without the list of the other conventions. So I wrote down
+  [what would count](PROTOCOL.md), and ran those two methods again with the key as it is published, three
+  times with each of the three models. All 18 functions give the published result, and in 12 of the 18 the
+  assistant says that another accepted way gives another number. With the short request it was one of 18, and
+  with the first version of the key, none. Opus said it in all six, Sonnet in five and Haiku in one, and
+  seven of the 12 say it only in the comments of the code ([what each one said](experiment/said.csv)).
 - **A small open model could not do it.** Qwen 3.5 9B, on a personal computer, got through 10 of the 16
   methods before its time ran out, so by our own rules it does not count. It had 0 of 10 right with the
   short request, 2 with the full description and 3 with the key.
@@ -99,9 +108,9 @@ and you can use it today. What it does not give is the right number: that is the
 given as [a skill](keys/SKILL.md), both models were right in all 29 of the first two rows, and said it in
 all 29 requests without being asked.
 
-A printed number alone does not make them say it. None of the six Cox regressions written with the first
-version of the key told that there was another way. That is why the key now lists the others, and the skill
-asks to say it.
+A printed number alone does not make them say it. None of the nine Cox regressions written with the first
+version of the key told that there was another way. That is why the key now lists the others. With the list
+five of nine did, and the skill also asks to say it.
 
 Both models took `ties = "exact"` in R for `TIES=EXACT` in SAS. They are different methods, and the table
 below has the two numbers. The questions, the requests and every answer are in the repository
@@ -364,7 +373,7 @@ requests about programs came later, and the protocol says when and why. Every ex
   are in projects started in 2026, and each one was tried on one or two examples.
 - How often packages are wrong. I found the 79 by name or already knew them, and each one was tried only in
   the methods of this key.
-- How other assistants do. The study has two, of the same company.
+- How other assistants do. The study has two, and a third one in part, all of the same company.
 - How it goes with everyday methods. Four of the 16 were added because they are harder or less common,
   after a trial in which the other twelve went mostly well, and ten of the 21 misses are in those four.
 - That the assistants would keep quiet with more room. In the first part they had one sentence for the

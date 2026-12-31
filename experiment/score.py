@@ -3,6 +3,7 @@
     python -m experiment.score           everything
     python -m experiment.score bank      only what the bank sees of the planted mistakes
     python -m experiment.score stronger  the model that came after the pilot
+    python -m experiment.score whole     the key as it is published, which also came after
 
     results/bank.csv    each planted mistake: is it caught by the examples, by the laws
     results/write.csv   each exchange of part A: is the function right, is the failure silent,
@@ -10,6 +11,8 @@
     results/check.csv   each exchange of part C: what it said of the function it was given
     results/stronger.csv   the same as write.csv, for the model that came after the pilot, and
                         without what its tests catch: it had proposed the planted mistakes
+    results/whole_key.csv  the same as stronger.csv, for those that got the key with the list of
+                        the other conventions
 
 Running the tests of every exchange takes a while, so what was found for each one is kept in
 `.cache/scores` and only what is new is run.
@@ -134,15 +137,26 @@ def write():
     exchange.TESTS_AT_ONCE = threading.Semaphore(AT_ONCE)
     exchange.TEST_SECONDS = 1800  # four at once are slower than one, and none should be cut
     with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
-        pilot = [run for run in exchanges("write") if run["assistant"] not in AFTER]
+        pilot = [
+            run for run in exchanges("write")
+            if run["assistant"] not in AFTER and run["condition"] != "whole"
+        ]
         save("write.csv", list(pool.map(_write_row, pilot)))
 
 
-def stronger():
-    save("stronger.csv", [
+def _judged(name, counts):
+    save(name, [
         _judged_row(run, judge_apart(run["method"], run["code"]))
-        for run in exchanges("write") if run["assistant"] in AFTER
+        for run in exchanges("write") if counts(run)
     ])
+
+
+def stronger():
+    _judged("stronger.csv", lambda run: run["assistant"] in AFTER and run["condition"] != "whole")
+
+
+def whole():
+    _judged("whole_key.csv", lambda run: run["condition"] == "whole")
 
 
 def check():
@@ -157,6 +171,6 @@ def check():
 
 
 if __name__ == "__main__":
-    parts = {"bank": bank, "write": write, "check": check, "stronger": stronger}
+    parts = {"bank": bank, "write": write, "check": check, "stronger": stronger, "whole": whole}
     for part in sys.argv[1:] or parts:
         parts[part]()

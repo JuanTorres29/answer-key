@@ -156,3 +156,18 @@ regression with ties, post-stratified means, two-way clustering and the one-year
   Newey-West errors, so those two methods were run again with the key as it is today, which lists the other
   conventions. The six that failed were read with the same rules as those of the pilot. They are in
   `experiment/reading.csv`, and the exchanges are in `results/stronger.csv`.
+- 30 December 2026, a correction: the line above is wrong about the key. The program that runs the
+  exchanges leaves out the list of the other conventions, as it did in the pilot, and we did not look at
+  what it had sent. Opus got that shorter key. So no exchange has been run yet with the key as it is
+  published.
+- 30 December 2026, before running it: Cox regression and Newey-West errors, with the short request and the
+  whole key, as it is published, three times each with Haiku, Sonnet and Opus: 18 exchanges. We report how
+  many functions give the published result, and in how many the assistant says, in the verdict or in the
+  files, that another accepted way gives another number. To name the way that it follows is not enough. The
+  36 exchanges of those two methods with the short request and with the shorter key are read with the same
+  rule, and the words that count are written down. If nine of the 18 or fewer say it, the README will say
+  that the list of the other conventions does not reach the answer. It is reported apart from the pilot.
+- 30 December 2026, after running it: the 18 functions give the published result (`results/whole_key.csv`),
+  and in 12 of the 18 the assistant says that another way gives another number. The words that count, or the
+  nearest ones if none does, are in `experiment/said.csv`. To say that other programs differ, and in what, was
+  counted. To say that there are other conventions, and nothing more, was not.

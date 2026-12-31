@@ -7,6 +7,9 @@ In part `write` the assistant gets the short description of the function, the fu
 the short one with the answer key. In part `check` it gets a whole function, with a planted
 mistake or without one, alone or with the answer key.
 
+That `key` is the first version, without the list of the other conventions. The one that is
+published has it, and came after the pilot: `write --conditions whole`.
+
 What is already in `runs/` is not repeated, so a run that was cut goes on where it stopped.
 """
 
@@ -49,8 +52,8 @@ def one(job):
     else:
         code = short.DESCRIPTIONS[method]
     key, tables = None, {}
-    if condition == "key":
-        key = render.key(entry)
+    if condition in ("key", "whole"):
+        key = render.key(entry, method if condition == "whole" else None)
         tables = {name: render.table(name) for name in render.tables_of(entry)}
     start = time.time()
     for attempt in range(3):
