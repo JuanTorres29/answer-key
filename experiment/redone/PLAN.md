@@ -12,7 +12,7 @@ Benjamin Kohler, David Zollikofer, Johanna Einsiedler, Alexander Hoyle and Ellio
 
 ## What we count
 
-1. **The unit** is one column of one table, redone by one system.
+1. **The unit** is one column of one table, redone by one system. If the table has panels, each panel counts apart, because each one is another regression. (Added after seeing how the tables are stored and before running the test.)
 2. **A coefficient is right** if the new one, rounded to the digits that the paper printed, is the printed one. A standard error is right by the same rule.
 3. We keep the pairs in which the paper prints a standard error, the system gives one and the coefficient is right. Of those, we count how many standard errors are wrong.
 
